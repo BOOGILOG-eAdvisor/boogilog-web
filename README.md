@@ -1,7 +1,16 @@
 # boogilog-web
 부기로그 프론트엔드 (미니홈피, 퀘스트북 로드맵)
 
+## Tech Stack
+
+- React 19.3.1
+- TypeScript
+- Vite
+- Tailwind CSS
+- React Router DOM
+
 ## Requirements
+
 - Node.js   v26.15.0
 - npm       v11.21.3
 
