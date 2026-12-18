@@ -1,34 +1,78 @@
-import { Link } from 'react-router-dom';
 
-function MainPage() {
+import MainHeader from "./components/MainHeader";
+import AcademicSummary from "./components/AcademicSummary";
+import GraduationStatus from "./components/GraduationStatus";
+import AcademicCalendar from "./components/AcademicCalendar";
+import GoalSection from "./components/GoalSection";
+import CourseSection from "./components/CourseSection";
+import QuickMenu from "./components/QuickMenu";
+
+import { semesterOptions } from "./data/mockMainPage";
+
+import "./mainPage.css";
+
+export default function MainPage() {
+  const today = new Date();
+
+  const formattedDate = today.toLocaleDateString("ko-KR", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    weekday: "long",
+  });
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-slate-100 px-4">
-      <div className="w-full max-w-lg rounded-2xl bg-white p-10 text-center shadow-lg">
-        <h1 className="text-4xl font-bold text-blue-600">
-          BOOGILOG
-        </h1>
+    <div className="main-page">
+      <MainHeader />
 
-        <p className="mt-3 text-gray-500">
-          부기로그에 오신 것을 환영합니다.
-        </p>
+      <main className="main-container" id="dashboard">
+        {/* Welcome */}
+        <section className="welcome-section">
+          <div>
+            <span className="welcome-date">{formattedDate}</span>
+            <h1>
+              안녕하세요, <strong>홍길동</strong>님!
+            </h1>
+            <p>
+              오늘의 대학생활을 확인하고 목표를 향해 나아가 보세요.
+            </p>
+          </div>
 
-        <div className="mt-8 flex justify-center gap-3">
-          <Link
-            to="/mini-home"
-            className="rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
+          <select
+            className="semester-select"
+            defaultValue={semesterOptions[0]}
+            aria-label="학기 선택"
           >
-            미니홈피
-          </Link>
+            {semesterOptions.map((semester) => (
+              <option key={semester} value={semester}>
+                {semester}
+              </option>
+            ))}
+          </select>
+        </section>
 
-          <button
-            className="rounded-lg border border-gray-300 px-5 py-3 font-semibold text-gray-700 transition hover:bg-gray-100"
-          >
-            퀘스트북
-          </button>
+        {/* Academic Overview */}
+        <AcademicSummary />
+
+        {/* Main Dashboard Grid */}
+        <div className="dashboard-main-grid">
+          <div className="dashboard-left">
+            <CourseSection />
+            <GoalSection />
+            <AcademicCalendar />
+          </div>
+
+          <aside className="dashboard-right">
+            <GraduationStatus />
+            <QuickMenu />
+          </aside>
         </div>
-      </div>
-    </main>
+      </main>
+
+      <footer className="main-footer">
+        <span>HANSUNG UNIVERSITY</span>
+        <span>STUDENT e-ADVISOR</span>
+      </footer>
+    </div>
   );
 }
-
-export default MainPage;
