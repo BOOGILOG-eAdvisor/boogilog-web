@@ -1,3 +1,4 @@
+﻿
 export interface AcademicSummaryData {
   track1: string;
   track2: string;
@@ -7,6 +8,7 @@ export interface AcademicSummaryData {
   earnedCredits: number;
 
   gpa: number;
+  majorGpa: number;
   maxGpa: number;
 
   earnedTotal: number;
@@ -25,6 +27,7 @@ export const academicSummary: AcademicSummaryData = {
   earnedCredits: 108,
 
   gpa: 3.85,
+  majorGpa: 3.92,
   maxGpa: 4.5,
 
   earnedTotal: 300,
@@ -73,6 +76,9 @@ export interface Course {
   time: string;
   type: string;
   track: string;
+  credits: number;
+  section: string;
+  room: string;
 }
 
 export const graduationRequirements = {
@@ -94,7 +100,7 @@ export const graduationRequirements = {
 
   commonRequirements: [
     { name: "필수교양", earned: 18, required: 18 },
-    { name: "선이수 교과", earned: 12, required: 12 },
+    { name: "선이수교과", earned: 12, required: 12 },
     { name: "선택교양", earned: 24, required: 34 },
     { name: "총 취득학점", earned: 108, required: 130 },
   ],
@@ -104,7 +110,7 @@ export const creditCategories: CreditCategory[] = [
   { name: "전공필수", earned: 18, required: 24 },
   { name: "전공선택", earned: 36, required: 42 },
   { name: "필수교양", earned: 18, required: 18 },
-  { name: "선이수 교과", earned: 12, required: 12 },
+  { name: "선이수교과", earned: 12, required: 12 },
   { name: "선택교양", earned: 24, required: 34 },
 ];
 
@@ -183,7 +189,7 @@ export const todos: Todo[] = [
   },
   {
     id: 3,
-    title: "비교과 활동 신청",
+    title: "비교과 프로그램 신청",
     dueDate: "12.19",
     completed: true,
   },
@@ -194,33 +200,67 @@ export const courses: Course[] = [
     id: 1,
     name: "자료구조",
     professor: "김교수",
-    time: "월 10:00 - 12:00",
+    time: "화 10:00 - 12:00",
     type: "전공필수",
-    track: "소프트웨어",
+    track: "1트랙",
+    credits: 3,
+    section: "C반",
+    room: "공학관 101호",
   },
   {
     id: 2,
     name: "알고리즘",
     professor: "이교수",
-    time: "화 13:00 - 15:00",
+    time: "수 13:00 - 15:00",
     type: "전공필수",
-    track: "소프트웨어",
+    track: "1트랙",
+    credits: 3,
+    section: "A반",
+    room: "공학관 202호",
   },
   {
     id: 3,
     name: "컴퓨터그래픽스",
     professor: "박교수",
-    time: "수 14:00 - 16:00",
+    time: "목 14:00 - 16:00",
     type: "전공선택",
-    track: "게임",
+    track: "2트랙",
+    credits: 3,
+    section: "B반",
+    room: "상상관 302호",
   },
   {
     id: 4,
     name: "대학영어",
     professor: "최교수",
-    time: "목 10:00 - 12:00",
+    time: "월 10:00 - 12:00",
     type: "교양",
     track: "공통",
+    credits: 3,
+    section: "C반",
+    room: "탐구관 105호",
+  },
+  {
+    id: 5,
+    name: "웹프로그래밍",
+    professor: "정교수",
+    time: "화 13:00 - 15:00",
+    type: "전공선택",
+    track: "1트랙",
+    credits: 3,
+    section: "A반",
+    room: "공학관 301호",
+  },
+  {
+    id: 6,
+    name: "게임기획",
+    professor: "윤교수",
+    time: "금 10:00 - 12:00",
+    type: "전공선택",
+    track: "2트랙",
+    credits: 3,
+    section: "B반",
+    room: "상상관 201호",
   },
 ];
 

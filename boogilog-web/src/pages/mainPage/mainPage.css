@@ -182,17 +182,6 @@
   font-size: 13px;
 }
 
-.semester-select {
-  min-width: 180px;
-  padding: 11px 14px;
-  border: 1px solid var(--main-border);
-  border-radius: 8px;
-  background: white;
-  color: var(--main-text);
-  font-size: 12px;
-  outline-color: var(--main-primary);
-}
-
 /* =========================
    Common Section
 ========================= */
@@ -777,68 +766,6 @@
 }
 
 /* =========================
-   Quick Menu
-========================= */
-
-.quick-menu-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.quick-menu-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 15px 2px;
-  border-bottom: 1px solid var(--main-border);
-  text-decoration: none;
-  color: var(--main-text);
-  transition: background 0.2s;
-}
-
-.quick-menu-item:last-child {
-  border-bottom: none;
-}
-
-.quick-menu-item:hover .quick-menu-icon {
-  background: var(--main-primary);
-  color: white;
-}
-
-.quick-menu-icon {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: 9px;
-  background: #EAF2FA;
-  color: var(--main-primary);
-  font-size: 20px;
-  transition: 0.2s;
-}
-
-.quick-menu-info {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  flex: 1;
-}
-
-.quick-menu-info strong {
-  font-size: 12px;
-}
-
-.quick-menu-info span {
-  color: var(--main-sub);
-  font-size: 10px;
-}
-
-.quick-menu-arrow {
-  color: var(--main-sub);
-  font-size: 19px;
-}
-
-/* =========================
    Footer
 ========================= */
 
@@ -938,10 +865,6 @@
     font-size: 22px;
   }
 
-  .semester-select {
-    width: 100%;
-  }
-
   .summary-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
@@ -976,6 +899,95 @@
   .course-summary {
     grid-template-columns: 1fr 1fr;
   }
+}
+
+/* Compact top overview: courses on the left, academic snapshot on the right. */
+.dashboard-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  align-items: stretch;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.dashboard-overview-grid > * { min-width: 0; }
+.dashboard-overview-grid .academic-summary { margin: 0; }
+.dashboard-overview-grid .academic-summary > .dashboard-section-heading { margin-bottom: 12px; }
+.dashboard-overview-grid .academic-summary-card {
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 13px;
+  padding: 18px;
+}
+.dashboard-overview-grid .academic-summary-card { justify-content: center; }
+.graduation-summary-section { padding-top: 14px; border-top: 1px solid var(--main-border); }
+.graduation-summary-section > .dashboard-section-heading { margin-bottom: 12px; }
+.graduation-summary-section .graduation-track-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.graduation-summary-section .graduation-track { min-width: 0; padding: 0; border: 0; }
+.graduation-summary-section .graduation-track + .graduation-track { padding-left: 14px; border-left: 1px solid var(--main-border); }
+.graduation-summary-section .graduation-track h3 { margin-bottom: 9px; font-size: 12px; }
+.graduation-summary-section .graduation-track .graduation-list { gap: 10px; }
+.graduation-summary-section .graduation-item-info { margin-bottom: 5px; }
+.graduation-summary-section .graduation-item-info strong,
+.graduation-summary-section .graduation-item-info span { font-size: 10px; }
+.graduation-summary-section .graduation-progress { height: 4px; }
+.dashboard-overview-grid .summary-period { align-self: center; color: var(--main-sub); font-size: 11px; white-space: nowrap; }
+.dashboard-overview-grid .summary-credit-heading { gap: 5px; }
+.dashboard-overview-grid .summary-credit-heading > strong,
+.dashboard-overview-grid .summary-gpa-area > strong,
+.dashboard-overview-grid .summary-gpa-value > strong { font-size: 19px; }
+.dashboard-overview-grid .summary-academic-metrics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 12px; }
+.dashboard-overview-grid .summary-gpa-area { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-left: 12px; border-left: 1px solid var(--main-border); }
+.dashboard-overview-grid .summary-gpa-value { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 3px; }
+.dashboard-overview-grid .summary-gpa-value .summary-label { flex-basis: 100%; margin-bottom: 3px; font-size: 9px; }
+.dashboard-overview-grid .summary-gpa-value strong { color: var(--main-dark); font-size: 17px; }
+.dashboard-overview-grid .summary-gpa-value small { color: var(--main-sub); font-size: 9px; }
+.dashboard-overview-grid .summary-credit-footer,
+.dashboard-overview-grid .summary-progress { display: none; }
+.dashboard-overview-grid .summary-credit-breakdown { display: flex; gap: 12px; margin-top: 8px; }
+.dashboard-overview-grid .summary-credit-breakdown span { color: var(--main-sub); font-size: 10px; }
+.dashboard-overview-grid .summary-credit-breakdown strong { margin-left: 3px; color: var(--main-text); font-size: 11px; }
+.dashboard-overview-grid .summary-extracurricular-heading { align-items: center; margin-bottom: 0; }
+.dashboard-overview-grid .summary-points-total { color: var(--main-dark); font-size: 23px; }
+.dashboard-overview-grid .summary-points-total small { color: var(--main-sub); font-size: 12px; font-weight: 500; }
+.dashboard-overview-grid .summary-extracurricular-area { display: flex; flex-direction: column; gap: 8px; }
+.dashboard-overview-grid .course-summary { grid-template-columns: minmax(100px, .45fr) minmax(0, 1.55fr); }
+.dashboard-overview-grid .course-tracks { align-items: flex-end; text-align: right; }
+.dashboard-overview-grid .course-tracks strong { font-size: 11px; line-height: 1.6; }
+.dashboard-overview-grid .course-info .course-track { margin-left: 0; padding-left: 0; color: #8C9AAD; font-size: 9px; font-weight: 400; text-align: left; white-space: normal; }
+
+.mini-home-preview {
+  width: 100%;
+  aspect-ratio: 1.25 / 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  overflow: hidden;
+  border: 1px solid var(--main-border);
+  border-radius: 12px;
+  background: white;
+  color: var(--main-text);
+  text-decoration: none;
+  transition: box-shadow .2s, transform .2s;
+}
+.mini-home-preview:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(20, 40, 70, .1); }
+.mini-home-preview .room-section { min-height: 0; display: flex; flex: 1; flex-direction: column; }
+.mini-home-preview .room-section > .section-heading { margin-bottom: 12px; }
+.mini-home-preview .room-canvas { min-height: 0; flex: 1; aspect-ratio: auto; border-radius: 10px; }
+.mini-home-preview .room-placeholder-icon { font-size: 48px; }
+.mini-home-preview-action { display: flex; justify-content: flex-end; color: var(--main-primary); font-size: 12px; font-weight: 700; }
+.mini-home-preview-action b { margin-left: 5px; font-size: 16px; }
+
+@media (max-width: 850px) {
+  .dashboard-overview-grid { grid-template-columns: 1fr; }
+  .dashboard-overview-grid .academic-summary-card { height: auto; }
+}
+@media (max-width: 600px) {
+  .mini-home-preview { aspect-ratio: 1.25 / 1; padding: 16px; }
 }
 
 @media (max-width: 600px) {
