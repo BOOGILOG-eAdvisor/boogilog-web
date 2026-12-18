@@ -1,4 +1,4 @@
-
+import { Link } from "react-router-dom";
 import { Bell, Search } from "lucide-react";
 
 interface MiniHomeHeaderProps {
@@ -26,6 +26,7 @@ export default function MiniHomeHeader({ isOwner }: MiniHomeHeaderProps) {
         <a href="/">포트폴리오</a>
         <a href="/">교과•비교과 탐색</a>
         <a href="/">미니홈피 탐색</a>
+        <Link to="/posts">게시글 탐색</Link>
       </nav>
 
       <div className="mini-header-actions">

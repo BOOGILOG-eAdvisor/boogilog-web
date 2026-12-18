@@ -1,10 +1,10 @@
-import MiniHomeHeader from "./components/MiniHomeHeader";
-import ProfileSection from "./components/ProfileSection";
-import SocialStats from "./components/SocialStats";
-import RoomSection from "./components/RoomSection";
-import PinnedSection from "./components/PinnedSection";
-import RecentPostsSection from "./components/RecentPostsSection";
-import GuestbookSection from "./components/GuestbookSection";
+import MiniHeader from "../../components/layouts/MiniHeader";
+import ProfileSection from "./components/profile/ProfileSection";
+import SocialStats from "./components/profile/SocialStats";
+import RoomSection from "./components/profile/RoomSection";
+import PinnedSection from "./components/profile/PinnedSection";
+import RecentPostsSection from "./components/profile/RecentPostsSection";
+import GuestbookSection from "./components/profile/GuestbookSection";
 
 import {
   mockProfile,
@@ -23,7 +23,7 @@ export default function MiniHomeP({
 }: MiniHomePageProps) {
   return (
     <div className="mini-home">
-      <MiniHomeHeader isOwner={isOwner} />
+      <MiniHeader isOwner={isOwner} />
 
       <main className="mini-home-container">
         <ProfileSection
@@ -34,7 +34,7 @@ export default function MiniHomeP({
         <SocialStats
           visitors={1280}
           todayVisitors={24}
-          likes={32}
+          follows={32}
           postCount={mockPosts.length}
         />
 

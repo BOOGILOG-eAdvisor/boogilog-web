@@ -1,5 +1,5 @@
 
-import type { GuestbookEntry } from "../data/mockMiniHome";
+import type { GuestbookEntry } from "../../data/mockMiniHome";
 
 interface GuestbookSectionProps {
   entries: GuestbookEntry[];

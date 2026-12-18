@@ -1,5 +1,5 @@
 
-import type { MiniHomeProfile } from "../data/mockMiniHome";
+import type { MiniHomeProfile } from "../../data/mockMiniHome";
 
 interface ProfileSectionProps {
   profile: MiniHomeProfile;

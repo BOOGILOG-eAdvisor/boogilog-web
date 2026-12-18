@@ -2,20 +2,20 @@
 interface SocialStatsProps {
   visitors: number;
   todayVisitors: number;
-  likes: number;
+  follows: number;
   postCount: number;
 }
 
 export default function SocialStats({
   visitors,
   todayVisitors,
-  likes,
+  follows,
   postCount,
 }: SocialStatsProps) {
   const stats = [
     { label: "TOTAL", value: visitors.toLocaleString() },
     { label: "TODAY", value: todayVisitors.toLocaleString() },
-    { label: "LIKES", value: likes.toLocaleString() },
+    { label: "FOLLOWS", value: follows.toLocaleString() },
     { label: "POSTS", value: postCount.toLocaleString() },
   ];
 
