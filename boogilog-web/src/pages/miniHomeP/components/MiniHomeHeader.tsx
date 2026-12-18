@@ -1,4 +1,6 @@
 
+import { Bell, Search } from "lucide-react";
+
 interface MiniHomeHeaderProps {
   isOwner: boolean;
 }
@@ -20,14 +22,19 @@ export default function MiniHomeHeader({ isOwner }: MiniHomeHeaderProps) {
         </a>
 
       <nav className="mini-header-nav">
-        <a href="/">메인 페이지</a>
-        <a href="/">학생 탐색</a>
         <a href="/">로드맵</a>
+        <a href="/">포트폴리오</a>
+        <a href="/">교과•비교과 탐색</a>
+        <a href="/">미니홈피 탐색</a>
       </nav>
 
       <div className="mini-header-actions">
-        <button type="button" aria-label="검색">⌕</button>
-        <button type="button" aria-label="알림">♧</button>
+        <button type="button" aria-label="검색">
+          <Search size={20} strokeWidth={1.8} aria-hidden="true" />
+        </button>
+        <button type="button" aria-label="알림">
+          <Bell size={20} strokeWidth={1.8} aria-hidden="true" />
+        </button>
         {isOwner && (
           <button type="button" className="mini-edit-button">
             설정
