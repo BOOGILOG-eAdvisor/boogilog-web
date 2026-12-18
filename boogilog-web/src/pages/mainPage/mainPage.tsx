@@ -57,9 +57,9 @@ export default function MainPage() {
         {/* Main Dashboard Grid */}
         <div className="dashboard-main-grid">
           <div className="dashboard-left">
-            <AcademicCalendar />
-            <GoalSection />
             <CourseSection />
+            <GoalSection />
+            <AcademicCalendar />
           </div>
 
           <aside className="dashboard-right">

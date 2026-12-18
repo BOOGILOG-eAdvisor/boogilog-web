@@ -27,28 +27,29 @@ export default function CourseSection() {
         </div>
       </div>
 
-      <div className="course-list">
+        <div className="course-list">
         {courses.map((course) => (
-          <article className="course-item" key={course.id}>
+            <article className="course-item" key={course.id}>
             <div className="course-color-bar" />
 
             <div className="course-info">
-              <div className="course-title-row">
+                <div className="course-title-row">
                 <strong>{course.name}</strong>
                 <span>{course.type}</span>
-              </div>
+                </div>
 
-              <p>{course.professor} · {course.time}</p>
+                <p>{course.professor} · {course.time}</p>
 
-              <div className="course-track">
+                <div className="course-track">
                 TRACK · {course.track}
-              </div>
+                </div>
             </div>
 
             <span className="course-arrow">›</span>
-          </article>
+            </article>
         ))}
-      </div>
+        </div>
+
     </section>
   );
 }

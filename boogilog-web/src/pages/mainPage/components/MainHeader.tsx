@@ -1,7 +1,9 @@
-
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 export default function MainHeader() {
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+
   return (
     <header className="main-header">
       <div className="main-header-inner">
@@ -15,16 +17,44 @@ export default function MainHeader() {
         </Link>
 
         <nav className="main-nav">
-          <a href="#dashboard">대시보드</a>
-          <a href="#academic">학업 관리</a>
-          <a href="#calendar">일정 관리</a>
-          <a href="#courses">교과 관리</a>
+          <Link to="/">대시보드</Link>
+          <Link to="/roadmap">로드맵</Link>
+          <Link to="/portfolio">포트폴리오</Link>
+          <Link to="/explore">교과·비교과 탐색</Link>
         </nav>
 
         <div className="main-header-right">
-          <button type="button" aria-label="알림" className="header-icon">
-            ♧
-          </button>
+          <div className="notification-wrapper">
+            <button
+              type="button"
+              aria-label="알림"
+              aria-expanded={isNotificationOpen}
+              className="header-icon"
+              onClick={() => setIsNotificationOpen((prev) => !prev)}
+            >
+              ♧
+            </button>
+
+            {isNotificationOpen && (
+              <div className="notification-panel">
+                <div className="notification-panel-heading">
+                  <strong>알림</strong>
+                  <button
+                    type="button"
+                    onClick={() => setIsNotificationOpen(false)}
+                    aria-label="알림 닫기"
+                  >
+                    ×
+                  </button>
+                </div>
+                <p>새로운 알림이 없습니다.</p>
+                <span>
+                  추후 학사 일정, 비교과 프로그램 마감 및 추천 정보가
+                  표시됩니다.
+                </span>
+              </div>
+            )}
+          </div>
 
           <Link to="/mini-home" className="header-profile">
             <span className="header-avatar">👤</span>

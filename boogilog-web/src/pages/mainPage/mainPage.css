@@ -974,3 +974,394 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* =========================
+   Header Navigation
+========================= */
+
+.main-nav a {
+  white-space: nowrap;
+}
+
+.notification-wrapper {
+  position: relative;
+}
+
+.header-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+.header-icon:hover {
+  background: #F2F6FA;
+}
+
+.notification-panel {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  z-index: 200;
+  width: 290px;
+  padding: 18px;
+  border: 1px solid var(--main-border);
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 8px 24px rgba(20, 40, 70, 0.12);
+}
+
+.notification-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.notification-panel-heading strong {
+  font-size: 14px;
+}
+
+.notification-panel-heading button {
+  border: none;
+  background: transparent;
+  color: var(--main-sub);
+  font-size: 22px;
+}
+
+.notification-panel p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.notification-panel > span {
+  color: var(--main-sub);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* =========================
+   Academic Summary
+========================= */
+
+.academic-summary-card {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.1fr) 1px minmax(110px, 0.55fr) minmax(320px, 1.5fr);
+  align-items: center;
+  gap: 28px;
+  padding: 26px 30px;
+  border: 1px solid var(--main-border);
+  border-radius: 12px;
+  background: white;
+}
+
+.summary-credit-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.summary-credit-heading > span,
+.summary-label {
+  color: var(--main-sub);
+  font-size: 12px;
+}
+
+.summary-credit-heading > strong {
+  color: var(--main-dark);
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.summary-credit-heading small,
+.summary-extracurricular-heading small {
+  color: var(--main-sub);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.summary-credit-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.summary-credit-footer span {
+  color: var(--main-sub);
+  font-size: 10px;
+}
+
+.summary-divider {
+  width: 1px;
+  height: 75px;
+  background: var(--main-border);
+}
+
+.summary-gpa-area {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.summary-gpa-area .summary-label,
+.summary-gpa-area .summary-description {
+  width: 100%;
+}
+
+.summary-gpa-area > strong {
+  color: var(--main-dark);
+  font-size: 29px;
+  font-weight: 800;
+}
+
+.summary-gpa-area > small {
+  color: var(--main-sub);
+  font-size: 11px;
+}
+
+.summary-description {
+  color: #A0A8B4;
+  font-size: 10px;
+}
+
+.summary-extracurricular-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.summary-extracurricular-heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.summary-extracurricular-heading strong {
+  color: var(--main-dark);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.summary-point-cap {
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: #EAF2FA;
+  color: var(--main-primary);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.summary-point-details {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.summary-point-details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.summary-point-details span {
+  color: var(--main-sub);
+  font-size: 10px;
+}
+
+.summary-point-details strong {
+  color: var(--main-text);
+  font-size: 12px;
+}
+
+/* =========================
+   Graduation Tracks
+========================= */
+
+.graduation-track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.graduation-track h3,
+.graduation-common h3 {
+  margin: 0 0 15px;
+  color: var(--main-dark);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.graduation-track {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--main-border);
+}
+
+.graduation-common {
+  margin-top: 23px;
+}
+
+.graduation-common .graduation-list {
+  gap: 16px;
+}
+
+.graduation-track .graduation-list {
+  gap: 16px;
+}
+
+.graduation-notice {
+  margin-top: 22px;
+}
+
+/* =========================
+   Responsive Overrides
+========================= */
+
+@media (max-width: 1100px) {
+  .academic-summary-card {
+    grid-template-columns: minmax(180px, 1fr) 1px minmax(100px, 0.5fr);
+    gap: 20px;
+  }
+
+  .summary-extracurricular-area {
+    grid-column: 1 / -1;
+    padding-top: 20px;
+    border-top: 1px solid var(--main-border);
+  }
+}
+
+@media (max-width: 650px) {
+  .academic-summary-card {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 20px;
+  }
+
+  .summary-divider {
+    width: 100%;
+    height: 1px;
+  }
+
+  .summary-gpa-area {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    justify-content: start;
+    align-items: baseline;
+  }
+
+  .summary-gpa-area .summary-label,
+  .summary-gpa-area .summary-description {
+    grid-column: 1 / -1;
+  }
+
+  .summary-extracurricular-area {
+    grid-column: auto;
+    padding-top: 20px;
+    border-top: 1px solid var(--main-border);
+  }
+
+  .summary-point-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 15px;
+  }
+
+  .summary-extracurricular-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .notification-panel {
+    right: -55px;
+    width: min(290px, calc(100vw - 32px));
+  }
+}
+
+/* 학업 현황 - 트랙 정보 */
+.summary-track-area {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding-bottom: 20px;
+}
+
+.summary-track-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.summary-track-item span {
+  color: var(--main-sub);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.summary-track-item strong {
+  color: var(--main-text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+@media (max-width: 650px) {
+  .summary-track-area {
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+}
+
+/* 수강 과목 가로 정렬 */
+.course-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.course-item {
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  padding: 16px;
+  position: relative;
+}
+
+.course-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.course-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.course-title-row strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.course-info p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.course-arrow {
+  flex-shrink: 0;
+}
+
+@media (max-width: 650px) {
+  .course-list {
+    grid-template-columns: 1fr;
+  }
+}
