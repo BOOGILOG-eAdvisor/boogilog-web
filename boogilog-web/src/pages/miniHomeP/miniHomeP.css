@@ -1,0 +1,648 @@
+
+/* =========================
+   MiniHome Base
+========================= */
+
+
+.mini-home {
+  --primary: var(--color-primary);
+  --primary-light: var(--color-primary-light);
+
+  --text-main: var(--color-text-primary);
+  --text-sub: var(--color-text-secondary);
+
+  --border: var(--color-border);
+  --surface: var(--color-surface);
+  --background: var(--color-background);
+
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--text-main);
+  font-family: inherit;
+}
+
+
+.mini-home * {
+  box-sizing: border-box;
+}
+
+.mini-home button,
+.mini-home a {
+  font: inherit;
+}
+
+.mini-home button {
+  cursor: pointer;
+}
+
+.mini-home-container {
+  width: min(1200px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 36px 0 64px;
+}
+
+/* =========================
+   Header
+========================= */
+
+.mini-header {
+  height: 68px;
+  padding: 0 max(24px, calc((100% - 1200px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+
+.mini-logo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--hsu-blue);
+  text-decoration: none;
+}
+
+.mini-logo img {
+  display: block;
+  width: 190px;
+  height: auto;
+  object-fit: contain;
+}
+
+.mini-logo-divider {
+  width: 1px;
+  height: 30px;
+  background: var(--color-border);
+}
+
+.mini-logo-service {
+  color: var(--hsu-blue);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 600px) {
+  .mini-logo {
+    gap: 10px;
+  }
+
+  .mini-logo img {
+    width: 145px;
+  }
+
+  .mini-logo-service {
+    font-size: 11px;
+  }
+}
+
+.mini-header-nav {
+  display: flex;
+  gap: 32px;
+}
+
+.mini-header-nav a {
+  color: var(--text-sub);
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.mini-header-nav a:hover {
+  color: var(--primary);
+}
+
+.mini-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mini-header-actions button {
+  border: none;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 19px;
+}
+
+.mini-header-actions .mini-edit-button {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+/* =========================
+   Profile
+========================= */
+
+.profile-section {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 0 24px;
+}
+
+.profile-image {
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-primary-light);
+  font-size: 32px;
+  overflow: hidden;
+}
+
+.profile-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-info {
+  flex: 1;
+}
+
+.profile-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-name h1 {
+  margin: 0;
+  font-size: 23px;
+}
+
+.owner-tag {
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.profile-info > p {
+  margin: 7px 0;
+  color: var(--text-sub);
+  font-size: 12px;
+}
+
+.profile-introduction {
+  color: #666474;
+  font-size: 13px;
+}
+
+.profile-edit-button,
+.outline-button {
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  color: var(--text-main);
+  font-size: 12px;
+}
+
+/* =========================
+   Social Stats
+========================= */
+
+.social-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 36px;
+  padding: 18px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  border-right: 1px solid var(--border);
+}
+
+.stat-item:last-child {
+  border-right: none;
+}
+
+.stat-item span {
+  color: var(--text-sub);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.stat-item strong {
+  font-size: 19px;
+}
+
+/* =========================
+   Main Layout
+========================= */
+
+.mini-home-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 32px;
+  align-items: start;
+}
+
+.mini-home-primary {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.mini-home-sidebar {
+  min-width: 0;
+}
+
+/* =========================
+   Common Section Heading
+========================= */
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.section-heading h2 {
+  margin: 4px 0 0;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.section-eyebrow {
+  color: var(--primary);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.section-count {
+  color: var(--text-sub);
+  font-size: 12px;
+}
+
+/* =========================
+   Room
+========================= */
+
+.room-section {
+  width: 100%;
+}
+
+.room-canvas {
+  width: 100%;
+  aspect-ratio: 1.35 / 1;
+  min-height: 350px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #e8e4f3;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 50% 40%, #ffffff 0%, #f1effa 100%);
+}
+
+.room-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-sub);
+}
+
+.room-placeholder-icon {
+  color: var(--hsu-sky-blue);
+  font-size: 64px;
+}
+
+.room-placeholder h3 {
+  margin: 0;
+  color: #504a70;
+  font-size: 17px;
+}
+
+.room-placeholder p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.room-placeholder-label {
+  margin-top: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  color: var(--primary);
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+/* =========================
+   Pinned
+========================= */
+
+.pinned-section {
+  position: sticky;
+  top: 24px;
+}
+
+.pinned-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pinned-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 100px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: white;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.pinned-card:hover {
+  border-color: var(--hsu-light-blue);
+  transform: translateY(-2px);
+}
+
+.pinned-number {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  color: #c5c1d1;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.pinned-icon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--primary-light);
+  font-size: 23px;
+}
+
+.pinned-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.pinned-info > span {
+  color: var(--primary);
+  font-size: 10px;
+}
+
+.pinned-info h3 {
+  margin: 5px 0;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pinned-info p {
+  margin: 0;
+  color: var(--text-sub);
+  font-size: 10px;
+}
+
+.pinned-arrow {
+  color: #aaa5b7;
+  font-size: 16px;
+}
+
+.empty-message {
+  color: var(--text-sub);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* =========================
+   Recent Posts
+========================= */
+
+.text-button {
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-size: 12px;
+}
+
+.recent-posts-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.recent-post-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.post-category {
+  min-width: 68px;
+  padding: 7px 8px;
+  border-radius: 6px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 11px;
+  text-align: center;
+}
+
+.recent-post-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.recent-post-info h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.recent-post-info p {
+  margin: 0 0 7px;
+  overflow: hidden;
+  color: var(--text-sub);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-post-info > span {
+  color: #aaa7b4;
+  font-size: 10px;
+}
+
+.post-likes {
+  color: #9994a7;
+  font-size: 12px;
+}
+
+/* =========================
+   Guestbook
+========================= */
+
+.guestbook-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.guestbook-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: white;
+}
+
+.guestbook-avatar {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--background);
+}
+
+.guestbook-content {
+  flex: 1;
+}
+
+.guestbook-writer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.guestbook-writer strong {
+  font-size: 12px;
+}
+
+.guestbook-writer span {
+  color: var(--text-sub);
+  font-size: 10px;
+}
+
+.guestbook-content p {
+  margin: 8px 0 0;
+  color: #666474;
+  font-size: 12px;
+}
+
+/* =========================
+   Footer
+========================= */
+
+.mini-home-footer {
+  padding: 24px;
+  border-top: 1px solid var(--border);
+  color: #aaa7b4;
+  font-size: 10px;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+/* =========================
+   Responsive
+========================= */
+
+@media (max-width: 850px) {
+  .mini-home-main-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mini-home-sidebar {
+    order: -1;
+  }
+
+  .pinned-section {
+    position: static;
+  }
+
+  .pinned-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pinned-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pinned-number {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .mini-home-container {
+    width: calc(100% - 32px);
+    padding-top: 24px;
+  }
+
+  .mini-header {
+    padding: 0 16px;
+  }
+
+  .mini-header-nav {
+    display: none;
+  }
+
+  .profile-section {
+    gap: 12px;
+  }
+
+  .profile-image {
+    width: 58px;
+    height: 58px;
+  }
+
+  .profile-name h1 {
+    font-size: 18px;
+  }
+
+  .profile-edit-button {
+    display: none;
+  }
+
+  .pinned-list {
+    grid-template-columns: 1fr;
+  }
+
+  .pinned-card {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .room-canvas {
+    min-height: 260px;
+  }
+
+  .recent-post-card {
+    gap: 10px;
+  }
+}
