@@ -10,7 +10,7 @@ import {
   mockProfile,
   mockPosts,
   mockGuestbook,
-} from "./data/mockMiniHome";
+} from "./data/mockMiniHomes";
 
 import "./miniHomeP.css";
 
