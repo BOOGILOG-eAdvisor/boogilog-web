@@ -24,8 +24,11 @@
 .mini-explore-intro h1 {
   margin: 8px 0;
   color: var(--hsu-dark-blue);
+  font-family: inherit;
   font-size: clamp(26px, 4vw, 34px);
+  font-weight: 400;
   letter-spacing: -0.04em;
+  line-height: 1.2;
 }
 
 .mini-explore-intro p {

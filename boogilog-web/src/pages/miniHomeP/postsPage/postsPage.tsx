@@ -8,7 +8,7 @@ export default function PostsPage() {
     <div className="posts-page">
       <MiniHeader isOwner={true} />
 
-      <main className="posts-page-container">
+      <main className="posts-page-container posts-explore-page-container">
         <PostExplore currentUserId="user-001" />
       </main>
     </div>

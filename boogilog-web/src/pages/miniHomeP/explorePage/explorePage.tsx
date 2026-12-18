@@ -45,7 +45,7 @@ export default function ExplorePage() {
 
   return (
     <div className="mini-explore-page">
-      <MiniHeader isOwner={false} />
+      <MiniHeader isOwner={true} />
       <main className="mini-explore-container">
         <header className="mini-explore-intro">
           <span className="mini-explore-eyebrow">DISCOVER STUDENT SPACES</span>
