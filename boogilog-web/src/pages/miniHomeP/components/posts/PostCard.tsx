@@ -2,6 +2,32 @@
 import type { MiniHomePost } from "../../types/post";
 import { postCategories } from "../../types/post";
 
+const safeWebUrl = (value: string) => {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+  } catch {
+    return null;
+  }
+};
+
+const getVideoEmbedUrl = (value: string) => {
+  const safeUrl = safeWebUrl(value);
+  if (!safeUrl) return null;
+  const url = new URL(safeUrl);
+  const isShortYoutubeHost = url.hostname === "youtu.be" || url.hostname.endsWith(".youtu.be");
+  const isYoutubeHost = url.hostname === "youtube.com" || url.hostname.endsWith(".youtube.com");
+  const youtubeId = isShortYoutubeHost
+    ? url.pathname.slice(1)
+    : isYoutubeHost
+      ? url.searchParams.get("v") ?? url.pathname.match(/\/embed\/([^/]+)/)?.[1]
+      : null;
+  if (youtubeId) return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}`;
+  const isVimeoHost = url.hostname === "vimeo.com" || url.hostname.endsWith(".vimeo.com");
+  const vimeoId = isVimeoHost ? url.pathname.match(/\/(\d+)/)?.[1] : null;
+  return vimeoId ? `https://player.vimeo.com/video/${vimeoId}` : null;
+};
+
 interface PostCardProps {
   post: MiniHomePost;
   authorName: string;
@@ -75,7 +101,50 @@ export default function PostCard({
 
         <h3 className="post-title">{post.title}</h3>
 
-        <p className="post-content">{post.content}</p>
+        {post.contentBlocks?.length ? (
+          <div className="post-content post-content-blocks">
+            {post.contentBlocks.map((block) => {
+              if (block.type === "text") {
+                return (
+                  <p
+                    key={block.id}
+                    className={`post-content-paragraph font-${block.fontFamily} size-${block.fontSize}`}
+                    style={{ textAlign: block.align }}
+                  >
+                    {block.text}
+                  </p>
+                );
+              }
+              if (block.type === "image") {
+                return <img key={block.id} className="post-content-image" src={block.src} alt={block.alt} />;
+              }
+              if (block.type === "link") {
+                const href = safeWebUrl(block.url);
+                return href ? (
+                  <p key={block.id} className="post-content-link">
+                    <a href={href} target="_blank" rel="noreferrer">{block.label || block.url}</a>
+                  </p>
+                ) : null;
+              }
+
+              const embedUrl = getVideoEmbedUrl(block.url);
+              const directVideoUrl = safeWebUrl(block.url);
+              if (embedUrl) {
+                return (
+                  <div key={block.id} className="post-content-video">
+                    <iframe src={embedUrl} title="게시글 동영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
+                  </div>
+                );
+              }
+              if (directVideoUrl && /\.(mp4|webm|ogg)(\?|#|$)/i.test(directVideoUrl)) {
+                return <video key={block.id} className="post-content-video-file" src={directVideoUrl} controls preload="metadata" />;
+              }
+              return null;
+            })}
+          </div>
+        ) : (
+          <p className="post-content">{post.content}</p>
+        )}
 
         {post.images.length > 0 && (
           <div className="post-image-list">

@@ -1,11 +1,13 @@
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type {
   MiniHomePost,
+  PostContentBlock,
   PostCategory,
   PostVisibility,
 } from "../../types/post";
 import { postCategories } from "../../types/post";
+import PostContentEditor from "./PostContentEditor";
 
 interface PostWriteProps {
   onSubmit: (post: MiniHomePost) => void;
@@ -29,44 +31,25 @@ export default function PostWrite({
   onCancel,
   authorId,
 }: PostWriteProps) {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
   const [category, setCategory] = useState<PostCategory>("study");
   const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
+  const [contentBlocks, setContentBlocks] = useState<PostContentBlock[]>([
+    {
+      id: `paragraph-${Date.now()}`,
+      type: "text",
+      text: "",
+      fontFamily: "sans",
+      fontSize: "medium",
+      align: "left",
+    },
+  ]);
   const [tags, setTags] = useState("");
-  const [images, setImages] = useState<string[]>([]);
   const [visibility, setVisibility] = useState<PostVisibility>("public");
   const [decorationId, setDecorationId] = useState<string>("");
 
   const filteredDecorations = decorationItems.filter(
     (item) => item.category === category
   );
-
-  const handleImageChange = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const files = Array.from(event.target.files ?? []);
-
-    const remainingSlots = Math.max(5 - images.length, 0);
-    const selectedFiles = files.slice(0, remainingSlots);
-
-    const newImages = selectedFiles.map((file) =>
-      URL.createObjectURL(file)
-    );
-
-    setImages((prev) => [...prev, ...newImages]);
-
-    event.target.value = "";
-  };
-
-  const handleImageRemove = (index: number) => {
-    URL.revokeObjectURL(images[index]);
-
-    setImages((prev) =>
-      prev.filter((_, imageIndex) => imageIndex !== index)
-    );
-  };
 
   const handleCategoryChange = (value: PostCategory) => {
     setCategory(value);
@@ -76,7 +59,18 @@ export default function PostWrite({
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!title.trim() || !content.trim()) {
+    const content = contentBlocks
+      .filter((block) => block.type === "text" || block.type === "link")
+      .map((block) => block.type === "text" ? block.text : block.label)
+      .join("\n")
+      .trim();
+    const hasBody = contentBlocks.some((block) =>
+      block.type === "image" ||
+      (block.type === "video" && block.url.trim()) ||
+      (block.type === "link" && (block.label.trim() || block.url.trim()))
+    );
+
+    if (!title.trim() || (!content && !hasBody)) {
       return;
     }
 
@@ -90,13 +84,14 @@ export default function PostWrite({
       id: `post-${Date.now()}`,
       authorId,
       title: title.trim(),
-      content: content.trim(),
+      content,
+      contentBlocks,
       category,
       tags: tags
         .split(",")
         .map((tag) => tag.trim())
         .filter(Boolean),
-      images,
+      images: [],
       createdAt: now,
       updatedAt: now,
       likeCount: 0,
@@ -168,25 +163,11 @@ export default function PostWrite({
           </span>
         </div>
 
-        {/* 내용 */}
+        {/* 본문 편집기 */}
         <div className="post-form-group">
-          <label htmlFor="post-content">
-            내용 <span>*</span>
-          </label>
-
-          <textarea
-            id="post-content"
-            placeholder="나의 경험과 활동을 자유롭게 기록해 보세요."
-            value={content}
-            onChange={(event) => setContent(event.target.value)}
-            rows={8}
-            maxLength={5000}
-            required
-          />
-
-          <span className="post-input-count">
-            {content.length}/5000
-          </span>
+          <label>본문 <span>*</span></label>
+          <p className="post-form-help">문단을 나누고 글꼴을 바꾸거나 이미지·동영상·링크를 원하는 순서로 배치할 수 있습니다.</p>
+          <PostContentEditor blocks={contentBlocks} onChange={setContentBlocks} />
         </div>
 
         {/* 태그 */}
@@ -204,48 +185,6 @@ export default function PostWrite({
           <span className="post-form-help">
             게시글을 검색할 때 활용할 수 있는 키워드입니다.
           </span>
-        </div>
-
-        {/* 이미지 */}
-        <div className="post-form-group">
-          <label>이미지 첨부</label>
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            multiple
-            hidden
-            onChange={handleImageChange}
-          />
-
-          <button
-            type="button"
-            className="post-image-add"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={images.length >= 5}
-          >
-            <span>＋</span>
-            이미지 추가 ({images.length}/5)
-          </button>
-
-          {images.length > 0 && (
-            <div className="post-write-image-list">
-              {images.map((image, index) => (
-                <div key={image} className="post-write-image">
-                  <img src={image} alt={`첨부 이미지 ${index + 1}`} />
-
-                  <button
-                    type="button"
-                    onClick={() => handleImageRemove(index)}
-                    aria-label="이미지 삭제"
-                  >
-                    ×
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
 
         {/* 장식 아이템 */}
@@ -330,7 +269,12 @@ export default function PostWrite({
           <button
             type="submit"
             className="post-submit-button"
-            disabled={!title.trim() || !content.trim()}
+            disabled={!title.trim() || !contentBlocks.some((block) =>
+              (block.type === "text" && block.text.trim()) ||
+              block.type === "image" ||
+              (block.type === "video" && block.url.trim()) ||
+              (block.type === "link" && (block.label.trim() || block.url.trim()))
+            )}
           >
             게시글 등록
           </button>

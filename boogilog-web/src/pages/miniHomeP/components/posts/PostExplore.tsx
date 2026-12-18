@@ -1,5 +1,7 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { PenLine } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import type {
   MiniHomePost,
@@ -8,6 +10,7 @@ import type {
 
 import PostCard from "./PostCard";
 import PostFilter from "./PostFilter";
+import PostWrite from "./PostWrite";
 
 import { mockPosts } from "../../data/mockPosts";
 import { mockUsers } from "../../data/mockUsers";
@@ -27,12 +30,26 @@ const followingUserIds = [
 export default function PostExplore({
   currentUserId,
 }: PostExploreProps) {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [posts, setPosts] = useState<MiniHomePost[]>(mockPosts);
 
-  const [activeTab, setActiveTab] = useState<PostTab>("all");
+  const [activeTab, setActiveTab] = useState<PostTab>("popular");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] =
     useState<PostCategory | "all">("all");
+
+  const createdPost = (location.state as { newPost?: MiniHomePost } | null)
+    ?.newPost;
+
+  useEffect(() => {
+    if (!createdPost) return;
+    setPosts((prevPosts) => [
+      createdPost,
+      ...prevPosts.filter((post) => post.id !== createdPost.id),
+    ]);
+    setActiveTab("all");
+  }, [createdPost]);
 
   const filteredPosts = useMemo(() => {
     let result = posts.filter(
@@ -95,6 +112,11 @@ export default function PostExplore({
         const searchableText = [
           post.title,
           post.content,
+          ...(post.contentBlocks ?? []).flatMap((block) =>
+            block.type === "text" ? [block.text] :
+            block.type === "link" ? [block.label, block.url] :
+            block.type === "video" ? [block.url] : []
+          ),
           author?.name ?? "",
           author?.department ?? "",
           ...(post.tags ?? []),
@@ -152,6 +174,14 @@ export default function PostExplore({
             다양한 학생들의 대학생활과 활동을 살펴보세요.
           </p>
         </div>
+        <button
+          type="button"
+          className="post-write-open-button"
+          onClick={() => navigate("/mini-home/posts/write")}
+        >
+          <PenLine size={17} aria-hidden="true" />
+          게시글 작성
+        </button>
       </div>
 
       <div className="post-explore-tabs">

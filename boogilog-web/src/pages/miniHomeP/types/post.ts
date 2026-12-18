@@ -25,6 +25,19 @@ export interface PostDecoration {
   itemType: "furniture" | "icon";
 }
 
+export type PostContentBlock =
+  | {
+      id: string;
+      type: "text";
+      text: string;
+      fontFamily: "sans" | "serif" | "mono";
+      fontSize: "small" | "medium" | "large";
+      align: "left" | "center" | "right";
+    }
+  | { id: string; type: "image"; src: string; alt: string }
+  | { id: string; type: "video"; url: string }
+  | { id: string; type: "link"; label: string; url: string };
+
 /** 게시글 데이터 */
 export interface MiniHomePost {
   id: string;
@@ -33,6 +46,7 @@ export interface MiniHomePost {
   // 게시글 기본 정보
   title: string;
   content: string;
+  contentBlocks?: PostContentBlock[];
   category: PostCategory;
   tags?: string[];
 

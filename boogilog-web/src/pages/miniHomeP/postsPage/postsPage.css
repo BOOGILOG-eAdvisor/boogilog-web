@@ -19,6 +19,27 @@
   background: var(--background);
 }
 
+.post-write-page-container {
+  max-width: 920px;
+}
+
+.post-write-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 20px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-sub);
+  font: inherit;
+  cursor: pointer;
+}
+
+.post-write-back-button:hover {
+  color: var(--primary);
+}
+
 @media (max-width: 768px) {
   .posts-page-container {
     padding: 24px 16px 60px;
