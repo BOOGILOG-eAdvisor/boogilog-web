@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { PenLine } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -10,7 +10,6 @@ import type {
 
 import PostCard from "./PostCard";
 import PostFilter from "./PostFilter";
-import PostWrite from "./PostWrite";
 
 import { mockPosts } from "../../data/mockPosts";
 import { mockUsers } from "../../data/mockUsers";
@@ -32,24 +31,18 @@ export default function PostExplore({
 }: PostExploreProps) {
   const location = useLocation();
   const navigate = useNavigate();
-  const [posts, setPosts] = useState<MiniHomePost[]>(mockPosts);
+  const createdPost = (location.state as { newPost?: MiniHomePost } | null)
+    ?.newPost;
+  const [posts, setPosts] = useState<MiniHomePost[]>(() =>
+    createdPost
+      ? [createdPost, ...mockPosts.filter((post) => post.id !== createdPost.id)]
+      : mockPosts
+  );
 
-  const [activeTab, setActiveTab] = useState<PostTab>("popular");
+  const [activeTab, setActiveTab] = useState<PostTab>(createdPost ? "all" : "popular");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] =
     useState<PostCategory | "all">("all");
-
-  const createdPost = (location.state as { newPost?: MiniHomePost } | null)
-    ?.newPost;
-
-  useEffect(() => {
-    if (!createdPost) return;
-    setPosts((prevPosts) => [
-      createdPost,
-      ...prevPosts.filter((post) => post.id !== createdPost.id),
-    ]);
-    setActiveTab("all");
-  }, [createdPost]);
 
   const filteredPosts = useMemo(() => {
     let result = posts.filter(

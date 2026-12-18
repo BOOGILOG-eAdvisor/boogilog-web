@@ -35,7 +35,7 @@ export default function PostWrite({
   const [title, setTitle] = useState("");
   const [contentBlocks, setContentBlocks] = useState<PostContentBlock[]>([
     {
-      id: `paragraph-${Date.now()}`,
+      id: "paragraph-initial",
       type: "text",
       text: "",
       fontFamily: "sans",

@@ -1,5 +1,5 @@
 
-import type { MiniHomePost } from "../../data/mockMiniHomes";
+import type { MiniHomePost } from "../../data/mockMiniHome";
 
 interface RecentPostsSectionProps {
   posts: MiniHomePost[];

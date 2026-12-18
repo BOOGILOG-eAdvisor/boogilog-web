@@ -10,16 +10,25 @@ import {
   mockProfile,
   mockPosts,
   mockGuestbook,
-} from "./data/mockMiniHomes";
+} from "./data/mockMiniHome";
+import type { MiniHomeProfile } from "./data/mockMiniHome";
 
 import "./miniHomeP.css";
 
 interface MiniHomePageProps {
   isOwner?: boolean;
+  profile?: MiniHomeProfile;
+  visitors?: number;
+  todayVisitors?: number;
+  follows?: number;
 }
 
 export default function MiniHomeP({
   isOwner = true,
+  profile = mockProfile,
+  visitors = 1280,
+  todayVisitors = 24,
+  follows = 32,
 }: MiniHomePageProps) {
   return (
     <div className="mini-home">
@@ -27,14 +36,14 @@ export default function MiniHomeP({
 
       <main className="mini-home-container">
         <ProfileSection
-          profile={mockProfile}
+          profile={profile}
           isOwner={isOwner}
         />
 
         <SocialStats
-          visitors={1280}
-          todayVisitors={24}
-          follows={32}
+          visitors={visitors}
+          todayVisitors={todayVisitors}
+          follows={follows}
           postCount={mockPosts.length}
         />
 

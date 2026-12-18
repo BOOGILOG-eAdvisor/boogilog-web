@@ -26,7 +26,7 @@ export default function MiniHeader({ isOwner }: MiniHeaderProps) {
         <a href="/">로드맵</a>
         <a href="/">포트폴리오</a>
         <a href="/">교과•비교과 탐색</a>
-        <a href="/mini-home">미니홈피 탐색</a>
+        <Link to="/mini-home/explore">미니홈피 탐색</Link>
         <Link to="/mini-home/posts">게시글 탐색</Link>
       </nav>
 

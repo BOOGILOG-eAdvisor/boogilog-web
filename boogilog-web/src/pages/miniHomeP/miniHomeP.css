@@ -41,6 +41,30 @@
   padding: 36px 0 64px;
 }
 
+.mini-home-not-found {
+  text-align: center;
+}
+
+.mini-home-not-found h1 {
+  margin: 36px 0 10px;
+  color: var(--hsu-dark-blue);
+  font-size: 24px;
+}
+
+.mini-home-not-found p {
+  margin: 0 0 18px;
+  color: var(--text-sub);
+}
+
+.mini-home-not-found a {
+  display: inline-flex;
+  padding: 10px 15px;
+  border-radius: 8px;
+  background: var(--hsu-blue);
+  color: #fff;
+  text-decoration: none;
+}
+
 /* =========================
    Header
 ========================= */
