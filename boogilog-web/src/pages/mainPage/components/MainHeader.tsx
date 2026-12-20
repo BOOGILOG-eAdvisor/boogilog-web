@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 
 export default function MainHeader() {
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
@@ -18,7 +18,7 @@ export default function MainHeader() {
 
         <nav className="main-nav">
           <Link to="/">대시보드</Link>
-          <Link to="/roadmap">로드맵</Link>
+          <NavLink to="/roadmap">로드맵</NavLink>
           <Link to="/portfolio">포트폴리오</Link>
           <Link to="/explore">교과·비교과 탐색</Link>
         </nav>

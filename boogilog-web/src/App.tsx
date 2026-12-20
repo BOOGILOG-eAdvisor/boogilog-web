@@ -5,6 +5,7 @@ import PostsPage from "./pages/miniHomeP/postsPage/postsPage";
 import PostWritePage from "./pages/miniHomeP/postsPage/PostWritePage";
 import ExplorePage from "./pages/miniHomeP/explorePage/explorePage";
 import MiniHomeUserPage from "./pages/miniHomeP/MiniHomeUserPage";
+import AcademicPlan from './pages/academicPlan/AcademicPlan';
 
 function App() {
     return (
@@ -16,6 +17,7 @@ function App() {
             <Route path="/mini-home/posts/write" element={<PostWritePage />} />
             <Route path="/mini-home/:userId" element={<MiniHomeUserPage />} />
             <Route path="/postwrite" element={<PostWritePage />} />
+            <Route path="/roadmap/:step?" element={<AcademicPlan />} />
         </Routes>
     );
 }
