@@ -31,6 +31,17 @@
   --color-info: #8DD7F7;
   --color-warning: #FFEEBD;
   --color-accent: #F9BFC6;
+
+   /* 공통 테마 변수 */
+  --primary: var(--color-primary);
+  --primary-light: var(--color-primary-light);
+
+  --text-main: var(--color-text-primary);
+  --text-sub: var(--color-text-secondary);
+
+  --border: var(--color-border);
+  --surface: var(--color-surface);
+  --background: var(--color-background);
 }
 
 .primary-button {
