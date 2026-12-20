@@ -1,1 +1,48 @@
 @import "tailwindcss";
+
+:root {
+  /* HANSUNG PRIMARY */
+  --hsu-blue: #054594;
+  --hsu-dark-blue: #001B54;
+  --hsu-sky-blue: #1E83C5;
+
+  /* HANSUNG SECONDARY */
+  --hsu-gray: #626366;
+  --hsu-light-gray: #BBBDBF;
+  --hsu-light-blue: #8DD7F7;
+  --hsu-light-pink: #F9BFC6;
+  --hsu-light-green: #B5DBAD;
+  --hsu-light-yellow: #FFEEBD;
+
+  /* GLOBAL UI */
+  --color-primary: var(--hsu-blue);
+  --color-primary-dark: var(--hsu-dark-blue);
+  --color-primary-light: #EAF2FA;
+
+  --color-background: #F7F9FC;
+  --color-surface: #FFFFFF;
+  --color-border: #E5E9EF;
+
+  --color-text-primary: #252B35;
+  --color-text-secondary: #737D8C;
+
+  /* STATUS */
+  --color-success: #B5DBAD;
+  --color-info: #8DD7F7;
+  --color-warning: #FFEEBD;
+  --color-accent: #F9BFC6;
+}
+
+.primary-button {
+  background: var(--color-primary);
+  color: white;
+}
+
+.primary-button:hover {
+  background: var(--color-primary-dark);
+}
+
+.category-badge {
+  background: var(--hsu-light-blue);
+  color: var(--hsu-dark-blue);
+}
