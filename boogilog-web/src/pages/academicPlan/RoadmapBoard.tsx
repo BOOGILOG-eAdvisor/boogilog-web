@@ -40,8 +40,7 @@ export default function RoadmapBoard({ plan, updatePlan, track, entry, credits, 
   function addCourse(name: string) {
     if (plan.some(semester => semester.some(course => course.name === name)) || completed.includes(name)) return;
     const info = catalog.find(course => course.name === name);
-    let id = "catalog-" + name;
-    while (plan.flat().some(course => course.id === id)) id += "-new";
+    const id = plan.flat().reduce((maxId, course) => Math.max(maxId, course.id), 0) + 1;
     updatePlan(previous => previous.map((semester, i) => i === destination ? [...semester, { id, name, credits: info?.credits, code: info?.code, category: info?.category }] : semester));
     setMessage(semesterNames[destination] + "에 " + name + " 과목을 추가했어요.");
   }
@@ -96,7 +95,7 @@ export default function RoadmapBoard({ plan, updatePlan, track, entry, credits, 
                   <ul>{plan[index].map(course => {
                     const done = completed.includes(course.name);
                     return <li key={course.id} className={done ? "ap-course is-complete" : "ap-course"} draggable={editing && !done}
-                      onDragStart={event => { if (editing && !done) { event.dataTransfer.setData("text/plain", course.id); event.dataTransfer.effectAllowed = "move"; setDraggedId(course.id); } }}
+                      onDragStart={event => { if (editing && !done) { event.dataTransfer.setData("text/plain", String(course.id)); event.dataTransfer.effectAllowed = "move"; setDraggedId(course.id); } }}
                       onDragEnd={() => { setDragTarget(null); setDraggedId(null); }}
                       onDrop={event => { if (editing && draggedId) { event.preventDefault(); event.stopPropagation(); moveCourse(draggedId, index, course.id); setDragTarget(null); setDraggedId(null); } }}>
                       <div><strong>{editing && !done ? "⠿ " : ""}{course.name}</strong><span>{done ? "이수" : plannedCourseCredits(course) + "학점"}</span></div>

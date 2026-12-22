@@ -10,7 +10,7 @@ export default function MiniHeader({ isOwner = true }: MiniHeaderProps) {
 
   return (
     <header className="mini-header">
-      <Link to="/" className="mini-logo">
+      <Link to="/main" className="mini-logo">
         <img src="/images/hsu-logo.png" alt="한성대학교 HANSUNG UNIVERSITY" />
         <span className="mini-logo-divider" />
         <span className="mini-logo-service">e-ADVISOR</span>
