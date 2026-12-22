@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import MiniHeader from "../../components/layouts/MiniHeader";
-import { academicOptions, careers, catalog, createPlan, graduationProgress, mockStudent, themes } from "./planData";
+import { academicOptions, careers, catalog, graduationProgress, mockStudent, themes } from "./planData";
 import RoadmapScreen from "./RoadmapScreen";
 import type { PlanCourse } from "./planData";
 import "./academicPlan.css";
