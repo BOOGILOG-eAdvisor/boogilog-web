@@ -84,6 +84,8 @@
 .academic-plan .ap-meter span, .academic-plan .ap-meter small { font-size: 12px; color: var(--ap-muted); }
 .academic-plan .ap-meter progress { grid-column: 1 / -1; }
 .academic-plan .ap-summary { margin-bottom: 24px; }
+.academic-plan .ap-local-plan { margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
+.academic-plan .ap-local-plan small { color: var(--ap-muted); }
 .academic-plan .ap-summary .ap-split span { font-size: 11px; color: var(--ap-muted); }
 .academic-plan .ap-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 14px; }
 .academic-plan .ap-stat { min-height: 120px; padding: 12px 19px; }
@@ -105,6 +107,12 @@
 .academic-plan .ap-semester ul, .academic-plan .ap-search-results { list-style: none; margin: 6px 0 0; padding: 0; }
 .academic-plan .ap-course { margin-top: 5px; border: 1px solid var(--ap-border); border-radius: 5px; border-left: 3px solid var(--hsu-sky-blue); background: white; padding: 5px; font-size: 11px; }
 .academic-plan .ap-course[draggable="true"] { cursor: grab; }
+.academic-plan .ap-course[draggable="true"]:active { cursor: grabbing; }
+.academic-plan .ap-detail-link { display: inline-block; margin-top: 4px; font-size: 11px; color: var(--ap-blue); text-decoration: underline; text-underline-offset: 2px; }
+.academic-plan .ap-semester-detail { border: 1px solid var(--ap-border); border-radius: 10px; padding: 18px; margin: 17px 0; }
+.academic-plan .ap-detail-list { list-style: none; padding: 0; margin: 15px 0; }
+.academic-plan .ap-detail-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--ap-border); font-size: 13px; }
+.academic-plan .ap-detail-list small { display: block; margin-top: 3px; color: var(--ap-muted); }
 .academic-plan .ap-course.is-complete { border-left-color: #438d73; }
 .academic-plan .ap-course > div { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
 .academic-plan .ap-course span { color: var(--ap-muted); white-space: nowrap; font-size: 10px; }

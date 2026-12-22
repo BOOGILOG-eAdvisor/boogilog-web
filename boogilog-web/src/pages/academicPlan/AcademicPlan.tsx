@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import MiniHeader from "../../components/layouts/MiniHeader";
-import RoadmapBoard from "./RoadmapBoard";
 import { academicOptions, careers, catalog, createPlan, graduationProgress, mockStudent, themes } from "./planData";
+import RoadmapScreen from "./RoadmapScreen";
 import type { PlanCourse } from "./planData";
 import "./academicPlan.css";
 
@@ -67,7 +67,6 @@ export default function AcademicPlan() {
   const [showCourses, setShowCourses] = useState(false);
   const [historyCourse, setHistoryCourse] = useState("");
   const career = careers[draft.career];
-  const currentPlan = draft.plan ?? createPlan(draft.career);
   const heading = steps[index];
   const graduation = graduationProgress(draft.credits, draft.completed);
 
@@ -85,7 +84,7 @@ export default function AcademicPlan() {
   }, [heading]);
 
   function update<K extends keyof Draft>(key: K, value: Draft[K]) {
-    setDraft(previous => ({ ...previous, [key]: value }));
+    setDraft(previous => ({ ...previous, [key]: value, ...(key === "entry" && previous.entry !== value ? { plan: null } : {}) }));
   }
 
   if (!heading) return <Navigate to="/roadmap" replace />;
@@ -174,9 +173,10 @@ export default function AcademicPlan() {
           </div>
         )}
 
-        {index === 3 && <RoadmapBoard
-          plan={currentPlan} updatePlan={updater => setDraft(previous => ({ ...previous, plan: updater(previous.plan ?? createPlan(previous.career)) }))}
-          track={career.track} entry={draft.entry} credits={draft.credits} completed={draft.completed}
+        {index === 3 && <RoadmapScreen key={`${draft.entry}-${draft.career}`}
+          editedPlan={draft.plan} updatePlan={(updater, initial) => setDraft(previous => ({ ...previous, plan: updater(previous.plan ?? initial) }))}
+          resetPlan={() => update("plan", null)}
+          career={draft.career} track={career.track} entry={draft.entry} credits={draft.credits} completed={draft.completed}
         />}
 
         {index < 3 && <div className="ap-actions">
