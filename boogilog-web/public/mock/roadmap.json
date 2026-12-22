@@ -1,0 +1,148 @@
+{
+  "semesters": [
+    {
+      "semester": 1,
+      "year": 1.0,
+      "courses": [
+        {
+          "name": "프로그래밍 기초",
+          "id": "base-0-0"
+        },
+        {
+          "name": "컴퓨터 개론",
+          "id": "base-0-1"
+        },
+        {
+          "name": "대학 글쓰기",
+          "id": "base-0-2"
+        }
+      ]
+    },
+    {
+      "semester": 2,
+      "year": 1.0,
+      "courses": [
+        {
+          "name": "객체지향 프로그래밍",
+          "id": "base-1-0"
+        },
+        {
+          "name": "이산수학",
+          "id": "base-1-1"
+        },
+        {
+          "name": "대학영어",
+          "id": "base-1-2"
+        }
+      ]
+    },
+    {
+      "semester": 1,
+      "year": 2.0,
+      "courses": [
+        {
+          "name": "자료구조",
+          "id": "base-2-0"
+        },
+        {
+          "name": "웹 프로그래밍",
+          "id": "base-2-1"
+        },
+        {
+          "name": "기술과 사회",
+          "id": "base-2-2"
+        }
+      ]
+    },
+    {
+      "semester": 2,
+      "year": 2.0,
+      "courses": [
+        {
+          "name": "데이터베이스",
+          "id": "base-3-0"
+        },
+        {
+          "name": "운영체제",
+          "id": "base-3-1"
+        },
+        {
+          "name": "알고리즘",
+          "id": "base-3-2"
+        }
+      ]
+    },
+    {
+      "semester": 1,
+      "year": 3.0,
+      "courses": [
+        {
+          "name": "웹프레임워크",
+          "id": "base-4-0"
+        },
+        {
+          "name": "컴퓨터 비전",
+          "id": "base-4-1"
+        },
+        {
+          "name": "소프트웨어공학",
+          "id": "base-4-2"
+        }
+      ]
+    },
+    {
+      "semester": 2,
+      "year": 3.0,
+      "courses": [
+        {
+          "name": "네트워크",
+          "id": "base-5-0"
+        },
+        {
+          "name": "웹 서비스 설계",
+          "id": "base-5-1"
+        },
+        {
+          "name": "기술문서 작성법",
+          "id": "base-5-2"
+        }
+      ]
+    },
+    {
+      "semester": 1,
+      "year": 4.0,
+      "courses": [
+        {
+          "name": "캡스톤 디자인",
+          "id": "base-6-0"
+        },
+        {
+          "name": "오픈소스 프로젝트",
+          "id": "base-6-1"
+        },
+        {
+          "name": "진로와 취업",
+          "id": "base-6-2"
+        }
+      ]
+    },
+    {
+      "semester": 2,
+      "year": 4.0,
+      "courses": [
+        {
+          "name": "캡스톤 디자인 심화",
+          "id": "base-7-0"
+        },
+        {
+          "name": "현장실습",
+          "id": "base-7-1"
+        },
+        {
+          "name": "창업과 혁신",
+          "id": "base-7-2"
+        }
+      ]
+    }
+  ]
+}

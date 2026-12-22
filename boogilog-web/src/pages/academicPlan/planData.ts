@@ -34,7 +34,8 @@ export const semesterNames = [1, 2, 3, 4].flatMap(year =>
   [1, 2].map(term => `${year}학년 ${term}학기`),
 );
 
-const basePlan = [
+// 과목 검색용 목록의 초기 과목들. 실제 학기 배치는 roadmapApi에서 조회한다.
+const catalogSeed = [
   ["프로그래밍 기초", "컴퓨터 개론", "대학 글쓰기"],
   ["객체지향 프로그래밍", "이산수학", "대학영어"],
   ["자료구조", "웹 프로그래밍", "기술과 사회"],
@@ -47,7 +48,7 @@ const basePlan = [
 
 const generalCourses = ["대학 글쓰기", "대학영어", "기술과 사회", "진로와 취업", "창업과 혁신", "발표와 토론"];
 const majorCourses = [...new Set([
-  ...basePlan.flat(), ...careers.flatMap(career => career.subjects), "모바일 앱 개발", "클라우드 컴퓨팅",
+  ...catalogSeed.flat(), ...careers.flatMap(career => career.subjects), "모바일 앱 개발", "클라우드 컴퓨팅",
 ])].filter(name => !generalCourses.includes(name));
 
 export const catalog = [
@@ -58,6 +59,9 @@ export const catalog = [
 export interface PlanCourse {
   id: string;
   name: string;
+  credits?: number;
+  code?: string;
+  category?: string;
 }
 
 const legacyPlaceholders = ["교양 필수", "기초 교양", "교양 선택", "전공 선택", "자유 선택"];
@@ -65,11 +69,26 @@ export function courseCredits(name: string) {
   return catalog.find(course => course.name === name)?.credits ?? (legacyPlaceholders.includes(name) ? 3 : 0);
 }
 
+export function plannedCourseCredits(course: PlanCourse) {
+  return course.credits ?? courseCredits(course.name);
+}
+
+export function moveRoadmapCourse(plan: PlanCourse[][], id: string, destinationIndex: number, completed: string[], beforeId?: string) {
+  const course = plan.flat().find(item => item.id === id);
+  if (!course || beforeId === id || completed.includes(course.name) || !plan[destinationIndex]) return plan;
+  const next = plan.map(semester => semester.filter(item => item.id !== id));
+  const destination = next[destinationIndex];
+  const anchor = beforeId ? destination.findIndex(item => item.id === beforeId) : -1;
+  destination.splice(anchor < 0 ? destination.length : anchor, 0, course);
+  return next;
+}
+
 export function graduationProgress(earnedCredits: number, completed: string[], plan: PlanCourse[][] = []) {
   const completedNames = new Set(completed);
-  const plannedNames = new Set(plan.flat().map(course => course.name).filter(name => !completedNames.has(name)));
+  const planned = new Map(plan.flat().filter(course => !completedNames.has(course.name)).map(course => [course.name, course]));
+  const plannedNames = new Set(planned.keys());
   const { creditTarget, earnedPoints, pointTarget, requiredCourses } = graduationRequirements;
-  const projectedCredits = earnedCredits + [...plannedNames].reduce((total, name) => total + courseCredits(name), 0);
+  const projectedCredits = earnedCredits + [...planned.values()].reduce((total, course) => total + plannedCourseCredits(course), 0);
   return {
     creditTarget, earnedPoints, pointTarget, projectedCredits,
     missingCredits: Math.max(0, creditTarget - earnedCredits),
@@ -78,18 +97,6 @@ export function graduationProgress(earnedCredits: number, completed: string[], p
     missingCourses: requiredCourses.filter(name => !completedNames.has(name)),
     missingPlannedCourses: requiredCourses.filter(name => !completedNames.has(name) && !plannedNames.has(name)),
   };
-}
-
-export function createPlan(career: number): PlanCourse[][] {
-  const plan = basePlan.map((semester, index) =>
-    semester.map((name, course) => ({ id: `base-${index}-${course}`, name })),
-  );
-  for (const [index, name] of careers[career].subjects.entries()) {
-    if (!plan.some(semester => semester.some(course => course.name === name))) {
-      plan[index + 3].push({ id: `recommended-${index}`, name });
-    }
-  }
-  return plan;
 }
 
 export const themes = [
