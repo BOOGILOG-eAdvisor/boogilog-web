@@ -1,5 +1,5 @@
 ﻿import { Link } from "react-router-dom";
-import MainHeader from "./components/MainHeader";
+import MiniHeader from "../../components/layouts/MiniHeader";
 import AcademicSummary from "./components/AcademicSummary";
 import AcademicCalendar from "./components/AcademicCalendar";
 import GoalSection from "./components/GoalSection";
@@ -15,7 +15,7 @@ export default function MainPage() {
 
   return (
     <div className="main-page">
-      <MainHeader />
+      <MiniHeader />
       <main className="main-container" id="dashboard">
         <section className="welcome-section">
           <div>
@@ -28,13 +28,13 @@ export default function MainPage() {
         <div className="dashboard-overview-grid">
           <CourseSection />
           <AcademicSummary />
+          <GoalSection />
           <Link className="mini-home-preview" to="/mini-home" aria-label="내 미니홈피 My Room 미리보기 및 이동">
             <RoomSection isOwner={false} />
             <div className="mini-home-preview-action">
               <span>미니홈피로 이동 <b aria-hidden="true">→</b></span>
             </div>
           </Link>
-          <GoalSection />
         </div>
 
         <AcademicCalendar />

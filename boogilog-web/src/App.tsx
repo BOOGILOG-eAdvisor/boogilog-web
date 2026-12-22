@@ -1,4 +1,5 @@
-import { Routes, Route } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import MainPage from './pages/mainPage/mainPage';
 import MiniHomeP from './pages/miniHomeP/miniHomeP';
 import PostsPage from "./pages/miniHomeP/postsPage/postsPage";
@@ -8,6 +9,14 @@ import MiniHomeUserPage from "./pages/miniHomeP/MiniHomeUserPage";
 import AcademicPlan from './pages/academicPlan/AcademicPlan';
 
 function App() {
+    const { pathname } = useLocation();
+
+    useEffect(() => {
+        if (pathname.startsWith('/mini-home')) {
+            window.scrollTo(0, 0);
+        }
+    }, [pathname]);
+
     return (
         <Routes>
             <Route path="/" element={<MainPage />} />
