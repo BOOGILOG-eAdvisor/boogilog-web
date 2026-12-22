@@ -11,7 +11,7 @@ export function parseRoadmap(payload: unknown): RoadmapPlan {
   }
   const plan: RoadmapPlan = Array.from({ length: 8 }, () => []);
   const terms = new Set<number>();
-  const ids = new Set<string>();
+  const ids = new Set<number>();
   for (const term of payload.semesters) {
     if (!term || !Number.isInteger(term.year) || term.year < 1 || term.year > 4 ||
       ![1, 2].includes(term.semester) || !Array.isArray(term.courses)) {
@@ -21,7 +21,7 @@ export function parseRoadmap(payload: unknown): RoadmapPlan {
     if (terms.has(index)) throw new Error("중복 학기가 있어요.");
     terms.add(index);
     for (const course of term.courses) {
-      if (!course || typeof course.id !== "string" || !course.id.trim() || ids.has(course.id) ||
+      if (!course || !Number.isSafeInteger(course.id) || course.id <= 0 || ids.has(course.id) ||
         typeof course.name !== "string" || !course.name.trim() ||
         (course.credits !== undefined && (typeof course.credits !== "number" || !Number.isFinite(course.credits) || course.credits < 0)) ||
         (course.code !== undefined && typeof course.code !== "string") ||
@@ -51,8 +51,8 @@ export async function fetchRoadmap(entry: string, career: number, signal: AbortS
   if (!endpoint) {
     careers[career].subjects.forEach((name, index) => {
       if (!plan.flat().some(course => course.name === name)) {
-        let id = `recommended-${index}`;
-        while (plan.flat().some(course => course.id === id)) id += "-mock";
+        let id = 100000 + career * 100 + index;
+        while (plan.flat().some(course => course.id === id)) id += 1;
         plan[index + 3].push({ id, name });
       }
     });

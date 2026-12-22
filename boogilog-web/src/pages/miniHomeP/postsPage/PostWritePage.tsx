@@ -25,7 +25,7 @@ export default function PostWritePage() {
           게시글 탐색으로
         </button>
         <PostWrite
-          authorId="user-001"
+          authorId={1}
           onSubmit={handleSubmit}
           onCancel={() => navigate("/mini-home/posts")}
         />

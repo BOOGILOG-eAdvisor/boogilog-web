@@ -6,24 +6,24 @@ import type {
   PostCategory,
   PostVisibility,
 } from "../../types/post";
-import { postCategories } from "../../types/post";
+import { postCategories, postTagOptions } from "../../types/post";
 import PostContentEditor from "./PostContentEditor";
 
 interface PostWriteProps {
   onSubmit: (post: MiniHomePost) => void;
   onCancel?: () => void;
-  authorId: string;
+  authorId: number;
 }
 
 const decorationItems = [
-  { id: "desk-computer", name: "컴퓨터 책상", category: "project", type: "furniture" },
-  { id: "certificate-frame", name: "자격증 액자", category: "certificate", type: "furniture" },
-  { id: "art-easel", name: "이젤", category: "creation", type: "furniture" },
-  { id: "trophy", name: "트로피", category: "award", type: "icon" },
-  { id: "circuit-board", name: "회로 보드", category: "project", type: "furniture" },
-  { id: "book-stack", name: "책 더미", category: "study", type: "furniture" },
-  { id: "club-banner", name: "동아리 깃발", category: "club", type: "icon" },
-  { id: "research-paper", name: "연구 자료", category: "research", type: "furniture" },
+  { id: 1, name: "컴퓨터 책상", category: "project", type: "furniture" },
+  { id: 2, name: "자격증 액자", category: "certificate", type: "furniture" },
+  { id: 3, name: "이젤", category: "project", type: "furniture" },
+  { id: 4, name: "트로피", category: "contest", type: "icon" },
+  { id: 5, name: "회로 보드", category: "project", type: "furniture" },
+  { id: 6, name: "책 더미", category: "class", type: "furniture" },
+  { id: 7, name: "동아리 깃발", category: "extracurricular", type: "icon" },
+  { id: 8, name: "연구 자료", category: "class", type: "furniture" },
 ] as const;
 
 export default function PostWrite({
@@ -31,11 +31,11 @@ export default function PostWrite({
   onCancel,
   authorId,
 }: PostWriteProps) {
-  const [category, setCategory] = useState<PostCategory>("study");
+  const [category, setCategory] = useState<PostCategory>("class");
   const [title, setTitle] = useState("");
   const [contentBlocks, setContentBlocks] = useState<PostContentBlock[]>([
     {
-      id: "paragraph-initial",
+      id: 0,
       type: "text",
       text: "",
       fontFamily: "sans",
@@ -45,7 +45,7 @@ export default function PostWrite({
   ]);
   const [tags, setTags] = useState("");
   const [visibility, setVisibility] = useState<PostVisibility>("public");
-  const [decorationId, setDecorationId] = useState<string>("");
+  const [decorationId, setDecorationId] = useState<number | null>(null);
 
   const filteredDecorations = decorationItems.filter(
     (item) => item.category === category
@@ -53,7 +53,14 @@ export default function PostWrite({
 
   const handleCategoryChange = (value: PostCategory) => {
     setCategory(value);
-    setDecorationId("");
+    setDecorationId(null);
+  };
+
+  const toggleTagOption = (tag: string) => {
+    const selected = tags.split(",").map((item) => item.trim()).filter(Boolean);
+    setTags((selected.includes(tag)
+      ? selected.filter((item) => item !== tag)
+      : [...selected, tag]).join(", "));
   };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -81,7 +88,7 @@ export default function PostWrite({
     const now = new Date().toISOString();
 
     const newPost: MiniHomePost = {
-      id: `post-${Date.now()}`,
+      id: Date.now(),
       authorId,
       title: title.trim(),
       content,
@@ -182,6 +189,13 @@ export default function PostWrite({
             onChange={(event) => setTags(event.target.value)}
           />
 
+          <div className="post-category-select" aria-label="태그 선택지">
+            {postTagOptions.map((tag) => {
+              const selected = tags.split(",").map((item) => item.trim()).includes(tag);
+              return <button type="button" key={tag} className={selected ? "selected" : ""} aria-pressed={selected} onClick={() => toggleTagOption(tag)}>{tag}</button>;
+            })}
+          </div>
+
           <span className="post-form-help">
             게시글을 검색할 때 활용할 수 있는 키워드입니다.
           </span>
@@ -198,8 +212,8 @@ export default function PostWrite({
           <div className="post-decoration-select">
             <button
               type="button"
-              className={!decorationId ? "selected" : ""}
-              onClick={() => setDecorationId("")}
+              className={decorationId === null ? "selected" : ""}
+              onClick={() => setDecorationId(null)}
             >
               아이템 선택 안 함
             </button>

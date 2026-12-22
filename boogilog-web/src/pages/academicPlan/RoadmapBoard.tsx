@@ -18,13 +18,13 @@ export default function RoadmapBoard({ plan, updatePlan, track, entry, credits, 
   const [destination, setDestination] = useState(3);
   const [message, setMessage] = useState("");
   const [dragTarget, setDragTarget] = useState<number | null>(null);
-  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [draggedId, setDraggedId] = useState<number | null>(null);
   const termQuery = query.trim().toLowerCase();
   const results = catalog.filter(course => (category === "전체" || course.category === category) &&
     (course.name.toLowerCase().includes(termQuery) || course.code.toLowerCase().includes(termQuery)));
   const graduation = graduationProgress(credits, completed, plan);
 
-  function moveCourse(id: string, destinationIndex: number, beforeId?: string) {
+  function moveCourse(id: number, destinationIndex: number, beforeId?: number) {
     const origin = plan.findIndex(semester => semester.some(course => course.id === id));
     const course = plan[origin]?.find(item => item.id === id);
     if (!course || beforeId === id || completed.includes(course.name) || !plan[destinationIndex]) return;
