@@ -1,44 +1,50 @@
-# 로드맵 API 연동 (부기로그 API 명세 v0.1)
+# 학업 설계 및 로드맵 API 연동 (v0.2)
 
-기준: `boogilog-docs/api/api-spec-v0.1.md` (2026-12-20). 다른 팀 화면은 수정하지 않는다.
+기준: boogilog-docs/api/api-spec-v0.2.md (12/22) 및 boogilog-api develop의 실제 DTO (PR #10, #17, #18, #21).
 
 ## 실행 모드
 
-- 기본(Mock): `npm run dev` → `/roadmap/plan`. `public/mock/roadmap.json`을 HTTP GET으로 조회한다. JSON은 상세 API와 동일한 `id`, `userId`, `title`, `isPrimary`, `postgradPlan`, `semesters[].blocks[]` 형태다. 표시되는 과목 코드 V9xxxxx는 **시연용 가짜 코드**다.
-- 서버: 프로젝트 루트에 `.env.local`을 만들고 아래 설정 후 Vite를 다시 실행한다.
+- 기본: `npm run dev` → `/roadmap` → 학업정보 → 진로 필수 선택 → 트랙 추천·선택 → 로드맵.
+- Mock 진로 인기순·추천과 학업 현황은 시연용이다. 실제 교육과정은 백엔드 data.sql의 학교 데이터 사본(`schoolData.json`, 65개 학과·트랙 / 597행)을 사용한다. 오프라인 로드맵의 대표 과목 배치는 시연용이며 공식 서버 자동 배치 결과는 아니다. 기존 브라우저 편집 내용은 보존되며 API 원본 보기로 새 교육과정 샘플을 표시할 수 있다.
+- 서버 모드: 프로젝트 루트의 `.env.local` 설정 후 Vite 재시작.
 
 ```env
 VITE_API_BASE_URL=http://localhost:8080/api
 VITE_API_USER_ID=2
 ```
 
-서버 API 요청에는 `X-User-Id` 헤더가 추가된다. 프론트 주소에 대한 CORS 허용이 필요하다. 배포 시 실제 API 주소로 교체한다. 서버 모드에서는 로컬 수정 로드맵을 무시하고 서버 데이터를 표시한다.
+최신 백엔드 PR #21은 브라우저의 X-User-Id를 무시하고 Bearer 토큰을 사용한다. 프론트의 실제 로그인 성공 후 응답 token을 `sessionStorage.setItem("boogilog-auth-token", token)`에 저장하면 모든 요청에 Authorization 헤더가 붙는다. 로그인 담당 화면은 이 브랜치에 없어 건드리지 않았다. 구버전 시연 서버에는 기존 X-User-Id를 보낸다. 최신 서버에서 401이면 실제 로그인 토큰을 연결해야 한다. CORS는 프론트 주소(기본 localhost:5173)를 허용해야 한다.
 
-## 연결된 경로
+## API
 
 | 동작 | 메서드와 경로 |
 |---|---|
-| 대표 로드맵 선택 (없으면 첫 번째) | GET /me/roadmaps |
-| 상세 조회 | GET /roadmaps/{roadmapId} |
-| 새 로드맵 (목록이 비었을 때 버튼) | POST /me/roadmaps |
-| 과목 검색 목록 | GET /courses?keyword= |
+| 학과·트랙 목록 | GET /units |
+| 교육과정 조회 | GET /units/{unitId}/curriculum |
+| 진로 목록 | GET /careers?unitId= |
+| 같은 트랙·학과 인기 진로 | GET /careers/popular?unitId=&scope=TRACK 또는 DEPARTMENT |
+| 관심 키워드 자동 진로 추천 | POST /careers/suggestions |
+| 성적·진로 기반 트랙 추천 | POST /recommendations/tracks |
+| 대표 로드맵 목록 | GET /me/roadmaps |
+| 상세·부족분 | GET /roadmaps/{roadmapId} |
+| 검사 | GET /roadmaps/{roadmapId}/check |
+| 최초 로드맵 생성 | POST /me/roadmaps |
 | 학업 현황 | GET /me/academic-summary |
-| 과목 블록 추가 | POST /roadmaps/{roadmapId}/blocks |
-| 학기/순서 변경 | PATCH /roadmap-blocks/{blockId} |
+| 교과·활동 추가 | POST /roadmaps/{roadmapId}/blocks |
+| 학기·순서 이동 | PATCH /roadmap-blocks/{blockId} |
 | 블록 삭제 | DELETE /roadmap-blocks/{blockId} |
+| 졸업 후 5년 계획 저장 | PATCH /roadmaps/{roadmapId} |
 
-상세 응답이 모든 학기를 포함하지 않아도 빈 학기를 채워 8개를 표시한다. COURSE, EXTRACURRICULAR, ACADEMIC_SYSTEM, EMPTY 유형과 COMPLETED, IN_PROGRESS, PLANNED 상태를 유지한다. 숫자 블록 ID는 서버 요청에 그대로 사용하고 드래그용 UI 키만 문자열로 변환한다.
+## 구현과 규격
 
-## 아직 확정되지 않은 규격 (백엔드와 확인)
+- 진로 단계에서 입학 학과와 희망 진로를 반드시 선택해야 다음으로 이동한다. 키워드와 적성검사 직업은 선택이며 추천 버튼은 키워드 또는 검사 직업이 있어야 활성화된다. 선택 내용은 브라우저 초안에 저장하고 추천 요청에는 admissionUnitId, careerCategory, interests 및 선택적 assessment를 전달한다. 별도 회원 프로필 전체 PUT은 실행하지 않는다.
+- 추천의 byGrades, byCareer, combination, preparing, seniors를 표시한다. 교육과정이 준비된 추천 트랙 한 개를 선택해 과목 목록을 조회하고 최초 로드맵 생성 요청에 track1Id를 실어 보낸다. 이미 존재하는 대표 로드맵은 자동으로 덮어쓰지 않는다. 2트랙 조합은 참고 표시이며 동시에 선택하는 기능은 별도 작업이다.
+- 로드맵 표는 8개 학기 × 교과·비교과·학사제도·교외활동 4줄. 서버 enum에 교외활동 전용 값이 없어 EXTRACURRICULAR에 note 접두사 `교외활동:`를 붙여 구분한다. 서버 BlockCreateRequest에는 category가 없고 note는 저장되므로 재조회 후에도 구분된다. EMPTY는 교과 선택 빈칸으로 처리(명시된 category가 있으면 해당 줄).
+- 블록 추가는 실제 서버 DTO에 맞춰 해당 학기 마지막에 추가한다. 이동은 `{ year, semester, sortOrder }`로 PATCH(1부터 시작), 숫자 ID 유지. 완료 블록은 기존과 동일하게 이동·삭제 불가.
+- 졸업 후 계획은 최대 2000자, `{ postgradPlan }` PATCH 후 상세 재조회. Mock 모드에서는 브라우저 localStorage에 저장한다.
+- 실제 교육과정과 과목코드는 API 응답 사용. 오프라인 사본은 백엔드 시드의 학교 데이터만 포함(사용자·로그인 데이터 없음).
+- 졸업요건·검사 결과는 상세 및 검사 API를 통해 표시한다. Mock 학업 정보 입력과 완료 과목 편집은 브라우저 초안이며 실제 성적 기반 추천은 서버에 이미 저장된 이수 내역을 사용한다.
 
-v0.1 문서는 **블록 추가·이동·로드맵 생성 요청 본문**과 과목 검색·목록의 세부 응답 예시를 명시하지 않는다. 따라서 다음은 프론트의 임시 연동 가정이다.
+## 검증
 
-- GET /me/roadmaps: `{ id, isPrimary }`를 포함하는 배열, GET /courses: `{ courseCode, name, credits, category }` 배열 (`title`도 허용).
-- POST /me/roadmaps: `{ title }` (빈 로드맵 생성).
-- POST /roadmaps/{id}/blocks: `{ blockType: "COURSE", courseCode, year, semester, order, status: "PLANNED" }`.
-- PATCH /roadmap-blocks/{id}: `{ year, semester, order }`. `order`가 0부터 시작하고 서버가 나머지 블록 순서를 자동 조정한다고 가정한다.
-- 위 가정은 실제 구현과 대조하고 필요하면 `roadmapApi.ts`에서 수정한다. 서버 수정 성공 후 상세 GET을 다시 호출하여 화면에 서버 결과를 반영한다. 실패 시 메시지를 표시한다.
-
-Mock 편집은 `boogilog-academic-plan-v2` localStorage에 저장한다. 이전 v1 학업 입력값은 가져오되 기존 편집 로드맵은 형식이 달라 자동 이관하지 않으며 v1 키 자체를 삭제하지 않는다. 초기화 버튼으로 서버가 아닌 Mock 원본을 다시 표시할 수 있다.
-
-학업정보 입력, 진로 선택, 추천 결과 화면의 데이터는 현재 기존 Mock 로직을 사용한다. 추천 API 연동에는 실제 입학 학과/트랙 ID와 관심사·검사 결과 입력 규격, `/units` 등 학교 데이터의 응답 확인이 필요하다.
+로컬 백엔드가 실행되지 않아 실제 서버 통신 테스트는 필요하다. 특히 토큰 연결과 학교 데이터 조회, 진로 추천, 블록 추가·이동, 계획 저장을 확인한다.

@@ -3,72 +3,69 @@
   "userId": 2,
   "title": "나의 4년 로드맵",
   "isPrimary": true,
-  "postgradPlan": "웹 개발",
+  "postgradPlan": "",
   "semesters": [
     {
       "year": 1,
       "semester": 1,
-      "credits": 8.0,
+      "credits": 9,
       "blocks": [
         {
-          "id": 1,
+          "id": 100,
           "blockType": "COURSE",
-          "courseCode": "V900001",
-          "title": "프로그래밍 기초",
-          "category": "전필",
+          "courseCode": "CTE0002",
+          "title": "웹프로그래밍기초",
+          "category": "전기",
           "credits": 3,
-          "status": "COMPLETED"
+          "status": "PLANNED"
         },
         {
-          "id": 2,
+          "id": 101,
           "blockType": "COURSE",
-          "courseCode": "V900002",
-          "title": "컴퓨터 개론",
-          "category": "전필",
+          "courseCode": "M020026",
+          "title": "AI를 이용한 주식가치평가",
+          "category": "전선",
           "credits": 3,
-          "status": "COMPLETED"
+          "status": "PLANNED"
         },
         {
-          "id": 3,
+          "id": 102,
           "blockType": "COURSE",
-          "courseCode": "V900003",
-          "title": "대학 글쓰기",
-          "category": "교양",
-          "credits": 2,
-          "status": "COMPLETED"
+          "courseCode": "M020040",
+          "title": "논리적 사고와 프로그래밍",
+          "category": "전선",
+          "credits": 3,
+          "status": "PLANNED"
         }
       ]
     },
     {
       "year": 1,
       "semester": 2,
-      "credits": 8.0,
+      "credits": 6,
       "blocks": [
         {
-          "id": 4,
+          "id": 110,
           "blockType": "COURSE",
-          "courseCode": "V900004",
-          "title": "객체지향 프로그래밍",
-          "category": "전필",
+          "courseCode": "M020046",
+          "title": "오픈소스 AI·SW 융합 프로젝트",
+          "category": "전선",
           "credits": 3,
-          "status": "COMPLETED"
+          "status": "PLANNED"
         },
         {
-          "id": 5,
+          "id": 111,
           "blockType": "COURSE",
-          "courseCode": "V900005",
-          "title": "이산수학",
-          "category": "전필",
+          "courseCode": "V020004",
+          "title": "프로그래밍랩",
+          "category": "전선",
           "credits": 3,
-          "status": "COMPLETED"
+          "status": "PLANNED"
         },
         {
-          "id": 6,
-          "blockType": "COURSE",
-          "courseCode": "V900006",
-          "title": "대학영어",
-          "category": "교양",
-          "credits": 2,
+          "id": 1,
+          "blockType": "EXTRACURRICULAR",
+          "title": "전공 특강 참여",
           "status": "PLANNED"
         }
       ]
@@ -76,33 +73,33 @@
     {
       "year": 2,
       "semester": 1,
-      "credits": 8.0,
+      "credits": 9,
       "blocks": [
         {
-          "id": 7,
+          "id": 120,
           "blockType": "COURSE",
-          "courseCode": "V900007",
+          "courseCode": "V020001",
+          "title": "객체지향언어1",
+          "category": "전선",
+          "credits": 3,
+          "status": "PLANNED"
+        },
+        {
+          "id": 121,
+          "blockType": "COURSE",
+          "courseCode": "V020002",
           "title": "자료구조",
-          "category": "전필",
+          "category": "전선",
           "credits": 3,
           "status": "PLANNED"
         },
         {
-          "id": 8,
+          "id": 122,
           "blockType": "COURSE",
-          "courseCode": "V900008",
-          "title": "웹 프로그래밍",
-          "category": "전필",
+          "courseCode": "V020003",
+          "title": "컴퓨터구조",
+          "category": "전선",
           "credits": 3,
-          "status": "PLANNED"
-        },
-        {
-          "id": 9,
-          "blockType": "COURSE",
-          "courseCode": "V900009",
-          "title": "기술과 사회",
-          "category": "교양",
-          "credits": 2,
           "status": "PLANNED"
         }
       ]
@@ -110,66 +107,72 @@
     {
       "year": 2,
       "semester": 2,
-      "credits": 9.0,
+      "credits": 9,
       "blocks": [
         {
-          "id": 10,
+          "id": 130,
           "blockType": "COURSE",
-          "courseCode": "V900010",
+          "courseCode": "V024003",
+          "title": "웹프로그래밍",
+          "category": "전필",
+          "credits": 3,
+          "status": "PLANNED"
+        },
+        {
+          "id": 131,
+          "blockType": "COURSE",
+          "courseCode": "V020007",
+          "title": "객체지향언어2",
+          "category": "전선",
+          "credits": 3,
+          "status": "PLANNED"
+        },
+        {
+          "id": 132,
+          "blockType": "COURSE",
+          "courseCode": "V020008",
+          "title": "데이터통신",
+          "category": "전선",
+          "credits": 3,
+          "status": "PLANNED"
+        },
+        {
+          "id": 2,
+          "blockType": "ACADEMIC_SYSTEM",
+          "title": "복수트랙 신청 확인",
+          "status": "PLANNED"
+        }
+      ]
+    },
+    {
+      "year": 3,
+      "semester": 1,
+      "credits": 9,
+      "blocks": [
+        {
+          "id": 140,
+          "blockType": "COURSE",
+          "courseCode": "V024004",
+          "title": "웹서버프로그래밍",
+          "category": "전필",
+          "credits": 3,
+          "status": "PLANNED"
+        },
+        {
+          "id": 141,
+          "blockType": "COURSE",
+          "courseCode": "V020012",
           "title": "데이터베이스",
-          "category": "전필",
+          "category": "전선",
           "credits": 3,
           "status": "PLANNED"
         },
         {
-          "id": 11,
+          "id": 142,
           "blockType": "COURSE",
-          "courseCode": "V900011",
-          "title": "운영체제",
-          "category": "전필",
-          "credits": 3,
-          "status": "PLANNED"
-        },
-        {
-          "id": 12,
-          "blockType": "COURSE",
-          "courseCode": "V900012",
-          "title": "알고리즘",
-          "category": "전필",
-          "credits": 3,
-          "status": "PLANNED"
-        }
-      ]
-    },
-    {
-      "year": 3,
-      "semester": 1,
-      "credits": 9.0,
-      "blocks": [
-        {
-          "id": 13,
-          "blockType": "COURSE",
-          "courseCode": "V900013",
-          "title": "웹프레임워크",
-          "category": "전필",
-          "credits": 3,
-          "status": "PLANNED"
-        },
-        {
-          "id": 14,
-          "blockType": "COURSE",
-          "courseCode": "V900014",
-          "title": "컴퓨터 비전",
-          "category": "전필",
-          "credits": 3,
-          "status": "PLANNED"
-        },
-        {
-          "id": 15,
-          "blockType": "COURSE",
-          "courseCode": "V900015",
+          "courseCode": "V020013",
           "title": "소프트웨어공학",
-          "category": "전필",
+          "category": "전선",
           "credits": 3,
           "status": "PLANNED"
         }
@@ -178,33 +181,41 @@
     {
       "year": 3,
       "semester": 2,
-      "credits": 9.0,
+      "credits": 9,
       "blocks": [
         {
-          "id": 16,
+          "id": 150,
           "blockType": "COURSE",
-          "courseCode": "V900016",
-          "title": "네트워크",
+          "courseCode": "V024005",
+          "title": "웹프레임워크1",
           "category": "전필",
           "credits": 3,
           "status": "PLANNED"
         },
         {
-          "id": 17,
+          "id": 151,
           "blockType": "COURSE",
-          "courseCode": "V900017",
-          "title": "웹 서비스 설계",
-          "category": "전필",
+          "courseCode": "V020016",
+          "title": "시스템프로그래밍",
+          "category": "전선",
           "credits": 3,
           "status": "PLANNED"
         },
         {
-          "id": 18,
+          "id": 152,
           "blockType": "COURSE",
-          "courseCode": "V900018",
-          "title": "기술문서 작성법",
-          "category": "전필",
+          "courseCode": "V020017",
+          "title": "네트워크프로그래밍",
+          "category": "전선",
           "credits": 3,
+          "status": "PLANNED"
+        },
+        {
+          "id": 3,
+          "blockType": "EXTRACURRICULAR",
+          "title": "교외 공모전 참가",
+          "category": "교외활동",
+          "note": "교외활동:교외 공모전 참가",
           "status": "PLANNED"
         }
       ]
@@ -212,33 +223,33 @@
     {
       "year": 4,
       "semester": 1,
-      "credits": 8.0,
+      "credits": 9,
       "blocks": [
         {
-          "id": 19,
+          "id": 160,
           "blockType": "COURSE",
-          "courseCode": "V900019",
-          "title": "캡스톤 디자인",
+          "courseCode": "V020026",
+          "title": "SW설계 및 테스트(IPP)",
           "category": "전필",
           "credits": 3,
           "status": "PLANNED"
         },
         {
-          "id": 20,
+          "id": 161,
           "blockType": "COURSE",
-          "courseCode": "V900020",
-          "title": "오픈소스 프로젝트",
+          "courseCode": "V024006",
+          "title": "웹프레임워크2",
           "category": "전필",
           "credits": 3,
           "status": "PLANNED"
         },
         {
-          "id": 21,
+          "id": 162,
           "blockType": "COURSE",
-          "courseCode": "V900021",
-          "title": "진로와 취업",
-          "category": "교양",
-          "credits": 2,
+          "courseCode": "V024008",
+          "title": "웹공학 캡스톤디자인",
+          "category": "전필",
+          "credits": 3,
           "status": "PLANNED"
         }
       ]
@@ -246,36 +257,37 @@
     {
       "year": 4,
       "semester": 2,
-      "credits": 8.0,
+      "credits": 9,
       "blocks": [
         {
-          "id": 22,
+          "id": 170,
           "blockType": "COURSE",
-          "courseCode": "V900022",
-          "title": "캡스톤 디자인 심화",
+          "courseCode": "V024009",
+          "title": "클라우드 컴퓨팅",
           "category": "전필",
           "credits": 3,
           "status": "PLANNED"
         },
         {
-          "id": 23,
+          "id": 171,
           "blockType": "COURSE",
-          "courseCode": "V900023",
-          "title": "현장실습",
-          "category": "전필",
+          "courseCode": "V020023",
+          "title": "융합캡스톤디자인",
+          "category": "전선",
           "credits": 3,
           "status": "PLANNED"
         },
         {
-          "id": 24,
+          "id": 172,
           "blockType": "COURSE",
-          "courseCode": "V900024",
-          "title": "창업과 혁신",
-          "category": "교양",
-          "credits": 2,
+          "courseCode": "V020027",
+          "title": "데이터베이스 시스템 구현(IPP)",
+          "category": "전선",
+          "credits": 3,
           "status": "PLANNED"
         }
       ]
     }
-  ]
+  ],
+  "shortfalls": null
 }

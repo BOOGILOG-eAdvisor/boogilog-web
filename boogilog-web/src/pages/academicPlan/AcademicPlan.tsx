@@ -2,7 +2,11 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import MainHeader from "../mainPage/components/MainHeader";
 import RoadmapScreen from "./RoadmapScreen";
-import { academicOptions, careers, catalog, graduationProgress, mockStudent, themes } from "./planData";
+import { CareerSelection, TrackRecommendation } from "./CareerSteps";
+import { emptyCareer, fetchCurriculum, fetchUnits } from "./advisingApi";
+import type { CareerInput, Unit, CurriculumCourse } from "./advisingApi";
+import { liveRoadmap } from "./roadmapApi";
+import { academicOptions, careers, catalog, graduationProgress, mockStudent, themes, normalizeStoredPlan } from "./planData";
 import type { PlanCourse } from "./planData";
 import "./academicPlan.css";
 
@@ -16,7 +20,7 @@ const steps = [
 const defaults = {
   entry: mockStudent.entry, year: mockStudent.year, college: mockStudent.college,
   track: mockStudent.track, credits: mockStudent.credits, completed: mockStudent.completed,
-  career: 0, theme: 0, plan: null as PlanCourse[][] | null,
+  career: 0, careerSelected: false, careerInput: emptyCareer, chosenTrack: null as Unit | null, postgradPlan: null as string | null, theme: 0, plan: null as PlanCourse[][] | null,
 };
 type Draft = typeof defaults;
 
@@ -26,8 +30,10 @@ function restoreDraft(): Draft {
     const saved: Partial<Draft> | null = JSON.parse(current ?? localStorage.getItem("boogilog-academic-plan-v1") ?? "null");
     if (!saved || !careers[saved.career ?? 0] || !themes[saved.theme ?? 0]) return defaults;
     if (!current) saved.plan = null; // v1의 기존 과목 배열은 새로운 블록 API 형식과 다르다.
-    if (saved.plan && (saved.plan.length !== 8 || !saved.plan.every(Array.isArray))) return defaults;
-    return { ...defaults, ...saved };
+    if (saved.plan) saved.plan = normalizeStoredPlan(saved.plan);
+    if (saved.careerSelected === undefined) saved.careerSelected = Boolean(saved.plan) || ((saved.career ?? 0) > 0 && (saved.career ?? 0) < 5);
+    if (saved.career === 5) { saved.careerSelected = false; saved.career = 0; }
+    return { ...defaults, ...saved, careerInput: { ...emptyCareer, ...saved.careerInput }, careerSelected: Boolean(saved.careerInput?.career && saved.careerInput?.admissionUnitId) };
   } catch {
     return defaults;
   }
@@ -68,7 +74,10 @@ export default function AcademicPlan() {
   const [draft, setDraft] = useState(restoreDraft);
   const [showCourses, setShowCourses] = useState(false);
   const [historyCourse, setHistoryCourse] = useState("");
-  const career = careers[draft.career];
+  const [units, setUnits] = useState<Unit[]>([]);
+  const [historyCatalog, setHistoryCatalog] = useState<CurriculumCourse[]>(liveRoadmap ? [] : catalog);
+  const [schoolError, setSchoolError] = useState("");
+  const careerReady = Boolean(draft.careerInput.career.trim() && draft.careerInput.admissionUnitId);
   const heading = steps[index];
   const graduation = graduationProgress(draft.credits, draft.completed);
 
@@ -85,14 +94,29 @@ export default function AcademicPlan() {
     return () => { document.title = originalTitle; };
   }, [heading]);
 
+  useEffect(() => {
+    if (index !== 0) return;
+    const controller = new AbortController();
+    fetchUnits(controller.signal).then(data => { if (!controller.signal.aborted) setUnits(data); }).catch(error => { if (!controller.signal.aborted) setSchoolError(String(error)); });
+    const unitId = draft.careerInput.trackUnitId || draft.careerInput.admissionUnitId;
+    if (unitId) fetchCurriculum(unitId, controller.signal).then(data => { if (!controller.signal.aborted) setHistoryCatalog(data); }).catch(error => { if (!controller.signal.aborted) setSchoolError(String(error)); });
+    return () => controller.abort();
+  }, [index, draft.careerInput.trackUnitId, draft.careerInput.admissionUnitId]);
+
+  function updateCareer(input: CareerInput) {
+    setDraft(previous => ({ ...previous, careerInput: input, careerSelected: Boolean(input.career && input.admissionUnitId), chosenTrack: null }));
+  }
+
   function update<K extends keyof Draft>(key: K, value: Draft[K]) {
     setDraft(previous => ({ ...previous, [key]: value, ...(key === "entry" && previous.entry !== value ? { plan: null } : {}) }));
   }
 
   if (!heading) return <Navigate to="/roadmap" replace />;
+  if (index >= 2 && !careerReady) return <Navigate to="/roadmap/career" replace />;
+  if (index === 3 && !draft.chosenTrack) return <Navigate to="/roadmap/recommendation" replace />;
   const details = index === 0
     ? [["학교", academicOptions.school], ["교육과정", draft.entry], ["현재 학년", draft.year], ["이수 학점", draft.credits + "학점"]]
-    : [["교육과정", draft.entry], ["소속", draft.college], ["관심 진로", career.label], ["수강 이력", draft.completed.length + "과목 입력"]];
+    : [["교육과정", draft.entry], ["소속", draft.college], ["관심 진로", draft.careerInput.career || "선택 전"], ["수강 이력", draft.completed.length + "과목 입력"]];
 
   return (
     <div className="main-page academic-plan">
@@ -122,9 +146,10 @@ export default function AcademicPlan() {
                   <label>입학 연도<select value={draft.entry} onChange={e => update("entry", e.target.value)}>{academicOptions.admissionYears.map(year => <option key={year}>{year}학년도</option>)}</select></label>
                   <label>현재 학년<select value={draft.year} onChange={e => update("year", e.target.value)}>{[1, 2, 3, 4].map(year => <option key={year}>{year}학년</option>)}</select></label>
                   <label>소속 단과대학<select value={draft.college} onChange={e => update("college", e.target.value)}>{academicOptions.colleges.map(college => <option key={college}>{college}</option>)}</select></label>
-                  <label>현재 트랙<select value={draft.track} onChange={e => update("track", e.target.value)}><option>트랙 탐색 중</option>{careers.slice(0, 5).map(item => <option key={item.track}>{item.track}</option>)}</select></label>
+                  <><label>입학 학과<select value={draft.careerInput.admissionUnitId} onChange={e => { setHistoryCatalog([]); updateCareer({ ...draft.careerInput, admissionUnitId: e.target.value }); }}><option value="">학과 선택</option>{units.filter(unit => unit.type !== "트랙" && !unit.type?.toUpperCase().includes("TRACK")).map(unit => <option key={unit.unitId} value={unit.unitId}>{unit.name}</option>)}</select></label><label>현재 트랙<select value={draft.careerInput.trackUnitId} onChange={e => { setHistoryCatalog([]); updateCareer({ ...draft.careerInput, trackUnitId: e.target.value }); }}><option value="">트랙 미정</option>{units.filter(unit => unit.type === "트랙" || unit.type?.toUpperCase().includes("TRACK")).map(unit => <option key={unit.unitId} value={unit.unitId}>{unit.name}</option>)}</select></label></>
                   <label>이수 학점<input type="number" min="0" max="200" value={draft.credits} onChange={e => update("credits", Math.min(200, Math.max(0, Math.trunc(Number(e.target.value) || 0))))} /></label>
                 </div>
+                {schoolError && <p role="alert">학교 데이터: {schoolError}</p>}
                 <div className="ap-history">
                   <h3>수강 이력</h3><p>이미 이수한 과목을 추천과 졸업 요건 점검에 반영해요.</p>
                   <div className="ap-tags">{draft.completed.map(name => <button type="button" className="ap-pill" key={name} aria-label={name + " 제거"} onClick={() => update("completed", draft.completed.filter(course => course !== name))}>{name} ×</button>)}</div>
@@ -134,19 +159,11 @@ export default function AcademicPlan() {
                     if (historyCourse && !draft.completed.includes(historyCourse)) {
                       update("completed", [...draft.completed, historyCourse]); setHistoryCourse(""); setShowCourses(false);
                     }
-                  }}><select aria-label="수강 이력에 추가할 과목" value={historyCourse} onChange={e => setHistoryCourse(e.target.value)}><option value="">과목 선택</option>{catalog.filter(item => !draft.completed.includes(item.name)).map(item => <option key={item.code}>{item.name}</option>)}</select><button className="ap-button ap-primary" disabled={!historyCourse}>추가</button></form>}
+                  }}><select aria-label="수강 이력에 추가할 과목" value={historyCourse} onChange={e => setHistoryCourse(e.target.value)}><option value="">과목 선택</option>{historyCatalog.filter(item => !draft.completed.includes(item.name)).map(item => <option key={item.code}>{item.name}</option>)}</select><button className="ap-button ap-primary" disabled={!historyCourse}>추가</button></form>}
                 </div>
               </section>
             ) : (
-              <section className="dashboard-card ap-input">
-                <h2 id="ap-careers">관심 진로</h2><p>가장 관심 있는 진로를 하나 선택하세요.</p>
-                <div className="ap-careers" role="radiogroup" aria-labelledby="ap-careers">{careers.map((item, i) => (
-                  <label key={item.label} className={i === draft.career ? "ap-choice is-selected" : "ap-choice"}>
-                    <input type="radio" name="career" checked={i === draft.career} onChange={() => setDraft(previous => ({ ...previous, career: i, plan: null }))} />
-                    <span className="ap-pill">{item.icon}</span><strong>{item.label}</strong><small>{item.description}</small>
-                  </label>
-                ))}</div>
-              </section>
+              <CareerSelection input={draft.careerInput} onChange={updateCareer} />
             )}
             <aside className="dashboard-card ap-aside">
               <span className="ap-pill">{index ? "추천에 사용하는 정보" : "적용 기준"}</span>
@@ -159,14 +176,7 @@ export default function AcademicPlan() {
 
         {index === 2 && (
           <div className="ap-grid">
-            <div className="ap-stack">
-              <section className="dashboard-card ap-recommendation">
-                <div className="ap-tags"><span className="ap-pill ap-pill-primary">우선 추천</span><span className="ap-pill">{career.label}</span></div>
-                <h2>{career.track}</h2><p>{career.label}에 필요한 과목을 중심으로 추천했어요. {draft.completed.length ? "이미 이수한 과목은 아래에 표시했어요." : "수강 이력을 입력하면 이수 과목을 함께 표시해요."}</p>
-                <div className="ap-history"><h3>추천 과목</h3><div className="ap-tags">{career.subjects.map(subject => <span className="ap-pill" key={subject}>{subject}{draft.completed.includes(subject) ? " · 이수" : ""}</span>)}</div></div>
-              </section>
-              <section className="dashboard-card ap-alternatives"><h2>함께 볼 수 있는 트랙</h2>{careers.filter(item => item !== career && item.icon !== "+").slice(0, 2).map(item => <div className="ap-note" key={item.track}><strong>{item.track}</strong><p>{item.description}</p></div>)}</section>
-            </div>
+            <TrackRecommendation input={draft.careerInput} selectedUnitId={draft.chosenTrack?.unitId ?? ""} onSelect={unit => setDraft(previous => ({ ...previous, chosenTrack: unit, plan: previous.chosenTrack?.unitId === unit.unitId ? previous.plan : null }))} />
             <aside className="dashboard-card ap-aside"><span className="ap-pill">입학 · {draft.entry}</span><h2>졸업 요건 미리보기</h2>
               <Meter label="졸업 학점" total={`${draft.credits} / ${graduation.creditTarget}학점`} remaining={graduation.missingCredits + "학점 남음"} ratio={Math.min(draft.credits / graduation.creditTarget, 1)} />
               <Meter label="비교과 포인트" total={`${graduation.earnedPoints} / ${graduation.pointTarget}P`} remaining={graduation.missingPoints + "P 남음"} ratio={graduation.earnedPoints / graduation.pointTarget} green />
@@ -175,21 +185,22 @@ export default function AcademicPlan() {
           </div>
         )}
 
-        {index === 3 && <RoadmapScreen key={`${draft.entry}-${draft.career}`}
+        {index === 3 && <RoadmapScreen key={`${draft.entry}-${draft.chosenTrack?.unitId}`}
           editedPlan={draft.plan} updatePlan={(updater, initial) => setDraft(previous => ({ ...previous, plan: updater(previous.plan ?? initial) }))}
           resetPlan={() => update("plan", null)}
-          career={draft.career} track={career.track} entry={draft.entry} credits={draft.credits} completed={draft.completed}
+          postgradPlan={draft.postgradPlan} saveMockPostgradPlan={value => update("postgradPlan", value)}
+          unitId={draft.chosenTrack?.unitId ?? ""} track={draft.chosenTrack?.name ?? draft.track} entry={draft.entry} credits={draft.credits} completed={draft.completed}
         />}
 
         {index < 3 && <div className="ap-actions">
           {index > 0 && <Link className="ap-button" to={"/roadmap" + steps[index - 1].route}>← {index === 1 ? "학업정보 입력" : "진로 다시 선택"}</Link>}
-          <Link className="ap-button ap-primary" to={"/roadmap" + steps[index + 1].route}>{["다음 · 진로 선택", "추천 결과 보기", "내 로드맵 만들기"][index]} →</Link>
+          {(index === 1 && !careerReady) || (index === 2 && !draft.chosenTrack) ? <button type="button" className="ap-button ap-primary" disabled>{index === 1 ? "입학 학과와 진로를 선택하세요" : "추천 트랙을 선택하세요"}</button> : <Link className="ap-button ap-primary" to={"/roadmap" + steps[index + 1].route}>{["다음 · 진로 선택", "추천 결과 보기", "내 로드맵 만들기"][index]} →</Link>}
         </div>}
       </main>
       <footer className="main-footer ap-footer">
         <label>대표 그래픽 색상<select value={draft.theme} onChange={e => update("theme", Number(e.target.value))}>{themes.map((theme, i) => <option key={theme.label} value={i}>{theme.label}</option>)}</select></label>
         <span>HANSUNG UNIVERSITY · STUDENT e-ADVISOR</span>
-        <small>과목·학점·평점·포인트는 시연용 예시입니다.</small>
+        <small>{liveRoadmap ? "교육과정은 서버에서 조회합니다. 일부 학업 현황은 시연값일 수 있어요." : "교육과정은 실제 학교 데이터 사본이며 학업 현황과 추천은 시연용입니다."}</small>
       </footer>
     </div>
   );

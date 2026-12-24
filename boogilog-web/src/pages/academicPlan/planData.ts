@@ -1,4 +1,5 @@
 import { academicSummary, semesterOptions } from "../mainPage/data/mockMainPage";
+import schoolData from "./schoolData.json";
 
 export const academicOptions = {
   school: "한성대학교",
@@ -9,7 +10,7 @@ export const academicOptions = {
 export const mockStudent = {
   entry: "2023학년도", year: "4학년", college: academicOptions.colleges[0],
   track: "트랙 탐색 중", credits: academicSummary.earnedCredits,
-  completed: ["프로그래밍 기초", "컴퓨터 개론", "객체지향 프로그래밍", "이산수학", "대학 글쓰기"],
+  completed: ["웹프로그래밍기초", "객체지향언어1", "자료구조"],
   semester: semesterOptions[0], appliedCredits: academicSummary.appliedCredits,
   gpa: academicSummary.gpa, maxGpa: academicSummary.maxGpa,
 };
@@ -18,7 +19,7 @@ const graduationRequirements = {
   creditTarget: academicSummary.requiredCredits,
   pointTarget: academicSummary.requiredExtracurricularPoints,
   earnedPoints: academicSummary.recognizedTotal,
-  requiredCourses: ["캡스톤 디자인"],
+  requiredCourses: ["웹서버프로그래밍"],
 };
 
 export const careers = [
@@ -34,31 +35,11 @@ export const semesterNames = [1, 2, 3, 4].flatMap(year =>
   [1, 2].map(term => `${year}학년 ${term}학기`),
 );
 
-// 과목 검색용 목록의 초기 과목들. 실제 학기 배치는 roadmapApi에서 조회한다.
-const catalogSeed = [
-  ["프로그래밍 기초", "컴퓨터 개론", "대학 글쓰기"],
-  ["객체지향 프로그래밍", "이산수학", "대학영어"],
-  ["자료구조", "웹 프로그래밍", "기술과 사회"],
-  ["데이터베이스", "운영체제", "알고리즘"],
-  ["웹프레임워크", "컴퓨터 비전", "소프트웨어공학"],
-  ["네트워크", "웹 서비스 설계", "기술문서 작성법"],
-  ["캡스톤 디자인", "오픈소스 프로젝트", "진로와 취업"],
-  ["캡스톤 디자인 심화", "현장실습", "창업과 혁신"],
-];
-
-const generalCourses = ["대학 글쓰기", "대학영어", "기술과 사회", "진로와 취업", "창업과 혁신", "발표와 토론"];
-const majorCourses = [...new Set([
-  ...catalogSeed.flat(), ...careers.flatMap(career => career.subjects), "모바일 앱 개발", "클라우드 컴퓨팅",
-])].filter(name => !generalCourses.includes(name));
-
-export const catalog = [
-  ...majorCourses.map((name, i) => ({ name, code: `CS${String(i + 1).padStart(3, "0")}`, category: "전공", credits: 3 })),
-  ...generalCourses.map((name, i) => ({ name, code: `GE${String(i + 1).padStart(3, "0")}`, category: "교양", credits: 2 })),
-];
+// 실제 백엔드 학교 교육과정 시드의 오프라인 사본. 과목코드 기준 중복 제거.
+export const catalog = [...new Map(schoolData.courses.map(({ code, name, category, credits }) => [code, { code, name, category, credits }])).values()];
 
 export interface PlanCourse {
-  id: string;
-  serverId?: number;
+  id: number;
   name: string;
   blockType?: "COURSE" | "EXTRACURRICULAR" | "ACADEMIC_SYSTEM" | "EMPTY";
   status?: "COMPLETED" | "IN_PROGRESS" | "PLANNED";
@@ -67,6 +48,49 @@ export interface PlanCourse {
   credits?: number;
   code?: string;
   category?: string;
+}
+
+export function isRoadmapId(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
+}
+
+function allocateId(used: Set<number>) {
+  const max = Math.max(0, ...used);
+  if (max < Number.MAX_SAFE_INTEGER) return max + 1;
+  let id = 1;
+  while (used.has(id)) id++;
+  return id;
+}
+
+export function nextRoadmapBlockId(plan: PlanCourse[][]): number {
+  return allocateId(new Set(plan.flat().map(block => block.id)));
+}
+
+// 기존 브라우저 저장값의 문자열 ID를 숫자로 이관해 편집 내용을 유지한다.
+export function normalizeStoredPlan(value: unknown): PlanCourse[][] | null {
+  if (!Array.isArray(value) || value.length !== 8 || !value.every(Array.isArray)) return null;
+  const candidates = new Set<number>();
+  const used = new Set<number>();
+  const legacyId = (block: { id?: unknown; serverId?: unknown }) => {
+    if (isRoadmapId(block.id)) return block.id;
+    if (isRoadmapId(block.serverId)) return block.serverId;
+    const numeric = typeof block.id === "string" && /^\d+$/.test(block.id) ? Number(block.id) : undefined;
+    return isRoadmapId(numeric) ? numeric : undefined;
+  };
+  for (const block of value.flat()) {
+    if (!block || typeof block !== "object" || typeof block.name !== "string") return null;
+    const id = legacyId(block);
+    if (id !== undefined) candidates.add(id);
+  }
+  return value.map(semester => semester.map(block => {
+    let id = legacyId(block);
+    if (id === undefined || used.has(id)) { id = allocateId(candidates); candidates.add(id); }
+    used.add(id);
+    const normalized: PlanCourse = { ...block, id };
+    // API와 내부 상태에서 동일한 id만 사용한다.
+    delete (normalized as PlanCourse & { serverId?: unknown }).serverId;
+    return normalized;
+  }));
 }
 
 const legacyPlaceholders = ["교양 필수", "기초 교양", "교양 선택", "전공 선택", "자유 선택"];
@@ -79,7 +103,7 @@ export function plannedCourseCredits(course: PlanCourse) {
   return course.credits ?? courseCredits(course.name);
 }
 
-export function moveRoadmapCourse(plan: PlanCourse[][], id: string, destinationIndex: number, completed: string[], beforeId?: string) {
+export function moveRoadmapCourse(plan: PlanCourse[][], id: number, destinationIndex: number, completed: string[], beforeId?: number) {
   const course = plan.flat().find(item => item.id === id);
   if (!course || beforeId === id || course.status === "COMPLETED" || completed.includes(course.name) || !plan[destinationIndex]) return plan;
   const next = plan.map(semester => semester.filter(item => item.id !== id));
