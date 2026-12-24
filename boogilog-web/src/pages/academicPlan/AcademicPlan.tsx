@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import MiniHeader from "../../components/layouts/MiniHeader";
-import { academicOptions, careers, catalog, graduationProgress, mockStudent, themes } from "./planData";
+import MainHeader from "../../components/layouts/MiniHeader";
 import RoadmapScreen from "./RoadmapScreen";
+import { academicOptions, careers, catalog, graduationProgress, mockStudent, themes } from "./planData";
 import type { PlanCourse } from "./planData";
 import "./academicPlan.css";
 
@@ -96,7 +96,7 @@ export default function AcademicPlan() {
 
   return (
     <div className="main-page academic-plan">
-      <MiniHeader />
+      <MainHeader />
       <main className="main-container ap-container">
         <nav aria-label="학업 설계 단계" className="ap-steps">
           <ol>{steps.map((item, i) => (
