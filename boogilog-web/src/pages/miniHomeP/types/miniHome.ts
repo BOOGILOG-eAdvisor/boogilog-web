@@ -8,6 +8,7 @@ export interface MiniHomeUser {
   grade: 1 | 2 | 3 | 4;
   department: string;
   followerCount: number;
+  likeCount?: number;
   totalVisitors: number;
   recommendationScore: number;
   createdAt: string;
@@ -15,3 +16,12 @@ export interface MiniHomeUser {
     theme: MiniHomeRoomTheme;
   };
 }
+
+export interface MiniHomeObjectView {
+  id: number;
+  postId: number;
+}
+
+export interface MiniHomeProfile { name: string; department: string; studentId: string; introduction: string; profileImage?: string }
+export interface MiniHomePostSummary { id: number; title: string; category: string; date: string; description: string; likes: number; pinned: boolean }
+export interface GuestbookEntry { id: number; writer: string; content: string; date: string }

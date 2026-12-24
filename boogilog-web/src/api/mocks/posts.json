@@ -1,0 +1,8 @@
+[
+  { "id": 1, "userId": 1, "category": "PROJECT", "categoryLabel": "프로젝트", "title": "한 학기 동안 진행한 게임 개발 프로젝트", "content": "Unity를 활용해 팀원들과 2D 게임을 개발했습니다. 기획부터 구현까지 직접 참여하며 많은 것을 배울 수 있었습니다.", "aiSummary": null, "createdAt": "2026-12-10T14:30:00", "myRole": "클라이언트 개발", "learned": "팀 협업과 Unity를 익혔습니다.", "kind": "팀 프로젝트" },
+  { "id": 2, "userId": 1, "category": "CERTIFICATE", "categoryLabel": "자격증", "title": "정보처리기사 자격증 취득", "content": "꾸준히 준비했던 정보처리기사 시험에 합격했습니다.", "aiSummary": null, "createdAt": "2026-11-20T10:00:00", "achieved": true },
+  { "id": 3, "userId": 2, "category": "CONTEST", "categoryLabel": "공모전", "title": "교내 디자인 공모전 참가 후기", "content": "팀원들과 함께 브랜드 디자인을 주제로 공모전에 참가했습니다.", "aiSummary": null, "createdAt": "2026-12-12T16:20:00", "kind": "교내 공모전" },
+  { "id": 4, "userId": 2, "category": "EXTRACURRICULAR", "categoryLabel": "비교과", "title": "학과 동아리 활동 기록", "content": "이번 학기 동아리에서 진행한 정기 활동과 팀 프로젝트를 정리했습니다.", "aiSummary": null, "createdAt": "2026-12-08T11:00:00" },
+  { "id": 5, "userId": 4, "category": "CLASS", "categoryLabel": "수업", "title": "지역 청년 문화생활 설문조사", "content": "사회과학 수업의 일환으로 지역 청년들의 문화생활 실태를 조사했습니다.", "aiSummary": null, "createdAt": "2026-12-05T09:30:00", "myRole": "자료 분석" },
+  { "id": 6, "userId": 5, "category": "CLASS", "categoryLabel": "수업", "title": "전기전자 회로 설계 실습", "content": "회로 설계 이론을 바탕으로 직접 회로를 구성하고 테스트했습니다.", "aiSummary": null, "createdAt": "2026-12-03T13:00:00" }
+]

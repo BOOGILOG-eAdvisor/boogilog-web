@@ -1,0 +1,27 @@
+.profile-settings-page { min-height: 100vh; background: var(--background); }
+.profile-settings-main { width: min(760px, calc(100% - 40px)); margin: 0 auto; padding: 34px 0 72px; }
+.profile-settings-back { display: inline-flex; align-items: center; gap: 8px; color: var(--text-sub); text-decoration: none; font-size: 13px; }
+.profile-settings-heading { margin: 28px 0 22px; }
+.profile-settings-heading > span { color: var(--primary); font-size: 11px; font-weight: 800; letter-spacing: 1.4px; }
+.profile-settings-heading h1 { margin: 8px 0; color: var(--text-main); font-size: 28px; }
+.profile-settings-heading p { margin: 0; color: var(--text-sub); font-size: 14px; }
+.profile-settings-card { display: grid; gap: 28px; border: 1px solid var(--border); border-radius: 16px; padding: 28px; background: var(--surface); }
+.profile-settings-avatar-section { display: flex; align-items: center; gap: 20px; }
+.profile-settings-avatar { width: 88px; height: 88px; flex: 0 0 88px; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--border); border-radius: 50%; background: var(--primary-light); color: var(--primary); }
+.profile-settings-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.profile-settings-avatar-section strong { color: var(--text-main); font-size: 15px; }
+.profile-settings-avatar-section p { margin: 7px 0 12px; color: var(--text-sub); font-size: 12px; }
+.profile-settings-photo-actions { display: flex; gap: 8px; }
+.profile-settings-photo-actions button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; background: var(--surface); color: var(--text-main); cursor: pointer; font-size: 12px; }
+.profile-settings-photo-actions .profile-settings-clear { color: var(--text-sub); }
+.profile-settings-file { display: none; }
+.profile-settings-field { display: grid; gap: 8px; color: var(--text-main); font-size: 13px; font-weight: 700; }
+.profile-settings-field input { width: 100%; border: 1px solid var(--border); border-radius: 9px; padding: 12px; background: var(--surface); color: var(--text-main); font: inherit; font-weight: 400; }
+.profile-settings-field small { color: var(--text-sub); font-size: 11px; font-weight: 400; }
+.profile-settings-message { margin: -12px 0 0; color: #a33131; font-size: 12px; }
+.profile-settings-actions { display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--border); padding-top: 18px; }
+.profile-settings-actions button { border-radius: 8px; padding: 10px 18px; cursor: pointer; font: inherit; font-size: 13px; }
+.profile-settings-cancel { border: 1px solid var(--border); background: var(--surface); color: var(--text-main); }
+.profile-settings-save { border: 1px solid var(--primary); background: var(--primary); color: white; }
+.profile-settings-logout { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; background: var(--surface); color: #a33131; cursor: pointer; font: inherit; font-size: 13px; }
+@media (max-width: 520px) { .profile-settings-card { padding: 20px; } .profile-settings-avatar-section { align-items: flex-start; gap: 14px; } .profile-settings-avatar { width: 68px; height: 68px; flex-basis: 68px; } }

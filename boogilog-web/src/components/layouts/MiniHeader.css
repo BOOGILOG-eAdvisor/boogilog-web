@@ -92,6 +92,22 @@
 
 .mini-header-icon-link { text-decoration: none; }
 
+.mini-header-actions .mini-profile-settings-link {
+  width: 38px;
+  height: 38px;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 19px;
+  text-decoration: none;
+}
+
+.mini-profile-settings-link img { width: 100%; height: 100%; object-fit: cover; }
+
 .mini-header-actions .mini-edit-button {
   padding: 7px 12px;
   border: 1px solid var(--border);

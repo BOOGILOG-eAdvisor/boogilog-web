@@ -1,8 +1,8 @@
 
-import type { MiniHomePost } from "../../data/mockMiniHome";
+import type { MiniHomePostSummary } from "../../types/miniHome";
 
 interface PinnedSectionProps {
-  posts: MiniHomePost[];
+  posts: MiniHomePostSummary[];
 }
 
 const categoryIcons: Record<string, string> = {

@@ -1,0 +1,26 @@
+[
+  {
+    "userId": 1,
+    "profile": { "name": "홍길동", "department": "컴퓨터공학부", "studentId": "20201234", "introduction": "나만의 대학생활을 기록하는 공간입니다." },
+    "postIds": [1, 2], "pinnedPostIds": [1, 2], "guestbook": [{ "id": 1, "writer": "김학생", "content": "방 너무 예쁘게 꾸몄네요!", "date": "2026.12.16" }, { "id": 2, "writer": "이학생", "content": "프로젝트 잘 보고 갑니다!", "date": "2026.12.15" }],
+    "visitors": 1280, "todayVisitors": 24, "follows": 32, "objects": [{ "id": 101, "postId": 1 }, { "id": 102, "postId": 2 }]
+  },
+  {
+    "userId": 2,
+    "profile": { "name": "김서연", "department": "시각영상디자인학과", "studentId": "20231028", "introduction": "디자인과 대학생활 기록을 모으는 공간입니다." },
+    "postIds": [3, 4], "pinnedPostIds": [3], "guestbook": [],
+    "visitors": 7290, "todayVisitors": 48, "follows": 512, "objects": []
+  },
+  {
+    "userId": 3,
+    "profile": { "name": "박도윤", "department": "컴퓨터공학부", "studentId": "20221107", "introduction": "아직 게시글을 작성하지 않았습니다." },
+    "postIds": [], "pinnedPostIds": [], "guestbook": [],
+    "visitors": 3950, "todayVisitors": 10, "follows": 286, "objects": []
+  },
+  {
+    "userId": 17,
+    "profile": { "name": "테스트 사용자", "department": "컴퓨터공학부", "studentId": "20250177", "introduction": "게시글이 많은 사용자 목록 스크롤을 확인하는 테스트 공간입니다." },
+    "postIds": [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120], "pinnedPostIds": [101, 102, 103], "guestbook": [],
+    "visitors": 84, "todayVisitors": 6, "follows": 12, "objects": [{ "id": 1701, "postId": 101 }]
+  }
+]

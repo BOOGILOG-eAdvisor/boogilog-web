@@ -1,16 +1,16 @@
 
 import { useState } from "react";
 import type {
-  MiniHomePost,
   PostContentBlock,
   PostCategory,
   PostVisibility,
+  MiniHomePostDraft,
 } from "../../types/post";
 import { postCategories, postTagOptions } from "../../types/post";
 import PostContentEditor from "./PostContentEditor";
 
 interface PostWriteProps {
-  onSubmit: (post: MiniHomePost) => void;
+  onSubmit: (post: MiniHomePostDraft) => void | Promise<void>;
   onCancel?: () => void;
   authorId: number;
 }
@@ -46,6 +46,13 @@ export default function PostWrite({
   const [tags, setTags] = useState("");
   const [visibility, setVisibility] = useState<PostVisibility>("public");
   const [decorationId, setDecorationId] = useState<number | null>(null);
+  const [achieved, setAchieved] = useState(false);
+  const [myRole, setMyRole] = useState("");
+  const [resultUrl, setResultUrl] = useState("");
+  const [learned, setLearned] = useState("");
+  const [kind, setKind] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const filteredDecorations = decorationItems.filter(
     (item) => item.category === category
@@ -63,7 +70,7 @@ export default function PostWrite({
       : [...selected, tag]).join(", "));
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const content = contentBlocks
@@ -85,10 +92,7 @@ export default function PostWrite({
       (item) => item.id === decorationId
     );
 
-    const now = new Date().toISOString();
-
-    const newPost: MiniHomePost = {
-      id: Date.now(),
+    const newPost: MiniHomePostDraft = {
       authorId,
       title: title.trim(),
       content,
@@ -98,24 +102,19 @@ export default function PostWrite({
         .split(",")
         .map((tag) => tag.trim())
         .filter(Boolean),
-      images: [],
-      createdAt: now,
-      updatedAt: now,
-      likeCount: 0,
-      commentCount: 0,
-      viewCount: 0,
-      isLiked: false,
-      isPinned: false,
       visibility,
-      decoration: selectedDecoration
-        ? {
-            itemId: selectedDecoration.id,
-            itemType: selectedDecoration.type,
-          }
-        : null,
+      decoration: selectedDecoration ? { itemId: selectedDecoration.id, itemType: selectedDecoration.type } : null,
+      achieved,
+      myRole,
+      resultUrl,
+      learned,
+      kind,
     };
-
-    onSubmit(newPost);
+    setSubmitting(true);
+    setSubmitError("");
+    try { await onSubmit(newPost); }
+    catch (error) { setSubmitError(error instanceof Error ? error.message : "게시글을 등록하지 못했어요."); }
+    finally { setSubmitting(false); }
   };
 
   return (
@@ -268,6 +267,19 @@ export default function PostWrite({
           </div>
         </div>
 
+        <div className="post-form-group">
+          <label>추가 정보 <span>(선택)</span></label>
+          <label><input type="checkbox" checked={achieved} onChange={(event) => setAchieved(event.target.checked)} /> 수상·합격</label>
+          <label htmlFor="post-my-role">내 역할</label>
+          <input id="post-my-role" value={myRole} onChange={(event) => setMyRole(event.target.value)} />
+          <label htmlFor="post-result-url">결과 링크</label>
+          <input id="post-result-url" type="url" value={resultUrl} onChange={(event) => setResultUrl(event.target.value)} />
+          <label htmlFor="post-learned">배운 점</label>
+          <textarea id="post-learned" value={learned} onChange={(event) => setLearned(event.target.value)} />
+          <label htmlFor="post-kind">종류</label>
+          <input id="post-kind" value={kind} onChange={(event) => setKind(event.target.value)} />
+        </div>
+
         {/* 버튼 */}
         <div className="post-write-actions">
           {onCancel && (
@@ -280,17 +292,18 @@ export default function PostWrite({
             </button>
           )}
 
+          {submitError && <p role="alert" className="post-form-help">{submitError}</p>}
           <button
             type="submit"
             className="post-submit-button"
-            disabled={!title.trim() || !contentBlocks.some((block) =>
+            disabled={submitting || !title.trim() || !contentBlocks.some((block) =>
               (block.type === "text" && block.text.trim()) ||
               block.type === "image" ||
               (block.type === "video" && block.url.trim()) ||
               (block.type === "link" && (block.label.trim() || block.url.trim()))
             )}
           >
-            게시글 등록
+            {submitting ? "등록 중..." : "게시글 등록"}
           </button>
         </div>
       </form>

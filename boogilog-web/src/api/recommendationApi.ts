@@ -1,5 +1,11 @@
 import { apiRequest, isLiveApi } from "./request";
-export async function recommendTracks(input: unknown, signal?: AbortSignal): Promise<unknown> { return isLiveApi("track-recommendations") ? apiRequest<unknown>("/recommendations/tracks", { method: "POST", body: JSON.stringify(input), signal }) : { byGrades: [], byCareer: [], seniors: [] }; }
+import type { TrackRecommendationRequest, TrackRecommendationResponse } from "./types/academic";
+export async function recommendTracks(input: TrackRecommendationRequest, signal?: AbortSignal): Promise<TrackRecommendationResponse> {
+  if (!isLiveApi("track-recommendations")) return { byGrades: [], byCareer: [], seniors: [] };
+  const response = await apiRequest<TrackRecommendationResponse>("/recommendations/tracks", { method: "POST", body: JSON.stringify(input), signal });
+  if (!response) throw new Error("트랙 추천 응답이 비어 있어요.");
+  return response;
+}
 export async function getCareers(unitId: string, signal?: AbortSignal): Promise<unknown> { return isLiveApi("careers") ? apiRequest<unknown>(`/careers?unitId=${encodeURIComponent(unitId)}`, { signal }) : []; }
 export async function suggestCareers(input: unknown, signal?: AbortSignal): Promise<unknown> { return isLiveApi("careers") ? apiRequest<unknown>("/careers/suggestions", { method: "POST", body: JSON.stringify(input), signal }) : { suggestions: [], popular: [] }; }
 export async function getPopularCareers(unitId?: string, scope?: "TRACK" | "DEPARTMENT", signal?: AbortSignal): Promise<unknown[]> {

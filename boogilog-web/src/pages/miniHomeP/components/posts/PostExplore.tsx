@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PenLine } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -11,8 +11,9 @@ import type {
 import PostCard from "./PostCard";
 import PostFilter from "./PostFilter";
 
-import { mockPosts } from "../../data/mockPosts";
-import { mockUsers } from "../../data/mockUsers";
+import { getExplorePosts, getPost } from "../../../../api/postApi";
+import { likePost } from "../../../../api/miniHomeApi";
+import { getPostAuthors, type PostAuthorView } from "../../../../api/userApi";
 
 type PostTab = "all" | "popular" | "following" | "liked";
 
@@ -33,11 +34,20 @@ export default function PostExplore({
   const navigate = useNavigate();
   const createdPost = (location.state as { newPost?: MiniHomePost } | null)
     ?.newPost;
-  const [posts, setPosts] = useState<MiniHomePost[]>(() =>
-    createdPost
-      ? [createdPost, ...mockPosts.filter((post) => post.id !== createdPost.id)]
-      : mockPosts
-  );
+  const [posts, setPosts] = useState<MiniHomePost[]>(createdPost ? [createdPost] : []);
+  const [authors, setAuthors] = useState<PostAuthorView[]>([]);
+  const [detailPost, setDetailPost] = useState<MiniHomePost | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.all([getExplorePosts(), getPostAuthors()]).then(([items, userList]) => {
+      if (active) {
+        setPosts(createdPost ? [createdPost, ...items.filter((post) => post.id !== createdPost.id)] : items);
+        setAuthors(userList);
+      }
+    });
+    return () => { active = false; };
+  }, [createdPost]);
 
   const [activeTab, setActiveTab] = useState<PostTab>(createdPost ? "all" : "popular");
   const [searchQuery, setSearchQuery] = useState("");
@@ -98,7 +108,7 @@ export default function PostExplore({
 
     if (keyword) {
       result = result.filter((post) => {
-        const author = mockUsers.find(
+        const author = authors.find(
           (user) => user.id === post.authorId
         );
 
@@ -128,10 +138,12 @@ export default function PostExplore({
     searchQuery,
     selectedCategory,
     currentUserId,
+    authors,
   ]);
 
   // 좋아요 토글
   const handleLike = (postId: number) => {
+    void likePost(postId);
     setPosts((prevPosts) =>
       prevPosts.map((post) => {
         if (post.id !== postId) return post;
@@ -149,6 +161,15 @@ export default function PostExplore({
       })
     );
   };
+
+  async function openPost(postId: number) {
+    try {
+      const post = await getPost(postId);
+      if (post) setDetailPost(post);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "게시글을 불러오지 못했어요.");
+    }
+  }
 
   const tabs: { value: PostTab; label: string }[] = [
     { value: "all", label: "전체 게시글" },
@@ -206,7 +227,7 @@ export default function PostExplore({
       {filteredPosts.length > 0 ? (
         <div className="post-explore-list">
           {filteredPosts.map((post) => {
-            const author = mockUsers.find(
+            const author = authors.find(
               (user) => user.id === post.authorId
             );
 
@@ -217,6 +238,7 @@ export default function PostExplore({
                 authorName={author?.name ?? "알 수 없는 사용자"}
                 authorDepartment={author?.department ?? ""}
                 onLike={handleLike}
+                onClick={openPost}
               />
             );
           })}
@@ -230,6 +252,13 @@ export default function PostExplore({
           </p>
         </div>
       )}
+      {detailPost && <div className="post-detail-backdrop" role="presentation" onClick={() => setDetailPost(null)}>
+        <section className="post-detail-dialog" role="dialog" aria-modal="true" aria-label="게시글 상세" onClick={(event) => event.stopPropagation()}>
+          <button type="button" className="post-detail-close" onClick={() => setDetailPost(null)}>닫기</button>
+          <PostCard post={detailPost} authorName={authors.find((user) => user.id === detailPost.authorId)?.name ?? "알 수 없는 사용자"}
+            authorDepartment={authors.find((user) => user.id === detailPost.authorId)?.department ?? ""} />
+        </section>
+      </div>}
     </section>
   );
 }

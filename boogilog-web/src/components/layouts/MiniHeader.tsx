@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Bell, Search } from "lucide-react";
+import { getProfilePreferences } from "../../api/profilePreferences";
 import "./MiniHeader.css";
 
 interface MiniHeaderProps { isOwner?: boolean; }
 
 export default function MiniHeader({ isOwner = true }: MiniHeaderProps) {
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const profilePreferences = getProfilePreferences();
 
   return (
     <header className="mini-header">
@@ -40,7 +42,9 @@ export default function MiniHeader({ isOwner = true }: MiniHeaderProps) {
           )}
         </div>
         {isOwner && (
-          <button type="button" className="mini-edit-button">설정</button>
+          <Link to="/settings/profile" className="mini-profile-settings-link" aria-label="개인 설정" title="개인 설정">
+            {profilePreferences.profileImage ? <img src={profilePreferences.profileImage} alt="" /> : <span aria-hidden="true">👤</span>}
+          </Link>
         )}
       </div>
     </header>

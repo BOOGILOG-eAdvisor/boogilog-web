@@ -1,9 +1,13 @@
 
+import type { MiniHomeObjectView } from "../../types/miniHome";
+
 interface RoomSectionProps {
   isOwner: boolean;
+  objects?: MiniHomeObjectView[];
+  onObjectClick?: (postId: number) => void;
 }
 
-export default function RoomSection({ isOwner }: RoomSectionProps) {
+export default function RoomSection({ isOwner, objects = [], onObjectClick }: RoomSectionProps) {
   return (
     <section className="room-section">
       <div className="section-heading">
@@ -27,6 +31,9 @@ export default function RoomSection({ isOwner }: RoomSectionProps) {
           <span className="room-placeholder-label">
             2D ISOMETRIC ROOM
           </span>
+          {objects.length > 0 && <div className="room-object-links" aria-label="오브젝트 게시글">
+            {objects.map((object) => <button key={object.id} type="button" onClick={() => onObjectClick?.(object.postId)}>오브젝트 · 게시글 {object.postId}</button>)}
+          </div>}
         </div>
       </div>
     </section>

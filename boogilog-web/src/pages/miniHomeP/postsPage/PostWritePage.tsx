@@ -1,14 +1,24 @@
+import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import MiniHeader from "../../../components/layouts/MiniHeader";
 import PostWrite from "../components/posts/PostWrite";
-import type { MiniHomePost } from "../types/post";
+import { createPost } from "../../../api/postApi";
+import { getMe } from "../../../api/userApi";
 import "./postsPage.css";
 
 export default function PostWritePage() {
   const navigate = useNavigate();
+  const [authorId, setAuthorId] = useState(1);
 
-  const handleSubmit = (post: MiniHomePost) => {
+  useEffect(() => {
+    const controller = new AbortController();
+    void getMe(controller.signal).then((user) => setAuthorId(user.id)).catch(() => undefined);
+    return () => controller.abort();
+  }, []);
+
+  const handleSubmit = async (draft: Parameters<typeof createPost>[0]) => {
+    const post = await createPost(draft);
     navigate("/mini-home/posts", { state: { newPost: post } });
   };
 
@@ -25,7 +35,7 @@ export default function PostWritePage() {
           게시글 탐색으로
         </button>
         <PostWrite
-          authorId={1}
+          authorId={authorId}
           onSubmit={handleSubmit}
           onCancel={() => navigate("/mini-home/posts")}
         />

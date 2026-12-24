@@ -1,0 +1,8 @@
+[
+  { "postId": 1, "updatedAt": "2026-12-10T14:30:00", "likeCount": 24, "commentCount": 5, "viewCount": 120, "isLiked": false, "isPinned": true, "visibility": "public", "decoration": { "itemId": 1, "itemType": "furniture" }, "tags": [] },
+  { "postId": 2, "updatedAt": "2026-11-20T10:00:00", "likeCount": 18, "commentCount": 3, "viewCount": 85, "isLiked": true, "isPinned": false, "visibility": "public", "decoration": { "itemId": 2, "itemType": "furniture" }, "tags": ["자격증"] },
+  { "postId": 3, "updatedAt": "2026-12-12T16:20:00", "likeCount": 42, "commentCount": 8, "viewCount": 230, "isLiked": false, "isPinned": false, "visibility": "public", "decoration": { "itemId": 3, "itemType": "furniture" }, "tags": ["창작·제작", "전시·발표"] },
+  { "postId": 4, "updatedAt": "2026-12-08T11:00:00", "likeCount": 31, "commentCount": 6, "viewCount": 150, "isLiked": false, "isPinned": false, "visibility": "public", "decoration": { "itemId": 4, "itemType": "icon" }, "tags": ["동아리"] },
+  { "postId": 5, "updatedAt": "2026-12-05T09:30:00", "likeCount": 15, "commentCount": 2, "viewCount": 95, "isLiked": true, "isPinned": false, "visibility": "public", "decoration": null, "tags": ["연구·탐구"] },
+  { "postId": 6, "updatedAt": "2026-12-03T13:00:00", "likeCount": 27, "commentCount": 4, "viewCount": 110, "isLiked": false, "isPinned": false, "visibility": "public", "decoration": { "itemId": 5, "itemType": "furniture" }, "tags": ["학습"] }
+]

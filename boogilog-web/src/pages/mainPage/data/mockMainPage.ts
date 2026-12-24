@@ -1,22 +1,6 @@
 ﻿
-export interface AcademicSummaryData {
-  track1: string;
-  track2: string;
-
-  requiredCredits: number;
-  appliedCredits: number;
-  earnedCredits: number;
-
-  gpa: number;
-  majorGpa: number;
-  maxGpa: number;
-
-  earnedTotal: number;
-  recognizedThisSemester: number;
-  carryOver: number;
-  recognizedTotal: number;
-  requiredExtracurricularPoints: number;
-}
+import type { AcademicSummaryResponse } from "../../../api/types/roadmap";
+export type AcademicSummaryData = AcademicSummaryResponse;
 
 export const academicSummary: AcademicSummaryData = {
   track1: "소프트웨어",
@@ -29,6 +13,12 @@ export const academicSummary: AcademicSummaryData = {
   gpa: 3.85,
   majorGpa: 3.92,
   maxGpa: 4.5,
+  creditCategories: [
+    { name: "교양", earned: 24, required: 31 },
+    { name: "소프트웨어", earned: 24, required: 39 },
+    { name: "게임", earned: 24, required: 39 },
+  ],
+  missingRequiredCourses: [],
 
   earnedTotal: 300,
   recognizedThisSemester: 200,

@@ -1,4 +1,5 @@
 export * from "./request";
+export * from "./authApi";
 export * from "./postApi";
 export * from "./userApi";
 export * from "./miniHomeApi";

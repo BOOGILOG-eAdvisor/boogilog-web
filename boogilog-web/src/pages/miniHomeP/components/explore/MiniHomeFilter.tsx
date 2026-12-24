@@ -1,4 +1,4 @@
-export type MiniHomeSort = "recommended" | "followers" | "visitors" | "latest";
+export type MiniHomeSort = "likes" | "recent";
 export type MiniHomeGradeFilter = "all" | 1 | 2 | 3 | 4;
 
 interface MiniHomeFilterProps {
@@ -42,10 +42,8 @@ export default function MiniHomeFilter({
       <label className="mini-explore-sort">
         정렬
         <select value={sort} onChange={(event) => onSortChange(event.target.value as MiniHomeSort)}>
-          <option value="recommended">추천순</option>
-          <option value="followers">팔로워순</option>
-          <option value="visitors">방문자순</option>
-          <option value="latest">최신순</option>
+          <option value="likes">좋아요순</option>
+          <option value="recent">최신순</option>
         </select>
       </label>
     </div>

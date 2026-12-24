@@ -9,7 +9,7 @@ export async function searchCourses(keyword = "", semester?: string, signal?: Ab
   return [];
 }
 export async function getAcademicSummary(signal?: AbortSignal): Promise<AcademicSummaryResponse> {
-  if (!isLiveApi("academic-summary")) return academicSummary as AcademicSummaryResponse;
+  if (!isLiveApi("academic-summary")) return academicSummary;
   const result = await apiRequest<AcademicSummaryResponse>("/me/academic-summary", { signal });
   if (!result) throw new Error("학업 현황 응답이 비어 있어요."); return result;
 }

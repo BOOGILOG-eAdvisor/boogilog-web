@@ -1,8 +1,8 @@
 
-import type { MiniHomePost } from "../../data/mockMiniHome";
+import type { MiniHomePostSummary } from "../../types/miniHome";
 
 interface RecentPostsSectionProps {
-  posts: MiniHomePost[];
+  posts: MiniHomePostSummary[];
 }
 
 export default function RecentPostsSection({

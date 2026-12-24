@@ -65,6 +65,27 @@ export interface MiniHomePost {
 
   // 미니홈피 장식 아이템
   decoration: PostDecoration | null;
+  achieved?: boolean;
+  myRole?: string;
+  resultUrl?: string;
+  learned?: string;
+  kind?: string;
+}
+
+export interface MiniHomePostDraft {
+  authorId: number;
+  title: string;
+  content: string;
+  contentBlocks: PostContentBlock[];
+  category: PostCategory;
+  tags: string[];
+  visibility: PostVisibility;
+  decoration: PostDecoration | null;
+  achieved?: boolean;
+  myRole?: string;
+  resultUrl?: string;
+  learned?: string;
+  kind?: string;
 }
 
 /** 게시글 카테고리 표시 정보 */

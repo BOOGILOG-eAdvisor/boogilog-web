@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import MiniHeader from "../../../components/layouts/MiniHeader";
-import { mockMiniHomes } from "../data/mockMiniHomes";
+import { searchMiniHomes } from "../../../api/miniHomeApi";
 import MiniHomeFilter, { type MiniHomeGradeFilter, type MiniHomeSort } from "../components/explore/MiniHomeFilter";
 import MiniHomeList from "../components/explore/MiniHomeList";
 import MiniHomeSearch from "../components/explore/MiniHomeSearch";
@@ -13,30 +13,22 @@ export default function ExplorePage() {
   const [query, setQuery] = useState("");
   const [grade, setGrade] = useState<MiniHomeGradeFilter>("all");
   const [department, setDepartment] = useState("all");
-  const [sort, setSort] = useState<MiniHomeSort>("recommended");
+  const [sort, setSort] = useState<MiniHomeSort>("likes");
   const [page, setPage] = useState(1);
+  const [users, setUsers] = useState<import("../types/miniHome").MiniHomeUser[]>([]);
+  const [error, setError] = useState("");
 
-  const departments = useMemo(
-    () => [...new Set(mockMiniHomes.map((user) => user.department))].sort((a, b) => a.localeCompare(b, "ko")),
-    []
-  );
+  useEffect(() => {
+    const controller = new AbortController();
+    void searchMiniHomes({ sort, keyword: query, grade, department }, controller.signal)
+      .then((result) => { setUsers(result); setError(""); })
+      .catch((cause: unknown) => { if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "미니홈피를 불러오지 못했어요."); });
+    return () => controller.abort();
+  }, [sort, query, grade, department]);
 
-  const filteredUsers = useMemo(() => {
-    const keyword = query.trim().toLocaleLowerCase("ko-KR");
-    const matches = mockMiniHomes.filter((user) => {
-      const cohort = `${String(user.admissionYear).slice(-2)}학번`;
-      const matchesQuery = !keyword || [
-        user.name,
-        user.studentNumber,
-        cohort,
-        user.department,
-      ].some((field) => field.toLocaleLowerCase("ko-KR").includes(keyword));
-      const matchesGrade = grade === "all" || user.grade === grade;
-      const matchesDepartment = department === "all" || user.department === department;
-      return matchesQuery && matchesGrade && matchesDepartment;
-    });
-    return sortMiniHomes(matches, sort);
-  }, [query, grade, department, sort]);
+  const departments = useMemo(() => [...new Set(users.map((user) => user.department))].sort((a, b) => a.localeCompare(b, "ko")), [users]);
+
+  const filteredUsers = useMemo(() => sortMiniHomes(users, sort), [users, sort]);
 
   const pageCount = Math.max(1, Math.ceil(filteredUsers.length / PAGE_SIZE));
   const pageUsers = filteredUsers.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -66,6 +58,7 @@ export default function ExplorePage() {
           />
         </section>
 
+        {error && <p role="alert">{error}</p>}
         <div className="mini-explore-results" aria-live="polite">
           <span>미니홈피 <strong>{filteredUsers.length.toLocaleString()}</strong>개</span>
           <span>{page} / {pageCount} 페이지</span>

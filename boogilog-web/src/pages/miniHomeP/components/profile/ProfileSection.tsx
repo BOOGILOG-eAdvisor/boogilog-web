@@ -1,5 +1,6 @@
 
-import type { MiniHomeProfile } from "../../data/mockMiniHome";
+import type { MiniHomeProfile } from "../../types/miniHome";
+import { Link } from "react-router-dom";
 
 interface ProfileSectionProps {
   profile: MiniHomeProfile;
@@ -33,9 +34,9 @@ export default function ProfileSection({
       </div>
 
       {isOwner && (
-        <button type="button" className="profile-edit-button">
+        <Link to="/settings/profile" className="profile-edit-button">
           프로필 수정
-        </button>
+        </Link>
       )}
     </section>
   );
