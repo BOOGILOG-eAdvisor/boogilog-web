@@ -57,7 +57,7 @@ export const catalog = [
 ];
 
 export interface PlanCourse {
-  id: number;
+  id: string;
   serverId?: number;
   name: string;
   blockType?: "COURSE" | "EXTRACURRICULAR" | "ACADEMIC_SYSTEM" | "EMPTY";
@@ -79,7 +79,7 @@ export function plannedCourseCredits(course: PlanCourse) {
   return course.credits ?? courseCredits(course.name);
 }
 
-export function moveRoadmapCourse(plan: PlanCourse[][], id: number, destinationIndex: number, completed: string[], beforeId?: number) {
+export function moveRoadmapCourse(plan: PlanCourse[][], id: string, destinationIndex: number, completed: string[], beforeId?: string) {
   const course = plan.flat().find(item => item.id === id);
   if (!course || beforeId === id || course.status === "COMPLETED" || completed.includes(course.name) || !plan[destinationIndex]) return plan;
   const next = plan.map(semester => semester.filter(item => item.id !== id));
