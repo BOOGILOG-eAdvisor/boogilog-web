@@ -1,146 +1,279 @@
 {
+  "id": 1,
+  "userId": 2,
+  "title": "나의 4년 로드맵",
+  "isPrimary": true,
+  "postgradPlan": "웹 개발",
   "semesters": [
     {
+      "year": 1,
       "semester": 1,
-      "year": 1.0,
-      "courses": [
+      "credits": 8.0,
+      "blocks": [
         {
-          "name": "프로그래밍 기초",
-          "id": 1
+          "id": 1,
+          "blockType": "COURSE",
+          "courseCode": "V900001",
+          "title": "프로그래밍 기초",
+          "category": "전필",
+          "credits": 3,
+          "status": "COMPLETED"
         },
         {
-          "name": "컴퓨터 개론",
-          "id": 2
+          "id": 2,
+          "blockType": "COURSE",
+          "courseCode": "V900002",
+          "title": "컴퓨터 개론",
+          "category": "전필",
+          "credits": 3,
+          "status": "COMPLETED"
         },
         {
-          "name": "대학 글쓰기",
-          "id": 3
+          "id": 3,
+          "blockType": "COURSE",
+          "courseCode": "V900003",
+          "title": "대학 글쓰기",
+          "category": "교양",
+          "credits": 2,
+          "status": "COMPLETED"
         }
       ]
     },
     {
+      "year": 1,
       "semester": 2,
-      "year": 1.0,
-      "courses": [
+      "credits": 8.0,
+      "blocks": [
         {
-          "name": "객체지향 프로그래밍",
-          "id": 4
+          "id": 4,
+          "blockType": "COURSE",
+          "courseCode": "V900004",
+          "title": "객체지향 프로그래밍",
+          "category": "전필",
+          "credits": 3,
+          "status": "COMPLETED"
         },
         {
-          "name": "이산수학",
-          "id": 5
+          "id": 5,
+          "blockType": "COURSE",
+          "courseCode": "V900005",
+          "title": "이산수학",
+          "category": "전필",
+          "credits": 3,
+          "status": "COMPLETED"
         },
         {
-          "name": "대학영어",
-          "id": 6
+          "id": 6,
+          "blockType": "COURSE",
+          "courseCode": "V900006",
+          "title": "대학영어",
+          "category": "교양",
+          "credits": 2,
+          "status": "PLANNED"
         }
       ]
     },
     {
+      "year": 2,
       "semester": 1,
-      "year": 2.0,
-      "courses": [
+      "credits": 8.0,
+      "blocks": [
         {
-          "name": "자료구조",
-          "id": 7
+          "id": 7,
+          "blockType": "COURSE",
+          "courseCode": "V900007",
+          "title": "자료구조",
+          "category": "전필",
+          "credits": 3,
+          "status": "PLANNED"
         },
         {
-          "name": "웹 프로그래밍",
-          "id": 8
+          "id": 8,
+          "blockType": "COURSE",
+          "courseCode": "V900008",
+          "title": "웹 프로그래밍",
+          "category": "전필",
+          "credits": 3,
+          "status": "PLANNED"
         },
         {
-          "name": "기술과 사회",
-          "id": 9
+          "id": 9,
+          "blockType": "COURSE",
+          "courseCode": "V900009",
+          "title": "기술과 사회",
+          "category": "교양",
+          "credits": 2,
+          "status": "PLANNED"
         }
       ]
     },
     {
+      "year": 2,
       "semester": 2,
-      "year": 2.0,
-      "courses": [
+      "credits": 9.0,
+      "blocks": [
         {
-          "name": "데이터베이스",
-          "id": 10
+          "id": 10,
+          "blockType": "COURSE",
+          "courseCode": "V900010",
+          "title": "데이터베이스",
+          "category": "전필",
+          "credits": 3,
+          "status": "PLANNED"
         },
         {
-          "name": "운영체제",
-          "id": 11
+          "id": 11,
+          "blockType": "COURSE",
+          "courseCode": "V900011",
+          "title": "운영체제",
+          "category": "전필",
+          "credits": 3,
+          "status": "PLANNED"
         },
         {
-          "name": "알고리즘",
-          "id": 12
+          "id": 12,
+          "blockType": "COURSE",
+          "courseCode": "V900012",
+          "title": "알고리즘",
+          "category": "전필",
+          "credits": 3,
+          "status": "PLANNED"
         }
       ]
     },
     {
+      "year": 3,
       "semester": 1,
-      "year": 3.0,
-      "courses": [
+      "credits": 9.0,
+      "blocks": [
         {
-          "name": "웹프레임워크",
-          "id": 13
+          "id": 13,
+          "blockType": "COURSE",
+          "courseCode": "V900013",
+          "title": "웹프레임워크",
+          "category": "전필",
+          "credits": 3,
+          "status": "PLANNED"
         },
         {
-          "name": "컴퓨터 비전",
-          "id": 14
+          "id": 14,
+          "blockType": "COURSE",
+          "courseCode": "V900014",
+          "title": "컴퓨터 비전",
+          "category": "전필",
+          "credits": 3,
+          "status": "PLANNED"
         },
         {
-          "name": "소프트웨어공학",
-          "id": 15
+          "id": 15,
+          "blockType": "COURSE",
+          "courseCode": "V900015",
+          "title": "소프트웨어공학",
+          "category": "전필",
+          "credits": 3,
+          "status": "PLANNED"
         }
       ]
     },
     {
+      "year": 3,
       "semester": 2,
-      "year": 3.0,
-      "courses": [
+      "credits": 9.0,
+      "blocks": [
         {
-          "name": "네트워크",
-          "id": 16
+          "id": 16,
+          "blockType": "COURSE",
+          "courseCode": "V900016",
+          "title": "네트워크",
+          "category": "전필",
+          "credits": 3,
+          "status": "PLANNED"
         },
         {
-          "name": "웹 서비스 설계",
-          "id": 17
+          "id": 17,
+          "blockType": "COURSE",
+          "courseCode": "V900017",
+          "title": "웹 서비스 설계",
+          "category": "전필",
+          "credits": 3,
+          "status": "PLANNED"
         },
         {
-          "name": "기술문서 작성법",
-          "id": 18
+          "id": 18,
+          "blockType": "COURSE",
+          "courseCode": "V900018",
+          "title": "기술문서 작성법",
+          "category": "전필",
+          "credits": 3,
+          "status": "PLANNED"
         }
       ]
     },
     {
+      "year": 4,
       "semester": 1,
-      "year": 4.0,
-      "courses": [
+      "credits": 8.0,
+      "blocks": [
         {
-          "name": "캡스톤 디자인",
-          "id": 19
+          "id": 19,
+          "blockType": "COURSE",
+          "courseCode": "V900019",
+          "title": "캡스톤 디자인",
+          "category": "전필",
+          "credits": 3,
+          "status": "PLANNED"
         },
         {
-          "name": "오픈소스 프로젝트",
-          "id": 20
+          "id": 20,
+          "blockType": "COURSE",
+          "courseCode": "V900020",
+          "title": "오픈소스 프로젝트",
+          "category": "전필",
+          "credits": 3,
+          "status": "PLANNED"
         },
         {
-          "name": "진로와 취업",
-          "id": 21
+          "id": 21,
+          "blockType": "COURSE",
+          "courseCode": "V900021",
+          "title": "진로와 취업",
+          "category": "교양",
+          "credits": 2,
+          "status": "PLANNED"
         }
       ]
     },
     {
+      "year": 4,
       "semester": 2,
-      "year": 4.0,
-      "courses": [
+      "credits": 8.0,
+      "blocks": [
         {
-          "name": "캡스톤 디자인 심화",
-          "id": 22
+          "id": 22,
+          "blockType": "COURSE",
+          "courseCode": "V900022",
+          "title": "캡스톤 디자인 심화",
+          "category": "전필",
+          "credits": 3,
+          "status": "PLANNED"
         },
         {
-          "name": "현장실습",
-          "id": 23
+          "id": 23,
+          "blockType": "COURSE",
+          "courseCode": "V900023",
+          "title": "현장실습",
+          "category": "전필",
+          "credits": 3,
+          "status": "PLANNED"
         },
         {
-          "name": "창업과 혁신",
-          "id": 24
+          "id": 24,
+          "blockType": "COURSE",
+          "courseCode": "V900024",
+          "title": "창업과 혁신",
+          "category": "교양",
+          "credits": 2,
+          "status": "PLANNED"
         }
       ]
     }

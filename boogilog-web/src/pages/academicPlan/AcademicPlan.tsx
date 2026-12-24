@@ -22,8 +22,10 @@ type Draft = typeof defaults;
 
 function restoreDraft(): Draft {
   try {
-    const saved: Partial<Draft> | null = JSON.parse(localStorage.getItem("boogilog-academic-plan-v1") ?? "null");
+    const current = localStorage.getItem("boogilog-academic-plan-v2");
+    const saved: Partial<Draft> | null = JSON.parse(current ?? localStorage.getItem("boogilog-academic-plan-v1") ?? "null");
     if (!saved || !careers[saved.career ?? 0] || !themes[saved.theme ?? 0]) return defaults;
+    if (!current) saved.plan = null; // v1의 기존 과목 배열은 새로운 블록 API 형식과 다르다.
     if (saved.plan && (saved.plan.length !== 8 || !saved.plan.every(Array.isArray))) return defaults;
     return { ...defaults, ...saved };
   } catch {
@@ -71,7 +73,7 @@ export default function AcademicPlan() {
   const graduation = graduationProgress(draft.credits, draft.completed);
 
   useEffect(() => {
-    try { localStorage.setItem("boogilog-academic-plan-v1", JSON.stringify(draft)); }
+    try { localStorage.setItem("boogilog-academic-plan-v2", JSON.stringify(draft)); }
     catch { /* The current session still works if storage is unavailable. */ }
   }, [draft]);
   useEffect(() => {

@@ -59,6 +59,10 @@ export const catalog = [
 export interface PlanCourse {
   id: number;
   name: string;
+  blockType?: "COURSE" | "EXTRACURRICULAR" | "ACADEMIC_SYSTEM" | "EMPTY";
+  status?: "COMPLETED" | "IN_PROGRESS" | "PLANNED";
+  reason?: string;
+  note?: string;
   credits?: number;
   code?: string;
   category?: string;
@@ -70,12 +74,13 @@ export function courseCredits(name: string) {
 }
 
 export function plannedCourseCredits(course: PlanCourse) {
+  if (course.blockType && course.blockType !== "COURSE") return 0;
   return course.credits ?? courseCredits(course.name);
 }
 
 export function moveRoadmapCourse(plan: PlanCourse[][], id: number, destinationIndex: number, completed: string[], beforeId?: number) {
   const course = plan.flat().find(item => item.id === id);
-  if (!course || beforeId === id || completed.includes(course.name) || !plan[destinationIndex]) return plan;
+  if (!course || beforeId === id || course.status === "COMPLETED" || completed.includes(course.name) || !plan[destinationIndex]) return plan;
   const next = plan.map(semester => semester.filter(item => item.id !== id));
   const destination = next[destinationIndex];
   const anchor = beforeId ? destination.findIndex(item => item.id === beforeId) : -1;
@@ -83,11 +88,11 @@ export function moveRoadmapCourse(plan: PlanCourse[][], id: number, destinationI
   return next;
 }
 
-export function graduationProgress(earnedCredits: number, completed: string[], plan: PlanCourse[][] = []) {
+export function graduationProgress(earnedCredits: number, completed: string[], plan: PlanCourse[][] = [], requirements = graduationRequirements) {
   const completedNames = new Set(completed);
-  const planned = new Map(plan.flat().filter(course => !completedNames.has(course.name)).map(course => [course.name, course]));
+  const planned = new Map(plan.flat().filter(course => (!course.blockType || course.blockType === "COURSE") && course.status !== "COMPLETED" && !completedNames.has(course.name)).map(course => [course.name, course]));
   const plannedNames = new Set(planned.keys());
-  const { creditTarget, earnedPoints, pointTarget, requiredCourses } = graduationRequirements;
+  const { creditTarget, earnedPoints, pointTarget, requiredCourses } = requirements;
   const projectedCredits = earnedCredits + [...planned.values()].reduce((total, course) => total + plannedCourseCredits(course), 0);
   return {
     creditTarget, earnedPoints, pointTarget, projectedCredits,
