@@ -66,6 +66,10 @@
   color: var(--primary);
 }
 
+.mini-header-nav a.active {
+  color: var(--primary);
+}
+
 /* Actions */
 
 .mini-header-actions {
@@ -74,12 +78,19 @@
   gap: 18px;
 }
 
-.mini-header-actions button {
+.mini-header-actions button,
+.mini-header-icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   border: none;
   background: transparent;
   color: var(--text-main);
   font-size: 19px;
 }
+
+.mini-header-icon-link { text-decoration: none; }
 
 .mini-header-actions .mini-edit-button {
   padding: 7px 12px;
@@ -87,6 +98,23 @@
   border-radius: 8px;
   font-size: 12px;
 }
+
+.mini-header-notifications { position: relative; display: flex; align-items: center; }
+.mini-header-notification-panel {
+  position: absolute;
+  top: calc(100% + 18px);
+  right: 0;
+  z-index: 200;
+  width: 250px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(20, 40, 70, .12);
+  color: var(--text-main);
+}
+.mini-header-notification-panel strong { font-size: 13px; }
+.mini-header-notification-panel p { margin: 12px 0 0; color: var(--text-sub); font-size: 12px; }
 
 /* =========================
    Responsive
@@ -119,7 +147,9 @@
   }
 
   .mini-header-actions .mini-edit-button {
-    padding: 5px 7px;
-    font-size: 10px;
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
   }
 }

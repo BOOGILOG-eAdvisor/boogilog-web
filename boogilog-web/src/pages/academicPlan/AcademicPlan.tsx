@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import MainHeader from "../mainPage/components/MainHeader";
+import MainHeader from "../../components/layouts/MiniHeader";
 import RoadmapScreen from "./RoadmapScreen";
 import { CareerSelection, TrackRecommendation } from "./CareerSteps";
 import { emptyCareer, fetchCurriculum, fetchUnits } from "./advisingApi";

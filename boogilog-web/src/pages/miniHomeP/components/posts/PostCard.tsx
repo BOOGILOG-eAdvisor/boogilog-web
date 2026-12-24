@@ -32,8 +32,8 @@ interface PostCardProps {
   post: MiniHomePost;
   authorName: string;
   authorDepartment: string;
-  onLike?: (postId: string) => void;
-  onClick?: (postId: string) => void;
+  onLike?: (postId: number) => void;
+  onClick?: (postId: number) => void;
 }
 
 export default function PostCard({

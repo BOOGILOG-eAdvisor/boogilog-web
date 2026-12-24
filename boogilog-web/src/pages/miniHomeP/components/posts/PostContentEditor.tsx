@@ -7,8 +7,8 @@ interface PostContentEditorProps {
   onChange: (blocks: PostContentBlock[]) => void;
 }
 
-const makeId = () =>
-  globalThis.crypto?.randomUUID?.() ?? `block-${Date.now()}-${Math.random()}`;
+let nextBlockId = Date.now();
+const makeId = () => ++nextBlockId;
 
 const newTextBlock = (): PostContentBlock => ({
   id: makeId(),

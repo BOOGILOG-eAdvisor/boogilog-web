@@ -4,8 +4,8 @@ import type { MiniHomePost } from "../types/post";
 /** 테스트용 게시글 데이터 */
 export const mockPosts: MiniHomePost[] = [
   {
-    id: "post-001",
-    authorId: "user-001",
+    id: 1,
+    authorId: 1,
     title: "한 학기 동안 진행한 게임 개발 프로젝트",
     content:
       "Unity를 활용해 팀원들과 2D 게임을 개발했습니다. 기획부터 구현까지 직접 참여하며 많은 것을 배울 수 있었습니다.",
@@ -20,17 +20,18 @@ export const mockPosts: MiniHomePost[] = [
     isPinned: true,
     visibility: "public",
     decoration: {
-      itemId: "desk-computer",
+      itemId: 1,
       itemType: "furniture",
     },
   },
   {
-    id: "post-002",
-    authorId: "user-001",
+    id: 2,
+    authorId: 1,
     title: "정보처리기사 자격증 취득",
     content:
       "꾸준히 준비했던 정보처리기사 시험에 합격했습니다. 앞으로도 새로운 목표에 도전해 보려고 합니다.",
     category: "certificate",
+    tags: ["자격증"],
     images: [],
     createdAt: "2026-11-20T10:00:00",
     updatedAt: "2026-11-20T10:00:00",
@@ -41,17 +42,18 @@ export const mockPosts: MiniHomePost[] = [
     isPinned: false,
     visibility: "public",
     decoration: {
-      itemId: "certificate-frame",
+      itemId: 2,
       itemType: "furniture",
     },
   },
   {
-    id: "post-003",
-    authorId: "user-002",
+    id: 3,
+    authorId: 2,
     title: "교내 디자인 공모전 참가 후기",
     content:
       "팀원들과 함께 브랜드 디자인을 주제로 공모전에 참가했습니다. 아이디어를 시각적으로 표현하는 과정이 즐거웠습니다.",
-    category: "creation",
+    category: "contest",
+    tags: ["창작·제작", "전시·발표"],
     images: [],
     createdAt: "2026-12-12T16:20:00",
     updatedAt: "2026-12-12T16:20:00",
@@ -62,17 +64,18 @@ export const mockPosts: MiniHomePost[] = [
     isPinned: false,
     visibility: "public",
     decoration: {
-      itemId: "art-easel",
+      itemId: 3,
       itemType: "furniture",
     },
   },
   {
-    id: "post-004",
-    authorId: "user-003",
+    id: 4,
+    authorId: 3,
     title: "학과 동아리 활동 기록",
     content:
       "이번 학기 동아리에서 진행한 정기 활동과 팀 프로젝트를 정리했습니다.",
-    category: "club",
+    category: "extracurricular",
+    tags: ["동아리"],
     images: [],
     createdAt: "2026-12-08T11:00:00",
     updatedAt: "2026-12-08T11:00:00",
@@ -83,17 +86,18 @@ export const mockPosts: MiniHomePost[] = [
     isPinned: false,
     visibility: "public",
     decoration: {
-      itemId: "trophy",
+      itemId: 4,
       itemType: "icon",
     },
   },
   {
-    id: "post-005",
-    authorId: "user-004",
+    id: 5,
+    authorId: 4,
     title: "지역 청년 문화생활 설문조사",
     content:
       "사회과학 수업의 일환으로 지역 청년들의 문화생활 실태를 조사하고 결과를 분석했습니다.",
-    category: "research",
+    category: "class",
+    tags: ["연구·탐구"],
     images: [],
     createdAt: "2026-12-05T09:30:00",
     updatedAt: "2026-12-05T09:30:00",
@@ -106,12 +110,13 @@ export const mockPosts: MiniHomePost[] = [
     decoration: null,
   },
   {
-    id: "post-006",
-    authorId: "user-005",
+    id: 6,
+    authorId: 5,
     title: "전기전자 회로 설계 실습",
     content:
       "수업에서 배운 회로 설계 이론을 바탕으로 직접 회로를 구성하고 테스트했습니다.",
-    category: "project",
+    category: "class",
+    tags: ["학습"],
     images: [],
     createdAt: "2026-12-03T13:00:00",
     updatedAt: "2026-12-03T13:00:00",
@@ -122,7 +127,7 @@ export const mockPosts: MiniHomePost[] = [
     isPinned: false,
     visibility: "public",
     decoration: {
-      itemId: "circuit-board",
+      itemId: 5,
       itemType: "furniture",
     },
   },
