@@ -58,6 +58,7 @@ export const catalog = [
 
 export interface PlanCourse {
   id: number;
+  serverId?: number;
   name: string;
   blockType?: "COURSE" | "EXTRACURRICULAR" | "ACADEMIC_SYSTEM" | "EMPTY";
   status?: "COMPLETED" | "IN_PROGRESS" | "PLANNED";
