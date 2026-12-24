@@ -7,6 +7,7 @@ import PostWritePage from "./pages/miniHomeP/postsPage/PostWritePage";
 import ExplorePage from "./pages/miniHomeP/explorePage/explorePage";
 import MiniHomeUserPage from "./pages/miniHomeP/MiniHomeUserPage";
 import AcademicPlan from './pages/academicPlan/AcademicPlan';
+import LoginPage from './pages/auth/LoginPage';
 
 function App() {
     const { pathname } = useLocation();
@@ -19,7 +20,9 @@ function App() {
 
     return (
         <Routes>
-            <Route path="/" element={<MainPage />} />
+            <Route path="/" element={<LoginPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/main" element={<MainPage />} />
             <Route path="/mini-home" element={<MiniHomeP />} />
             <Route path="/mini-home/explore" element={<ExplorePage />} />
             <Route path="/mini-home/posts" element={<PostsPage />} />

@@ -17,13 +17,13 @@ import { mockUsers } from "../../data/mockUsers";
 type PostTab = "all" | "popular" | "following" | "liked";
 
 interface PostExploreProps {
-  currentUserId: string;
+  currentUserId: number;
 }
 
 const followingUserIds = [
-  "user-002",
-  "user-003",
-  "user-004",
+  2,
+  3,
+  4,
 ];
 
 export default function PostExplore({
@@ -131,7 +131,7 @@ export default function PostExplore({
   ]);
 
   // 좋아요 토글
-  const handleLike = (postId: string) => {
+  const handleLike = (postId: number) => {
     setPosts((prevPosts) =>
       prevPosts.map((post) => {
         if (post.id !== postId) return post;

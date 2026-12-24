@@ -20,7 +20,7 @@ export default function RoadmapBoard({ plan, updatePlan, availableCourses, busy,
   const [destination, setDestination] = useState(3);
   const [message, setMessage] = useState("");
   const [dragTarget, setDragTarget] = useState<number | null>(null);
-  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [draggedId, setDraggedId] = useState<number | null>(null);
   const termQuery = query.trim().toLowerCase();
   const results = availableCourses.filter(course => (category === "전체" || (category === "교양" ? course.category.includes("교양") : !course.category.includes("교양"))) &&
     (course.name.toLowerCase().includes(termQuery) || course.code.toLowerCase().includes(termQuery)));
@@ -36,7 +36,7 @@ export default function RoadmapBoard({ plan, updatePlan, availableCourses, busy,
     catch (error) { setMessage(error instanceof Error ? error.message : "수정 내용을 저장하지 못했어요."); }
   }
 
-  function moveCourse(id: string, destinationIndex: number, beforeId?: string) {
+  function moveCourse(id: number, destinationIndex: number, beforeId?: number) {
     const origin = plan.findIndex(semester => semester.some(course => course.id === id));
     const course = plan[origin]?.find(item => item.id === id);
     if (busy || !course || beforeId === id || isDone(course) || !plan[destinationIndex]) return;

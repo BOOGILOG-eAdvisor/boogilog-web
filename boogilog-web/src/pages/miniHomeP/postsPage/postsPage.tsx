@@ -9,7 +9,7 @@ export default function PostsPage() {
       <MiniHeader isOwner={true} />
 
       <main className="posts-page-container posts-explore-page-container">
-        <PostExplore currentUserId="user-001" />
+        <PostExplore currentUserId={1} />
       </main>
     </div>
   );

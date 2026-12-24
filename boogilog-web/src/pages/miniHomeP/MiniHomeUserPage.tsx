@@ -4,11 +4,14 @@ import { mockMiniHomes } from "./data/mockMiniHomes";
 import { mockProfile } from "./data/mockMiniHome";
 import MiniHomeP from "./miniHomeP";
 
-const CURRENT_USER_ID = "user-001";
+const CURRENT_USER_ID = 1;
 
 export default function MiniHomeUserPage() {
   const { userId } = useParams<{ userId: string }>();
-  const user = mockMiniHomes.find((item) => item.id === userId);
+  const parsedUserId = Number(userId);
+  const user = Number.isSafeInteger(parsedUserId)
+    ? mockMiniHomes.find((item) => item.id === parsedUserId)
+    : undefined;
 
   if (!user) {
     return (

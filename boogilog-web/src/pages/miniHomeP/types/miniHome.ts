@@ -1,7 +1,7 @@
 export type MiniHomeRoomTheme = "cozy" | "study" | "creative" | "nature" | "night";
 
 export interface MiniHomeUser {
-  id: string;
+  id: number;
   name: string;
   studentNumber: string;
   admissionYear: number;
