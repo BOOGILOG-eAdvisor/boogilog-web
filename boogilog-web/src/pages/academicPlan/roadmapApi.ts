@@ -1,27 +1,32 @@
 import { catalog, isRoadmapId, nextRoadmapBlockId } from "./planData";
 import schoolData from "./schoolData.json";
 import type { PlanCourse } from "./planData";
+import { apiBaseUrl, liveApi, getAuthToken, clearAuthToken } from "../auth/authApi";
 
 export type RoadmapPlan = PlanCourse[][];
 export type CourseOption = (typeof catalog)[number];
 export type RoadmapDetail = { id: number; userId: number; title: string; isPrimary: boolean; postgradPlan?: string; shortfalls?: unknown; plan: RoadmapPlan };
 export type RoadmapCreationMode = "RECOMMENDED" | "EMPTY";
 export type AcademicSummary = { requiredCredits: number; earnedCredits: number; appliedCredits: number; gpa: number; maxGpa: number; recognizedTotal: number; requiredExtracurricularPoints: number; missingRequiredCourses: { name: string; courseCode: string; track: string }[] };
-const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? "").trim().replace(/\/$/, "");
-export const liveRoadmap = Boolean(baseUrl);
-const userId = Number((import.meta.env.VITE_API_USER_ID ?? "2").trim());
+export const liveRoadmap = liveApi;
 
 export async function request(path: string, options: RequestInit = {}): Promise<unknown> {
   const headers = new Headers(options.headers);
   headers.set("Accept", "application/json");
-  if (!isRoadmapId(userId)) throw new Error("사용자 ID는 양의 정수여야 해요.");
-  const token = sessionStorage.getItem("boogilog-auth-token");
-  if (token) headers.set("Authorization", `Bearer ${token}`);
-  else headers.set("X-User-Id", String(userId)); // 구버전 시연 서버 호환
+  headers.delete("X-User-Id");
+  const token = getAuthToken();
+  if (!token) throw new Error("로그인이 필요해요. 로그인 화면에서 다시 로그인해 주세요.");
+  headers.set("Authorization", `Bearer ${token}`);
   if (options.body) headers.set("Content-Type", "application/json");
-  const response = await fetch(`${baseUrl}${path}`, { ...options, headers, cache: "no-store" });
+  const response = await fetch(`${apiBaseUrl}${path}`, { ...options, headers, cache: "no-store" });
   if (!response.ok) {
-    if (response.status === 401) throw new Error("로그인이 필요해요. 최신 백엔드는 Bearer 토큰을 요구합니다.");
+    if (response.status === 401) {
+      if (getAuthToken() === token) {
+        clearAuthToken();
+        window.dispatchEvent(new Event("boogilog-auth-expired"));
+      }
+      throw new Error("로그인 인증이 만료되었거나 유효하지 않아요. 다시 로그인해 주세요.");
+    }
     const error = await response.json().catch(() => null);
     throw new Error(typeof error?.message === "string" ? error.message : `API 요청 실패 (${response.status})`);
   }

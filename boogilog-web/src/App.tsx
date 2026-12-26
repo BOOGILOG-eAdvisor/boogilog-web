@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import MainPage from './pages/mainPage/mainPage';
 import MiniHomeP from './pages/miniHomeP/miniHomeP';
 import PostsPage from "./pages/miniHomeP/postsPage/postsPage";
@@ -8,9 +8,17 @@ import ExplorePage from "./pages/miniHomeP/explorePage/explorePage";
 import MiniHomeUserPage from "./pages/miniHomeP/MiniHomeUserPage";
 import AcademicPlan from './pages/academicPlan/AcademicPlan';
 import LoginPage from './pages/auth/LoginPage';
+import { getAuthToken, liveApi } from './pages/auth/authApi';
 
 function App() {
     const { pathname } = useLocation();
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        const handleExpired = () => navigate('/login', { replace: true });
+        window.addEventListener('boogilog-auth-expired', handleExpired);
+        return () => window.removeEventListener('boogilog-auth-expired', handleExpired);
+    }, [navigate]);
 
     useEffect(() => {
         if (pathname.startsWith('/mini-home')) {
@@ -29,7 +37,7 @@ function App() {
             <Route path="/mini-home/posts/write" element={<PostWritePage />} />
             <Route path="/mini-home/:userId" element={<MiniHomeUserPage />} />
             <Route path="/postwrite" element={<PostWritePage />} />
-            <Route path="/roadmap/:step?" element={<AcademicPlan />} />
+            <Route path="/roadmap/:step?" element={liveApi && !getAuthToken() ? <Navigate to="/login" replace /> : <AcademicPlan />} />
         </Routes>
     );
 }

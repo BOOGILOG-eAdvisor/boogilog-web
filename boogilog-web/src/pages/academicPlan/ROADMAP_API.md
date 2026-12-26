@@ -10,10 +10,9 @@
 
 ```env
 VITE_API_BASE_URL=http://localhost:8080/api
-VITE_API_USER_ID=2
 ```
 
-최신 백엔드 PR #21은 브라우저의 X-User-Id를 무시하고 Bearer 토큰을 사용한다. 프론트의 실제 로그인 성공 후 응답 token을 `sessionStorage.setItem("boogilog-auth-token", token)`에 저장하면 모든 요청에 Authorization 헤더가 붙는다. 로그인 담당 화면은 이 브랜치에 없어 건드리지 않았다. 구버전 시연 서버에는 기존 X-User-Id를 보낸다. 최신 서버에서 401이면 실제 로그인 토큰을 연결해야 한다. CORS는 프론트 주소(기본 localhost:5173)를 허용해야 한다.
+최신 백엔드 PR #21에 맞춰 `/login`에서 서버에 등록된 계정으로 로그인한다. `POST /auth/login` 응답의 `token`을 `sessionStorage`의 `boogilog-auth-token`에 저장하며, 로드맵·추천 API 요청은 `Authorization: Bearer {token}`을 보낸다. 사용자 ID 환경변수와 X-User-Id fallback은 사용하지 않는다. 토큰 없이 로드맵에 들어가거나 인증이 거부(401)되면 로그인 화면으로 이동한다. API 주소가 없으면 기존 mock 로그인과 mock 데이터를 사용한다. CORS는 프론트 주소(기본 localhost:5173)를 허용해야 한다.
 
 ## API
 
@@ -47,4 +46,4 @@ VITE_API_USER_ID=2
 
 ## 검증
 
-로컬 백엔드가 실행되지 않아 실제 서버 통신 테스트는 필요하다. 특히 토큰 연결과 학교 데이터 조회, 진로 추천, 블록 추가·이동, 계획 저장을 확인한다.
+실제 서버에 연결한 뒤 로그인 성공, Authorization 헤더, 학교 데이터 조회, 진로 추천, 블록 추가·이동, 계획 저장을 확인한다.
