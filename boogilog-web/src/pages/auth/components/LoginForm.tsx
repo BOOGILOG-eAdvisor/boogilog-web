@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { clearAuthToken, liveApi, login } from "../authApi";
 
 interface LoginFormProps {
   onFindId: () => void;
@@ -13,9 +14,11 @@ export default function LoginForm({ onFindId, onFindPassword }: LoginFormProps) 
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (loading) return;
     setMessage("");
     if (!email.trim() || !password) {
       setMessage("이메일과 비밀번호를 모두 입력해 주세요.");
@@ -23,6 +26,19 @@ export default function LoginForm({ onFindId, onFindPassword }: LoginFormProps) 
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setMessage("올바른 이메일 주소를 입력해 주세요.");
+      return;
+    }
+    if (liveApi) {
+      setLoading(true);
+      try {
+        clearAuthToken();
+        await login(email, password);
+        navigate("/main", { replace: true });
+      } catch (error) {
+        setMessage(error instanceof Error ? error.message : "로그인에 실패했어요.");
+      } finally {
+        setLoading(false);
+      }
       return;
     }
     if (email.trim().toLowerCase() === "admin@hansung.ac.kr" && password === "admin") {
@@ -50,7 +66,7 @@ export default function LoginForm({ onFindId, onFindPassword }: LoginFormProps) 
       </div>
 
       {message && <p className="auth-form-message" role="alert">{message}</p>}
-      <button className="auth-submit-button" type="submit">로그인 <span>→</span></button>
+      <button className="auth-submit-button" type="submit" disabled={loading}>{loading ? "로그인 중…" : "로그인"} <span>→</span></button>
 
       <div className="auth-account-links">
         <button type="button" onClick={onFindId}>아이디 찾기</button>

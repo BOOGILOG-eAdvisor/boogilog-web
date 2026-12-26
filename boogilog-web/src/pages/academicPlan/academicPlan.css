@@ -86,6 +86,13 @@
 .academic-plan .ap-summary { margin-bottom: 24px; }
 .academic-plan .ap-local-plan { margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
 .academic-plan .ap-local-plan small { color: var(--ap-muted); }
+.academic-plan .ap-diagnostics { margin-top: 18px; }
+.academic-plan .ap-diagnostics h3 { margin-top: 14px; }
+.academic-plan .ap-diagnostic-list { list-style: disc; padding-left: 20px; margin: 8px 0; }
+.academic-plan .ap-diagnostic-list li { margin: 5px 0; overflow-wrap: anywhere; }
+.academic-plan .ap-diagnostic-values { margin: 6px 0; font-size: 13px; }
+.academic-plan .ap-diagnostic-values > div { display: grid; grid-template-columns: minmax(100px, 1fr) minmax(0, 3fr); gap: 8px; border-bottom: 1px solid var(--ap-border); padding: 6px 0; }
+.academic-plan .ap-diagnostic-values dd { margin: 0; overflow-wrap: anywhere; }
 .academic-plan .ap-summary .ap-split span { font-size: 11px; color: var(--ap-muted); }
 .academic-plan .ap-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 14px; }
 .academic-plan .ap-stat { min-height: 120px; padding: 12px 19px; }
@@ -156,3 +163,25 @@
 @media (max-width: 385px) {
   .academic-plan .ap-careers, .academic-plan .ap-fields { grid-template-columns: 1fr; }
 }
+
+.academic-plan .ap-roadmap-scroll { overflow-x: auto; margin-top: 16px; padding-bottom: 8px; }
+.academic-plan .ap-roadmap-table { min-width: 1100px; border: 1px solid var(--ap-border); border-radius: 8px; overflow: hidden; }
+.academic-plan .ap-roadmap-row { display: grid; grid-template-columns: 82px repeat(8, minmax(125px, 1fr)); }
+.academic-plan .ap-roadmap-row > div { padding: 8px; border-right: 1px solid var(--ap-border); border-bottom: 1px solid var(--ap-border); min-width: 0; }
+.academic-plan .ap-roadmap-row > div:last-child { border-right: 0; }
+.academic-plan .ap-roadmap-row:last-child > div { border-bottom: 0; }
+.academic-plan .ap-roadmap-header, .academic-plan .ap-lane-title { background: var(--ap-soft); font-size: 12px; font-weight: 700; }
+.academic-plan .ap-roadmap-header .ap-detail-link { display: block; }
+.academic-plan .ap-lane-cell { min-height: 84px; }
+.academic-plan .ap-lane-cell ul { list-style: none; padding: 0; margin: 0; }
+.academic-plan .ap-lane-cell.ap-drop-target { background: var(--color-primary-light); outline: 1px solid var(--ap-blue); outline-offset: -1px; }
+.academic-plan .ap-lane-cell .ap-course { overflow-wrap: anywhere; }
+.academic-plan .ap-board { min-width: 0; }
+.academic-plan .ap-roadmap-grid { grid-template-columns: minmax(0, 1fr); }
+.academic-plan .ap-roadmap-grid .ap-search { max-width: 100%; }
+.academic-plan .ap-career-stage input:not([type="radio"]), .academic-plan .ap-search input:not([type="search"]), .academic-plan textarea { width: 100%; min-width: 0; margin-top: 7px; padding: 10px 11px; border: 1px solid var(--ap-border); border-radius: 8px; background: white; color: var(--main-text); font: inherit; box-sizing: border-box; }
+.academic-plan textarea { resize: vertical; }
+.academic-plan .ap-career-stage .ap-history > h3:not(:first-child) { margin-top: 18px; }
+.academic-plan .ap-career-stage .ap-history form, .academic-plan .ap-career-stage .ap-history > label, .academic-plan .ap-search form > label { display: block; margin: 10px 0; }
+.academic-plan .ap-career-stage .ap-note { margin-top: 10px; }
+.academic-plan .ap-postgrad { margin-top: 20px; }
