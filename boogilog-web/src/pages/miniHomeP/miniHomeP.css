@@ -317,6 +317,65 @@
   width: 100%;
 }
 
+.mini-room-experience {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  align-items: stretch;
+}
+.mini-room-experience.has-info-panel { grid-template-columns: minmax(0, 1fr) 272px; }
+.mini-room-primary-view { min-width: 0; }
+.mini-room-info-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #e6e0dc;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #fffefa, #f7f3ed);
+  box-shadow: 0 12px 28px rgb(71 62 55 / 7%);
+}
+.room-info-heading { display: grid; gap: 5px; padding-bottom: 13px; border-bottom: 1px solid #e8e1dc; }
+.room-info-heading span, .room-info-label { color: #7f7480; font-size: 9px; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+.room-info-heading strong { color: #34394a; font-family: Georgia, serif; font-size: 19px; font-weight: 600; }
+.room-info-block { display: grid; gap: 8px; padding: 13px 0; border-bottom: 1px solid #ece6df; }
+.room-info-block:last-child { border-bottom: 0; padding-bottom: 0; }
+.room-info-block p { margin: 0; color: #92909a; font-size: 11px; line-height: 1.5; }
+.room-info-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.room-info-tags span { padding: 5px 8px; border: 1px solid #d8dedb; border-radius: 999px; background: #edf3f0; color: #526b64; font-size: 10px; }
+.room-info-career { color: #4f5664; font-size: 12px; font-weight: 650; line-height: 1.5; }
+.room-info-activities, .room-info-inventory ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.room-info-activities li { display: grid; gap: 2px; }
+.room-info-activities li span { color: #a07868; font-size: 9px; }
+.room-info-activities li strong { overflow: hidden; color: #414351; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.room-info-label b { float: right; min-width: 19px; height: 19px; border-radius: 50%; background: #ece8dc; color: #71654e; font-size: 10px; line-height: 19px; text-align: center; }
+.room-info-inventory li { display: flex; align-items: center; gap: 9px; }
+.room-info-inventory li > span { display: grid; width: 29px; height: 29px; place-items: center; border: 1px solid #e4dacc; border-radius: 9px; background: #fffaf2; color: #8b715c; font-size: 15px; }
+.room-info-inventory li div { display: grid; gap: 2px; min-width: 0; }
+.room-info-inventory li strong { overflow: hidden; color: #414351; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.room-info-inventory li small { overflow: hidden; color: #98939a; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.room-edit-hint { margin: 8px 0; color: #5e6680; font-size: 12px; }
+.room-character-settings { gap: 9px; }
+.room-character-settings > label { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; color: #77717a; font-size: 10px; }
+.room-character-settings select { min-width: 0; min-height: 34px; padding: 5px 8px; border: 1px solid #ddd5d0; border-radius: 8px; background: #fffdfa; color: #48434d; font: inherit; font-size: 10px; }
+.room-character-settings select:focus-visible, .character-color:focus-visible { outline: 2px solid #526f9c; outline-offset: 2px; }
+.room-character-colors { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; color: #77717a; font-size: 10px; }
+.room-character-colors > div { display: flex; gap: 8px; }
+.character-color { width: 23px; height: 23px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #d7d0ca; cursor: pointer; }
+.character-color[aria-pressed="true"] { box-shadow: 0 0 0 2px #5f6472; }
+.character-color.color-sage { background: #789b86; }
+.character-color.color-rose { background: #b7748c; }
+.character-color.color-blue { background: #6f91aa; }
+.room-character-storage-note { color: #969099; font-size: 9px; line-height: 1.45; }
+
+@media (max-width: 650px) {
+  .mini-room-experience { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .mini-room-info-panel { padding: 16px; border-radius: 14px; }
+  .room-info-heading strong { font-size: 17px; }
+  .room-info-block { padding: 11px 0; }
+}
+
 .room-canvas {
   width: 100%;
   aspect-ratio: 1.35 / 1;
@@ -1577,3 +1636,4 @@
 .profile-highlight-activities ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .profile-highlight-activities li { display: grid; gap: 3px; }
 .profile-highlight-activities small { color: var(--text-sub); font-size: 10px; }
+.room-edit-hint { margin: 8px 0; color: #5e6680; font-size: 12px; }

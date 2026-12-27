@@ -5,6 +5,7 @@ import rawScenarios from "./mocks/mini-home-scenarios.json";
 import type { GuestbookEntry, MiniHomePostSummary, MiniHomeProfile, MiniHomeObjectView, MiniHomeUser, MiniHomeRoomTheme } from "../pages/miniHomeP/types/miniHome";
 import { postCategories } from "../pages/miniHomeP/types/post";
 import { getProfilePreferences } from "./profilePreferences";
+import { readMockRoomObjectPositions, saveMockRoomObjectPosition, withMockRoomObjectPosition } from "./mockRoomPositions";
 import { mapMinihomeCard, mapPostDto, matchesMinihomeNameAndTrack, type MinihomeCardDto, type PostDto } from "./contractMappers";
 
 export interface MiniHomePageData {
@@ -69,6 +70,7 @@ const miniHomeDirectory = rawMiniHomes.map(parseMiniHomeUser);
 const scenarios = rawScenarios.map(parseScenario);
 export function getMiniHomeDirectory(): MiniHomeUser[] {
   const preferences = getProfilePreferences();
+  const mockPositions = readMockRoomObjectPositions();
   return miniHomeDirectory.map((user) => {
     const scenario = scenarios.find((item) => item.userId === user.id);
     const tracks = user.tracks ?? [scenario?.track1, scenario?.track2].filter((track): track is string => Boolean(track));
@@ -77,7 +79,7 @@ export function getMiniHomeDirectory(): MiniHomeUser[] {
       ...(user.id === 1 && preferences.displayName ? { name: preferences.displayName } : {}),
       tracks,
       ...(user.room ? { room: { ...user.room } } : {}),
-      roomObjects: scenario?.objects ?? [],
+      roomObjects: scenario?.objects.map((object) => withMockRoomObjectPosition(object, mockPositions)) ?? [],
     };
   });
 }
@@ -145,13 +147,23 @@ export async function getUserObjects(userId: number, signal?: AbortSignal): Prom
   if (isLiveApi("objects")) {
     return await apiRequest<MiniHomeObjectView[]>(`/users/${userId}/objects`, { signal }) ?? [];
   }
-  return (scenarios.find((item) => item.userId === userId)?.objects ?? []).map((item) => ({ ...item }));
+  const positions = readMockRoomObjectPositions();
+  return (scenarios.find((item) => item.userId === userId)?.objects ?? []).map((item) => withMockRoomObjectPosition(item, positions));
 }
 export async function updateObjectPost(objectId: number, input: { postId: number }, signal?: AbortSignal): Promise<unknown> {
   return isLiveApi("objects") ? apiRequest<unknown>(`/objects/${objectId}/post`, { method: "PATCH", body: JSON.stringify(input), signal }) : null;
 }
-export async function updateObjectPosition(objectId: number, x: number, y: number, signal?: AbortSignal): Promise<unknown> {
-  return isLiveApi("objects") ? apiRequest<unknown>(`/objects/${objectId}/position`, { method: "PATCH", body: JSON.stringify({ x, y }), signal }) : null;
+export async function updateObjectPosition(objectId: number, x: number, y: number, signal?: AbortSignal): Promise<MiniHomeObjectView> {
+  const position = { x: Math.max(0, Math.round(x)), y: Math.max(0, Math.round(y)) };
+  if (isLiveApi("objects")) {
+    const result = await apiRequest<MiniHomeObjectView>(`/objects/${objectId}/position`, { method: "PATCH", body: JSON.stringify(position), signal });
+    if (!result) throw new Error("오브젝트 위치 저장 응답이 비어 있습니다.");
+    return result;
+  }
+  const object = scenarios.flatMap((scenario) => scenario.objects).find((item) => item.id === objectId);
+  if (!object) throw new Error("오브젝트를 찾을 수 없습니다.");
+  const saved = saveMockRoomObjectPosition(objectId, position.x, position.y);
+  return { ...object, x: saved.x, y: saved.y };
 }
 
 /** Search uses the server track filter and locally matches names and returned track fields. */
@@ -177,7 +189,7 @@ export async function searchMiniHomes(filters: MiniHomeSearch, signal?: AbortSig
     });
   }
   const keyword = filters.keyword?.trim().toLocaleLowerCase("ko-KR") ?? "";
-  return miniHomeDirectory
+  return getMiniHomeDirectory()
     .filter((user) => {
       return matchesMinihomeNameAndTrack(user.name, user.tracks ?? [], keyword, filters.track) &&
         (filters.grade === undefined || filters.grade === "all" || user.grade === filters.grade);

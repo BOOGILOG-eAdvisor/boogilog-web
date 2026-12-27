@@ -8,11 +8,12 @@ import PinnedSection from "./components/profile/PinnedSection";
 import RecentPostsSection from "./components/profile/RecentPostsSection";
 import GuestbookSection from "./components/profile/GuestbookSection";
 import PostCard from "./components/posts/PostCard";
-import { getMiniHome, getUserObjects, getGuestbook, type MiniHomePageData } from "../../api/miniHomeApi";
+import { getMiniHome, getUserObjects, getGuestbook, updateObjectPosition, type MiniHomePageData } from "../../api/miniHomeApi";
 import { getMe } from "../../api/userApi";
 import { getPost, getUserPosts } from "../../api/postApi";
 import { isLiveApi } from "../../api/request";
 import type { MiniHomePost as PostView } from "./types/post";
+import type { RoomPosition } from "./components/profile/roomCoordinates";
 
 import "./miniHomeP.css";
 
@@ -63,6 +64,18 @@ export default function MiniHomeP({ userId }: { userId?: number }) {
     }
   }
 
+  async function saveObjectPosition(objectId: number, position: RoomPosition): Promise<RoomPosition> {
+    const result = await updateObjectPosition(objectId, position.x, position.y);
+    if (typeof result.x !== "number" || typeof result.y !== "number") throw new Error("서버가 오브젝트 위치를 확인하지 못했습니다.");
+    const saved = { x: result.x, y: result.y };
+    setData((current) => current ? { ...current, objects: current.objects.map((object) => object.id === objectId ? { ...object, ...saved } : object) } : current);
+    return saved;
+  }
+
+  function showRoomError(errorMessage: string) {
+    setMessage(errorMessage);
+  }
+
   if (!data) return <div className="mini-home"><MiniHeader isOwner={false} /><main className="mini-home-container mini-home-not-found"><h1>{message || "미니홈피를 불러오는 중..."}</h1></main></div>;
   const isOwner = data.userId === ownerId;
   return (
@@ -74,7 +87,7 @@ export default function MiniHomeP({ userId }: { userId?: number }) {
         <SocialStats visitors={data.visitors} todayVisitors={data.todayVisitors} follows={data.follows} likes={data.likes} postCount={data.posts.length} />
         <div className="mini-home-main-grid">
           <div className="mini-home-primary">
-            <RoomSection isOwner={isOwner} theme={data.roomTheme} objects={data.objects} onObjectClick={openObject} />
+            <RoomSection key={data.userId} userId={data.userId} isOwner={isOwner} canEdit={!isLiveApi("minihome") || isLiveApi("objects")} theme={data.roomTheme} objects={data.objects} profile={data.profile} posts={data.posts} onObjectClick={openObject} onPositionChange={saveObjectPosition} onError={showRoomError} />
             <RecentPostsSection posts={data.posts} />
             <GuestbookSection entries={data.guestbook} />
           </div>

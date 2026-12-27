@@ -970,6 +970,7 @@
 
 .mini-home-preview {
   width: 100%;
+  box-sizing: border-box;
   aspect-ratio: 1.25 / 1;
   min-width: 0;
   display: flex;
@@ -987,6 +988,7 @@
 .mini-home-preview:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(20, 40, 70, .1); }
 .mini-home-preview .room-section { min-height: 0; display: flex; flex: 1; flex-direction: column; }
 .mini-home-preview .room-section > .section-heading { margin-bottom: 12px; }
+.mini-home-preview .mini-room-stage { height: auto; aspect-ratio: 5 / 3; }
 .mini-home-preview .room-canvas { min-height: 0; flex: 1; aspect-ratio: auto; border-radius: 10px; }
 .mini-home-preview .room-placeholder-icon { font-size: 48px; }
 .mini-home-preview-action { display: flex; justify-content: flex-end; color: var(--main-primary); font-size: 12px; font-weight: 700; }

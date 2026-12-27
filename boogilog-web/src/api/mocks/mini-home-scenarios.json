@@ -38,21 +38,27 @@
         "type": "LAPTOP",
         "typeLabel": "\ub178\ud2b8\ubd81",
         "postId": 1,
-        "postTitle": "Web project"
+        "postTitle": "Web project",
+        "x": 155,
+        "y": 330
       },
       {
         "id": 102,
         "type": "PROJECT_BOARD",
         "typeLabel": "\ud504\ub85c\uc81d\ud2b8 \ubcf4\ub4dc",
         "postId": 1,
-        "postTitle": "Web project"
+        "postTitle": "Web project",
+        "x": 415,
+        "y": 405
       },
       {
         "id": 103,
         "type": "TROPHY",
         "typeLabel": "\ud2b8\ub85c\ud53c",
         "postId": 2,
-        "postTitle": "Certificate"
+        "postTitle": "Certificate",
+        "x": 690,
+        "y": 300
       }
     ],
     "track1": "\uc6f9\uacf5\ud559",
@@ -89,14 +95,18 @@
         "type": "SKETCHBOOK",
         "typeLabel": "\uc2a4\ucf00\uce58\ubd81",
         "postId": 3,
-        "postTitle": "Design contest"
+        "postTitle": "Design contest",
+        "x": 245,
+        "y": 315
       },
       {
         "id": 202,
         "type": "EVENT_POSTER",
         "typeLabel": "\uc804\uc2dc \ud3ec\uc2a4\ud130",
         "postId": 4,
-        "postTitle": "Design club"
+        "postTitle": "Design club",
+        "x": 640,
+        "y": 195
       }
     ],
     "track1": "\uc2dc\uac01\ub514\uc790\uc778",
@@ -133,14 +143,18 @@
         "type": "EVENT_POSTER",
         "typeLabel": "\uacf5\uc5f0 \ud3ec\uc2a4\ud130",
         "postId": 7,
-        "postTitle": "\ud559\uc0dd \uacf5\uc5f0 \ud3ec\uc2a4\ud130"
+        "postTitle": "\ud559\uc0dd \uacf5\uc5f0 \ud3ec\uc2a4\ud130",
+        "x": 190,
+        "y": 195
       },
       {
         "id": 302,
         "type": "ACTIVITY_BADGE",
         "typeLabel": "\ud65c\ub3d9 \uae30\ub85d",
         "postId": 8,
-        "postTitle": "\uacf5\uc5f0 \ud65c\ub3d9 \uae30\ub85d"
+        "postTitle": "\uacf5\uc5f0 \ud65c\ub3d9 \uae30\ub85d",
+        "x": 665,
+        "y": 365
       }
     ],
     "track1": "\uacf5\uc5f0\uae30\ud68d",
