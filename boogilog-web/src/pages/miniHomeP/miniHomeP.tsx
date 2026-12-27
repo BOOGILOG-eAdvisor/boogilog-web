@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import MiniHeader from "../../components/layouts/MiniHeader";
 import ProfileSection from "./components/profile/ProfileSection";
+import ProfileHighlights from "./components/profile/ProfileHighlights";
 import SocialStats from "./components/profile/SocialStats";
 import RoomSection from "./components/profile/RoomSection";
 import PinnedSection from "./components/profile/PinnedSection";
@@ -9,7 +10,8 @@ import GuestbookSection from "./components/profile/GuestbookSection";
 import PostCard from "./components/posts/PostCard";
 import { getMiniHome, getUserObjects, getGuestbook, type MiniHomePageData } from "../../api/miniHomeApi";
 import { getMe } from "../../api/userApi";
-import { getPost } from "../../api/postApi";
+import { getPost, getUserPosts } from "../../api/postApi";
+import { isLiveApi } from "../../api/request";
 import type { MiniHomePost as PostView } from "./types/post";
 
 import "./miniHomeP.css";
@@ -25,13 +27,26 @@ export default function MiniHomeP({ userId }: { userId?: number }) {
     let active = true;
     void getMe(controller.signal).then(async (me) => {
       const targetId = userId ?? me.id;
-      const [home, userObjects, guestbook] = await Promise.all([
-        getMiniHome(targetId, controller.signal), getUserObjects(targetId, controller.signal), getGuestbook(targetId, controller.signal),
+      const home = await getMiniHome(targetId, controller.signal);
+      if (!home) { setMessage("미니홈피를 찾을 수 없습니다."); return; }
+      const [userObjects, guestbook, ownPosts] = await Promise.all([
+        isLiveApi("minihome") ? Promise.resolve(home.objects) : getUserObjects(targetId, controller.signal),
+        getGuestbook(targetId, controller.signal),
+        getUserPosts(targetId, undefined, controller.signal),
       ]);
       if (!active) return;
-      if (!home) { setMessage("미니홈피를 찾을 수 없습니다."); return; }
+      const pinnedIds = new Set(home.posts.filter((post) => post.pinned).map((post) => post.id));
+      const userPostSummaries = ownPosts.map((post) => ({
+        id: post.id,
+        title: post.title,
+        category: post.category,
+        date: post.createdAt.slice(0, 10).replaceAll("-", "."),
+        description: post.content,
+        ...(post.likeCount !== null && post.likeCount > 0 ? { likes: post.likeCount } : {}),
+        pinned: pinnedIds.has(post.id),
+      }));
       setOwnerId(me.id);
-      setData({ ...home, objects: userObjects, guestbook });
+      setData({ ...home, posts: userPostSummaries, objects: userObjects, guestbook });
     }).catch((error: unknown) => {
       if (active && !controller.signal.aborted) setMessage(error instanceof Error ? error.message : "미니홈피를 불러오지 못했어요.");
     });
@@ -55,10 +70,11 @@ export default function MiniHomeP({ userId }: { userId?: number }) {
       <MiniHeader isOwner={isOwner} />
       <main className="mini-home-container">
         <ProfileSection profile={data.profile} isOwner={isOwner} />
-        <SocialStats visitors={data.visitors} todayVisitors={data.todayVisitors} follows={data.follows} postCount={data.posts.length} />
+        <ProfileHighlights profile={data.profile} posts={data.posts} />
+        <SocialStats visitors={data.visitors} todayVisitors={data.todayVisitors} follows={data.follows} likes={data.likes} postCount={data.posts.length} />
         <div className="mini-home-main-grid">
           <div className="mini-home-primary">
-            <RoomSection isOwner={isOwner} objects={data.objects} onObjectClick={openObject} />
+            <RoomSection isOwner={isOwner} theme={data.roomTheme} objects={data.objects} onObjectClick={openObject} />
             <RecentPostsSection posts={data.posts} />
             <GuestbookSection entries={data.guestbook} />
           </div>

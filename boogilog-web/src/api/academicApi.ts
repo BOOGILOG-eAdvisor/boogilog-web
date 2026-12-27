@@ -1,5 +1,6 @@
 import { apiRequest, isLiveApi } from "./request";
-import type { AcademicSummaryResponse, CourseResponse, CourseCompletionResponse, UnitResponse } from "./types";
+import type { CourseResponse, CourseCompletionResponse, UnitResponse } from "./types";
+import type { AcademicCreditCategory, MainAcademicSummaryResponse } from "./types/mainAcademic";
 import { academicSummary } from "../pages/mainPage/data/mockMainPage";
 export async function getUnits(signal?: AbortSignal): Promise<UnitResponse[]> { return isLiveApi("units") ? (await apiRequest<UnitResponse[]>("/units", { signal }) ?? []) : []; }
 export async function getUnitCurriculum(unitId: string, signal?: AbortSignal): Promise<unknown> { return isLiveApi("units") ? apiRequest<unknown>(`/units/${encodeURIComponent(unitId)}/curriculum`, { signal }) : []; }
@@ -8,9 +9,41 @@ export async function searchCourses(keyword = "", semester?: string, signal?: Ab
   void keyword; void semester; void signal;
   return [];
 }
-export async function getAcademicSummary(signal?: AbortSignal): Promise<AcademicSummaryResponse> {
-  if (!isLiveApi("academic-summary")) return academicSummary;
-  const result = await apiRequest<AcademicSummaryResponse>("/me/academic-summary", { signal });
+function getMockAcademicSummary(): MainAcademicSummaryResponse {
+  const creditCategories: AcademicCreditCategory[] = academicSummary.creditCategories.map((category) => ({
+    name: category.name,
+    unitId: null,
+    earned: category.earned,
+    required: category.required,
+    remaining: Math.max(0, category.required - category.earned),
+    details: [],
+  }));
+  return {
+    track1: academicSummary.track1,
+    track2: academicSummary.track2,
+    requiredCredits: academicSummary.requiredCredits,
+    earnedCredits: academicSummary.earnedCredits,
+    remainingCredits: academicSummary.requiredCredits - academicSummary.earnedCredits,
+    appliedCredits: academicSummary.appliedCredits,
+    gpa: academicSummary.gpa,
+    majorGpa: academicSummary.majorGpa,
+    maxGpa: academicSummary.maxGpa,
+    major: null,
+    creditCategories,
+    unassignedCredits: 0,
+    missingRequiredCourses: [],
+    earnedTotal: academicSummary.earnedTotal,
+    recognizedThisSemester: academicSummary.recognizedThisSemester,
+    carryOver: academicSummary.carryOver,
+    recognizedTotal: academicSummary.recognizedTotal,
+    requiredExtracurricularPoints: academicSummary.requiredExtracurricularPoints,
+    notes: [],
+  };
+}
+
+export async function getAcademicSummary(signal?: AbortSignal): Promise<MainAcademicSummaryResponse> {
+  if (!isLiveApi("academic-summary")) return getMockAcademicSummary();
+  const result = await apiRequest<MainAcademicSummaryResponse>("/me/academic-summary", { signal });
   if (!result) throw new Error("학업 현황 응답이 비어 있어요."); return result;
 }
 export async function getCourseCompletions(signal?: AbortSignal): Promise<CourseCompletionResponse[]> { return isLiveApi("course-completions") ? (await apiRequest<CourseCompletionResponse[]>("/me/course-completions", { signal }) ?? []) : []; }

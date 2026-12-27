@@ -163,17 +163,17 @@ export default function PostCard({
       <div className="post-card-footer">
         <button
           type="button"
-          className={`post-like-button ${post.isLiked ? "liked" : ""}`}
+          className={`post-like-button ${post.isLiked === true ? "liked" : ""}`}
           onClick={() => onLike?.(post.id)}
           aria-label={post.isLiked ? "좋아요 취소" : "좋아요"}
         >
           <span>{post.isLiked ? "♥" : "♡"}</span>
-          <span>{post.likeCount}</span>
+          {post.likeCount !== null && <span>{post.likeCount}</span>}
         </button>
 
         <div className="post-card-stats">
-          <span>💬 {post.commentCount}</span>
-          <span>조회 {post.viewCount}</span>
+          {post.commentCount !== null && <span>💬 {post.commentCount}</span>}
+          {post.viewCount !== null && <span>조회 {post.viewCount}</span>}
         </div>
       </div>
     </article>

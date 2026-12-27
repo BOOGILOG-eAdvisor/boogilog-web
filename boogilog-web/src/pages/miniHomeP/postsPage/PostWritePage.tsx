@@ -18,8 +18,8 @@ export default function PostWritePage() {
   }, []);
 
   const handleSubmit = async (draft: Parameters<typeof createPost>[0]) => {
-    const post = await createPost(draft);
-    navigate("/mini-home/posts", { state: { newPost: post } });
+    const result = await createPost(draft);
+    navigate("/mini-home/posts", { state: { newPost: result.post, grantedObject: result.grantedObject } });
   };
 
   return (

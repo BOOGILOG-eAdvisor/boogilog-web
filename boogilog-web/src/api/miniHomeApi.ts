@@ -5,6 +5,7 @@ import rawScenarios from "./mocks/mini-home-scenarios.json";
 import type { GuestbookEntry, MiniHomePostSummary, MiniHomeProfile, MiniHomeObjectView, MiniHomeUser, MiniHomeRoomTheme } from "../pages/miniHomeP/types/miniHome";
 import { postCategories } from "../pages/miniHomeP/types/post";
 import { getProfilePreferences } from "./profilePreferences";
+import { mapMinihomeCard, mapPostDto, matchesMinihomeNameAndTrack, type MinihomeCardDto, type PostDto } from "./contractMappers";
 
 export interface MiniHomePageData {
   userId: number;
@@ -13,11 +14,22 @@ export interface MiniHomePageData {
   guestbook: GuestbookEntry[];
   visitors: number;
   todayVisitors: number;
-  follows: number;
+  follows?: number;
+  likes?: number;
+  roomTheme?: MiniHomeRoomTheme;
   objects: MiniHomeObjectView[];
 }
-export interface MiniHomeSearch { sort: "likes" | "recent"; keyword?: string; grade?: number | "all"; department?: string }
-interface MiniHomeScenario extends Omit<MiniHomePageData, "posts"> { postIds: number[]; pinnedPostIds: number[] }
+export interface MiniHomeSearch { sort: "likes" | "recent"; keyword?: string; grade?: number | "all"; track?: string }
+interface MiniHomeScenario extends Omit<MiniHomePageData, "posts" | "profile"> {
+  profile: { name: string; department: string; studentId: string; introduction: string };
+  postIds: number[];
+  pinnedPostIds: number[];
+  track1?: string | null;
+  track2?: string | null;
+  desiredCareer?: string | null;
+  interests?: string[];
+  roomTheme?: MiniHomeRoomTheme;
+}
 
 const themes: MiniHomeRoomTheme[] = ["cozy", "study", "creative", "nature", "night"];
 function parseMiniHomeUser(value: unknown): MiniHomeUser {
@@ -57,66 +69,121 @@ const miniHomeDirectory = rawMiniHomes.map(parseMiniHomeUser);
 const scenarios = rawScenarios.map(parseScenario);
 export function getMiniHomeDirectory(): MiniHomeUser[] {
   const preferences = getProfilePreferences();
-  return miniHomeDirectory.map((user) => ({ ...user, ...(user.id === 1 && preferences.displayName ? { name: preferences.displayName } : {}), room: { ...user.room } }));
+  return miniHomeDirectory.map((user) => {
+    const scenario = scenarios.find((item) => item.userId === user.id);
+    const tracks = user.tracks ?? [scenario?.track1, scenario?.track2].filter((track): track is string => Boolean(track));
+    return {
+      ...user,
+      ...(user.id === 1 && preferences.displayName ? { name: preferences.displayName } : {}),
+      tracks,
+      ...(user.room ? { room: { ...user.room } } : {}),
+      roomObjects: scenario?.objects ?? [],
+    };
+  });
 }
-
 function toPostSummary(post: NonNullable<Awaited<ReturnType<typeof getPost>>>, pinnedPostIds: number[]): MiniHomePostSummary {
   return {
     id: post.id, title: post.title, category: postCategories.find((item) => item.value === post.category)?.label ?? post.category,
-    date: post.createdAt.slice(0, 10).replaceAll("-", "."), description: post.content, likes: post.likeCount,
+    date: post.createdAt.slice(0, 10).replaceAll("-", "."), description: post.content, ...(post.likeCount !== null && post.likeCount > 0 ? { likes: post.likeCount } : {}),
     pinned: pinnedPostIds.includes(post.id),
   };
 }
 
-/** The composite minihome DTO is not defined in v0.2. Its fixture remains a typed frontend view model. */
+/** Converts the server composite response into the mini-home page view model. */
 export async function getMiniHome(userId: number, signal?: AbortSignal): Promise<MiniHomePageData | null> {
   if (isLiveApi("minihome")) {
-    const payload = await apiRequest<unknown>(`/users/${userId}/minihome`, { signal });
-    if (payload) throw new Error("미니홈피 응답 DTO를 백엔드와 확인해야 합니다.");
-    return null;
+    const payload = await apiRequest<{
+      owner: { userId: number; displayName: string; classOf: string | null; track1: string | null; track2: string | null; desiredCareer: string | null; interests: string[]; bio: string | null; avatarKey: string | null };
+      visits: { today: number; total: number };
+      likes: { count: number; likedByMe: boolean };
+      pinnedPosts: PostDto[];
+      recentPosts: PostDto[];
+      objects: MiniHomeObjectView[];
+    }>(`/users/${userId}/minihome`, { signal });
+    if (!payload) return null;
+    const pinnedIds = new Set(payload.pinnedPosts.map((post) => post.id));
+    const postsById = new Map([...payload.pinnedPosts, ...payload.recentPosts].map((post) => [post.id, mapPostDto(post)]));
+    return {
+      userId: payload.owner.userId,
+      profile: {
+        name: payload.owner.displayName,
+        department: "",
+        classOf: payload.owner.classOf,
+        introduction: payload.owner.bio ?? "",
+        tracks: [payload.owner.track1, payload.owner.track2].filter((track): track is string => Boolean(track)),
+        desiredCareer: payload.owner.desiredCareer,
+        interests: payload.owner.interests ?? [],
+      },
+      posts: [...postsById.values()].map((post) => ({
+        id: post.id, title: post.title, category: post.categoryLabel,
+        date: post.createdAt.slice(0, 10).replaceAll("-", "."), description: post.content,
+        pinned: pinnedIds.has(post.id),
+      })),
+      guestbook: [], visitors: payload.visits.total, todayVisitors: payload.visits.today,
+      likes: payload.likes.count,
+      objects: payload.objects,
+    };
   }
   const scenario = scenarios.find((item) => item.userId === userId);
   if (!scenario) return null;
   const preferences = userId === 1 ? getProfilePreferences() : null;
-  const profile = preferences ? { ...scenario.profile, ...(preferences.displayName ? { name: preferences.displayName } : {}), ...(preferences.profileImage ? { profileImage: preferences.profileImage } : {}) } : scenario.profile;
+  const rawProfile = preferences ? { ...scenario.profile, ...(preferences.displayName ? { name: preferences.displayName } : {}), ...(preferences.profileImage ? { profileImage: preferences.profileImage } : {}) } : scenario.profile;
+  const profile: MiniHomeProfile = {
+    name: rawProfile.name,
+    department: rawProfile.department,
+    classOf: rawProfile.studentId.length >= 4 ? `${rawProfile.studentId.slice(2, 4)}${String.fromCodePoint(0xd559, 0xbc88)}` : null,
+    introduction: rawProfile.introduction,
+    tracks: [scenario.track1, scenario.track2].filter((track): track is string => Boolean(track)),
+    desiredCareer: scenario.desiredCareer ?? null,
+    interests: scenario.interests ?? [],
+    ...(preferences?.profileImage ? { profileImage: preferences.profileImage } : {}),
+  };
   const posts = await Promise.all(scenario.postIds.map((id) => getPost(id, signal)));
-  return { ...scenario, profile, posts: posts.filter((post): post is NonNullable<typeof post> => post !== null).map((post) => toPostSummary(post, scenario.pinnedPostIds)) };
+  return { ...scenario, profile, roomTheme: scenario.roomTheme, posts: posts.filter((post): post is NonNullable<typeof post> => post !== null).map((post) => toPostSummary(post, scenario.pinnedPostIds)) };
 }
-
 export async function getUserObjects(userId: number, signal?: AbortSignal): Promise<MiniHomeObjectView[]> {
   if (isLiveApi("objects")) {
-    const payload = await apiRequest<unknown>(`/users/${userId}/objects`, { signal });
-    if (payload) throw new Error("오브젝트 응답 DTO를 백엔드와 확인해야 합니다.");
-    return [];
+    return await apiRequest<MiniHomeObjectView[]>(`/users/${userId}/objects`, { signal }) ?? [];
   }
   return (scenarios.find((item) => item.userId === userId)?.objects ?? []).map((item) => ({ ...item }));
 }
-export async function updateObjectPost(objectId: number, input: unknown, signal?: AbortSignal): Promise<unknown> {
+export async function updateObjectPost(objectId: number, input: { postId: number }, signal?: AbortSignal): Promise<unknown> {
   return isLiveApi("objects") ? apiRequest<unknown>(`/objects/${objectId}/post`, { method: "PATCH", body: JSON.stringify(input), signal }) : null;
 }
 export async function updateObjectPosition(objectId: number, x: number, y: number, signal?: AbortSignal): Promise<unknown> {
   return isLiveApi("objects") ? apiRequest<unknown>(`/objects/${objectId}/position`, { method: "PATCH", body: JSON.stringify({ x, y }), signal }) : null;
 }
 
-/** Search text/grade/department stay client-side because v0.2 only names sort, not filter query keys. */
+/** Search uses the server track filter and locally matches names and returned track fields. */
 export async function searchMiniHomes(filters: MiniHomeSearch, signal?: AbortSignal): Promise<MiniHomeUser[]> {
-  void signal;
   if (isLiveApi("minihome")) {
-    const payload = await apiRequest<unknown>(`/minihomes?sort=${filters.sort}`, { signal });
-    if (payload) throw new Error("미니홈피 탐색 응답 DTO와 필터 파라미터를 백엔드와 확인해야 합니다.");
-    return [];
+    const params = new URLSearchParams({ sort: filters.sort });
+    if (filters.track && filters.track !== "all") params.set("unitId", filters.track);
+    const payload = await apiRequest<MinihomeCardDto[]>(`/minihomes?${params}`, { signal });
+    return (payload ?? []).map((raw) => {
+      const card = mapMinihomeCard(raw);
+      return {
+        id: card.id,
+        name: card.name,
+        grade: card.grade,
+        tracks: [card.track1, card.track2].filter((track): track is string => Boolean(track)),
+        likeCount: card.likeCount,
+        totalVisitors: card.totalVisitors,
+        createdAt: card.lastPostAt ?? undefined,
+      };
+    }).filter((user) => {
+      return matchesMinihomeNameAndTrack(user.name, user.tracks ?? [], filters.keyword ?? "", filters.track) &&
+        (filters.grade === undefined || filters.grade === "all" || user.grade === filters.grade);
+    });
   }
   const keyword = filters.keyword?.trim().toLocaleLowerCase("ko-KR") ?? "";
   return miniHomeDirectory
     .filter((user) => {
-      const cohort = `${String(user.admissionYear).slice(-2)}학번`;
-      const textMatches = !keyword || [user.name, user.studentNumber, cohort, user.department].some((item) => item.toLocaleLowerCase("ko-KR").includes(keyword));
-      return textMatches && (filters.grade === undefined || filters.grade === "all" || user.grade === filters.grade) &&
-        (!filters.department || filters.department === "all" || user.department === filters.department);
+      return matchesMinihomeNameAndTrack(user.name, user.tracks ?? [], keyword, filters.track) &&
+        (filters.grade === undefined || filters.grade === "all" || user.grade === filters.grade);
     })
-    .sort((a, b) => filters.sort === "likes" ? (b.likeCount ?? 0) - (a.likeCount ?? 0) : Date.parse(b.createdAt) - Date.parse(a.createdAt));
+    .sort((a, b) => filters.sort === "likes" ? (b.likeCount ?? 0) - (a.likeCount ?? 0) : Date.parse(b.createdAt ?? "") - Date.parse(a.createdAt ?? ""));
 }
-
 export async function getGuestbook(userId: number, signal?: AbortSignal): Promise<GuestbookEntry[]> {
   void signal;
   return isLiveApi("social") ? [] : (scenarios.find((item) => item.userId === userId)?.guestbook ?? []).map((entry) => ({ ...entry }));
@@ -124,8 +191,9 @@ export async function getGuestbook(userId: number, signal?: AbortSignal): Promis
 export async function addGuestbookEntry(userId: number, input: unknown, signal?: AbortSignal): Promise<unknown> {
   return isLiveApi("social") ? apiRequest<unknown>(`/users/${userId}/guestbook`, { method: "POST", body: JSON.stringify(input), signal }) : null;
 }
-export async function likeMiniHome(userId: number, unlike = false, signal?: AbortSignal): Promise<void> {
-  if (isLiveApi("social")) await apiRequest<null>(`/users/${userId}/like`, { method: unlike ? "DELETE" : "POST", signal });
+export async function likeMiniHome(userId: number, unlike = false, signal?: AbortSignal): Promise<{ count: number; likedByMe: boolean } | null> {
+  if (isLiveApi("minihome-likes")) return apiRequest<{ count: number; likedByMe: boolean }>(`/users/${userId}/like`, { method: unlike ? "DELETE" : "POST", signal });
+  return null;
 }
 export async function likePost(postId: number, unlike = false, signal?: AbortSignal): Promise<void> {
   if (isLiveApi("social")) await apiRequest<null>(`/posts/${postId}/like`, { method: unlike ? "DELETE" : "POST", signal });

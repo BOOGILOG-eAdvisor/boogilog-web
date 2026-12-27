@@ -7,6 +7,8 @@ import type {
   MiniHomePost,
   PostCategory,
 } from "../../types/post";
+import { getGrantedObjectNotice } from "../../../../api/presentationMappers";
+import type { GrantedObjectResponse } from "../../../../api/types/post";
 
 import PostCard from "./PostCard";
 import PostFilter from "./PostFilter";
@@ -32,8 +34,10 @@ export default function PostExplore({
 }: PostExploreProps) {
   const location = useLocation();
   const navigate = useNavigate();
-  const createdPost = (location.state as { newPost?: MiniHomePost } | null)
+  const routeState = location.state as { newPost?: MiniHomePost; grantedObject?: GrantedObjectResponse | null } | null;
+  const createdPost = routeState
     ?.newPost;
+  const rewardNotice = getGrantedObjectNotice(routeState?.grantedObject);
   const [posts, setPosts] = useState<MiniHomePost[]>(createdPost ? [createdPost] : []);
   const [authors, setAuthors] = useState<PostAuthorView[]>([]);
   const [detailPost, setDetailPost] = useState<MiniHomePost | null>(null);
@@ -69,8 +73,8 @@ export default function PostExplore({
         );
         result.sort(
           (a, b) =>
-            b.likeCount - a.likeCount ||
-            b.viewCount - a.viewCount
+            (b.likeCount ?? 0) - (a.likeCount ?? 0) ||
+            (b.viewCount ?? 0) - (a.viewCount ?? 0)
         );
         break;
 
@@ -148,15 +152,12 @@ export default function PostExplore({
       prevPosts.map((post) => {
         if (post.id !== postId) return post;
 
-        const nextLiked = !post.isLiked;
+        const nextLiked = post.isLiked !== true;
 
         return {
           ...post,
           isLiked: nextLiked,
-          likeCount: Math.max(
-            0,
-            post.likeCount + (nextLiked ? 1 : -1)
-          ),
+          likeCount: post.likeCount === null ? null : Math.max(0, post.likeCount + (nextLiked ? 1 : -1)),
         };
       })
     );
@@ -197,6 +198,8 @@ export default function PostExplore({
           게시글 작성
         </button>
       </div>
+
+      {rewardNotice && <p className="post-reward-notice" role="status">{rewardNotice}</p>}
 
       <div className="post-explore-tabs">
         {tabs.map((tab) => (

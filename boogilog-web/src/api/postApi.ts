@@ -1,9 +1,10 @@
 import { apiRequest, isLiveApi } from "./request";
 import type { CreatePostResponse, PostCategory as ApiPostCategory, PostRequest, PostResponse } from "./types/post";
+import type { GrantedObjectResponse } from "./types/post";
+import { mapPostDto, type PostDto } from "./contractMappers";
 import type { MiniHomePost, MiniHomePostDraft, PostCategory } from "../pages/miniHomeP/types/post";
 import { postCategories } from "../pages/miniHomeP/types/post";
 import rawPosts from "./mocks/posts.json";
-import rawEmptyPosts from "./mocks/posts-empty.json";
 import rawManyPosts from "./mocks/posts-many.json";
 import rawPresentation from "./mocks/post-presentation.json";
 
@@ -41,7 +42,7 @@ function toApiRequest(draft: MiniHomePostDraft): PostRequest {
   return {
     category: categoryToApi[draft.category], title: draft.title, content: draft.content,
     ...(draft.achieved === undefined ? {} : { achieved: draft.achieved }),
-    ...(draft.visibility === undefined ? {} : { visibility: draft.visibility }),
+    ...(draft.visibility === undefined ? {} : { visibility: draft.visibility.toUpperCase() as "PUBLIC" | "PRIVATE" }),
     ...(draft.myRole?.trim() ? { myRole: draft.myRole.trim() } : {}),
     ...(draft.resultUrl?.trim() ? { resultUrl: draft.resultUrl.trim() } : {}),
     ...(draft.learned?.trim() ? { learned: draft.learned.trim() } : {}),
@@ -65,18 +66,17 @@ function parsePostResponse(value: unknown): PostResponse {
   return value as PostResponse;
 }
 const staticPosts = [...rawPosts, ...rawManyPosts].map(parsePostResponse);
-const emptyPosts = rawEmptyPosts.map(parsePostResponse);
 
-export function toViewPost(post: PostResponse, draft?: MiniHomePostDraft): MiniHomePost {
+export function toViewPost(post: PostResponse, draft?: MiniHomePostDraft, includeMockPresentation = true): MiniHomePost {
   const category = categoryFromApi[post.category];
-  const presentation = postPresentation.get(post.id);
+  const presentation = includeMockPresentation ? postPresentation.get(post.id) : undefined;
   return {
     id: post.id, authorId: post.userId, title: post.title, content: post.content,
     ...(draft ? { contentBlocks: draft.contentBlocks, tags: draft.tags } : { tags: presentation?.tags ?? [] }), category,
     images: [], createdAt: post.createdAt, updatedAt: presentation?.updatedAt ?? post.createdAt,
-    likeCount: presentation?.likeCount ?? 0, commentCount: presentation?.commentCount ?? 0, viewCount: presentation?.viewCount ?? 0,
-    isLiked: presentation?.isLiked ?? false, isPinned: presentation?.isPinned ?? false,
-    visibility: post.visibility === "private" ? "private" : presentation?.visibility ?? "public", decoration: draft?.decoration ?? presentation?.decoration ?? null,
+    likeCount: presentation?.likeCount ?? null, commentCount: presentation?.commentCount ?? null, viewCount: presentation?.viewCount ?? null,
+    isLiked: presentation?.isLiked ?? null, isPinned: presentation?.isPinned ?? null,
+    visibility: post.visibility === "private" ? "private" : presentation?.visibility ?? "public", decoration: presentation?.decoration ?? null,
     achieved: post.achieved, myRole: post.myRole, resultUrl: post.resultUrl, learned: post.learned, kind: post.kind,
   };
 }
@@ -101,25 +101,25 @@ function toMockResponse(draft: MiniHomePostDraft): CreatePostResponse {
   };
 }
 
-export async function createPost(draft: MiniHomePostDraft, signal?: AbortSignal): Promise<MiniHomePost> {
+export interface CreatedPostResult { post: MiniHomePost; grantedObject: GrantedObjectResponse | null }
+
+export async function createPost(draft: MiniHomePostDraft, signal?: AbortSignal): Promise<CreatedPostResult> {
   const request = toApiRequest(draft);
   if (isLiveApi("posts")) {
-    const response = await apiRequest<CreatePostResponse>("/posts", { method: "POST", body: JSON.stringify(request), signal });
+    const response = await apiRequest<{ post: PostDto; grantedObject: CreatePostResponse["grantedObject"] }>("/posts", { method: "POST", body: JSON.stringify(request), signal });
     if (!response) throw new Error("게시글 생성 응답이 비어 있어요.");
-    const post = toViewPost(response.post, draft);
-    mockCreatedPosts.unshift(post);
-    return post;
+    return { post: toViewPost(parsePostResponse(mapPostDto(response.post)), undefined, false), grantedObject: response.grantedObject };
   }
   const response = toMockResponse(draft);
   const post = toViewPost(response.post, draft);
   mockCreatedPosts.unshift(post);
-  return post;
+  return { post, grantedObject: response.grantedObject };
 }
 
 export async function getPost(postId: number, signal?: AbortSignal): Promise<MiniHomePost | null> {
   if (isLiveApi("posts")) {
-    const response = await apiRequest<PostResponse>(`/posts/${postId}`, { signal });
-    return response ? toViewPost(response) : null;
+    const response = await apiRequest<PostDto>(`/posts/${postId}`, { signal });
+    return response ? toViewPost(parsePostResponse(mapPostDto(response)), undefined, false) : null;
   }
   const created = mockCreatedPosts.find((item) => item.id === postId);
   if (created) return { ...created };
@@ -134,18 +134,21 @@ export async function getExplorePosts(): Promise<MiniHomePost[]> {
 
 export async function getUserPosts(userId: number, category?: ApiPostCategory, signal?: AbortSignal): Promise<MiniHomePost[]> {
   if (isLiveApi("posts")) {
-    // PR-pending in v0.2: the readiness allowlist intentionally prevents this request.
     const query = category ? `?category=${encodeURIComponent(category)}` : "";
-    const response = await apiRequest<PostResponse[]>(`/users/${userId}/posts${query}`, { signal });
-    return (response ?? []).map((post) => toViewPost(post));
+    const response = await apiRequest<PostDto[]>(`/users/${userId}/posts${query}`, { signal });
+    return (response ?? []).map((post) => toViewPost(parsePostResponse(mapPostDto(post)), undefined, false));
   }
-  if (userId === 3 && !category) return emptyPosts.map((post) => toViewPost(post));
   const records = staticPosts.filter((post) => post.userId === userId && (!category || post.category === category));
   return [...mockCreatedPosts.filter((post) => post.authorId === userId).map((post) => ({ ...post })), ...records.map((post) => toViewPost(post))];
 }
 
-export async function updatePost(postId: number, input: Partial<PostRequest>, signal?: AbortSignal): Promise<void> {
-  if (isLiveApi("posts")) await apiRequest<null>(`/posts/${postId}`, { method: "PATCH", body: JSON.stringify(input), signal });
+export interface PostUpdateRequest { title?: string; content?: string; visibility?: "PUBLIC" | "PRIVATE"; myRole?: string; resultUrl?: string; learned?: string }
+export async function updatePost(postId: number, input: PostUpdateRequest, signal?: AbortSignal): Promise<PostResponse | null> {
+  if (isLiveApi("posts")) {
+    const response = await apiRequest<PostDto>(`/posts/${postId}`, { method: "PATCH", body: JSON.stringify(input), signal });
+    return response ? parsePostResponse(mapPostDto(response)) : null;
+  }
+  return null;
 }
 export async function deletePost(postId: number, signal?: AbortSignal): Promise<void> {
   if (isLiveApi("posts")) await apiRequest<null>(`/posts/${postId}`, { method: "DELETE", signal });
@@ -154,6 +157,6 @@ export async function deletePost(postId: number, signal?: AbortSignal): Promise<
     if (index >= 0) mockCreatedPosts.splice(index, 1);
   }
 }
-export async function setPinnedPosts(input: unknown, signal?: AbortSignal): Promise<void> {
+export async function setPinnedPosts(input: number[], signal?: AbortSignal): Promise<void> {
   if (isLiveApi("posts")) await apiRequest<null>("/me/pinned-posts", { method: "PUT", body: JSON.stringify(input), signal });
 }

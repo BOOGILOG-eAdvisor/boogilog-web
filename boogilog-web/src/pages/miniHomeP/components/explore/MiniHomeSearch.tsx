@@ -13,8 +13,8 @@ export default function MiniHomeSearch({ value, onChange }: MiniHomeSearchProps)
         type="search"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="이름, 학번, 학과 검색"
-        aria-label="미니홈피 사용자 검색"
+        placeholder="Search by name or track"
+        aria-label="Search mini-homes by name or track"
       />
     </label>
   );

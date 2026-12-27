@@ -52,13 +52,13 @@ export interface MiniHomePost {
   updatedAt: string;
 
   // 소셜 기능
-  likeCount: number;
-  commentCount: number;
-  viewCount: number;
+  likeCount: number | null;
+  commentCount: number | null;
+  viewCount: number | null;
 
   // 사용자별 상태
-  isLiked: boolean;
-  isPinned: boolean;
+  isLiked: boolean | null;
+  isPinned: boolean | null;
 
   // 공개 범위
   visibility: PostVisibility;
@@ -80,7 +80,6 @@ export interface MiniHomePostDraft {
   category: PostCategory;
   tags: string[];
   visibility: PostVisibility;
-  decoration: PostDecoration | null;
   achieved?: boolean;
   myRole?: string;
   resultUrl?: string;

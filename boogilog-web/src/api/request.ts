@@ -1,13 +1,20 @@
-const configuredBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080/api").trim();
-export const apiBaseUrl = configuredBaseUrl.replace(/\/$/, "");
-const liveDomains = new Set((import.meta.env.VITE_API_LIVE_DOMAINS ?? "").split(",").map((value: string) => value.trim().toLowerCase()).filter(Boolean));
+const env = import.meta.env ?? {};
+const configuredBaseUrl = (env.VITE_API_BASE_URL ?? "http://localhost:8080/api").trim();
+export const apiBaseUrl = configuredBaseUrl.replace(/\/+$/, "");
+const liveDomains = new Set((env.VITE_API_LIVE_DOMAINS ?? "").split(",").map((value: string) => value.trim().toLowerCase()).filter(Boolean));
 // Only endpoints marked as merged in api-spec-v0.2.md can be enabled here.
 // `auth` is an explicit opt-in because the newer JWT contract has no merge state in v0.2.
-const mergedDomains = new Set(["auth", "roadmap", "units", "course-completions", "academic-summary", "track-recommendations"]);
+const mergedDomains = new Set(["auth", "roadmap", "users", "posts", "minihome", "objects", "minihome-likes", "academic-summary"]);
 
 /** API domain opt-in; empty config keeps every domain on its mock source. */
 export function isLiveApi(domain: string): boolean {
   return mergedDomains.has(domain.toLowerCase()) && liveDomains.has(domain.toLowerCase());
+}
+
+export function buildApiUrl(baseUrl: string, path: string): string {
+  const base = baseUrl.trim().replace(/\/+$/, "").replace(/\/api$/i, "");
+  const cleanPath = path.replace(/^\/+/, "").replace(/^api\//i, "");
+  return `${base}/api/${cleanPath}`;
 }
 
 export interface ApiRequestOptions extends RequestInit { skipAuth?: boolean }
@@ -21,7 +28,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     if (token) headers.set("Authorization", `Bearer ${token}`);
   }
   if (options.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
-  const response = await fetch(`${apiBaseUrl}${path.startsWith("/") ? path : `/${path}`}`, {
+  const response = await fetch(buildApiUrl(apiBaseUrl, path), {
     ...fetchOptions, headers, cache: "no-store",
   });
   if (response.status === 401 && !skipAuth) {
@@ -38,5 +45,5 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   const body = await response.text();
   return body ? JSON.parse(body) as T : null;
 }
-import { clearAuthSession, getLiveAccessToken } from "./authToken";
+import { clearAuthSession, getLiveAccessToken } from "./authToken.ts";
 

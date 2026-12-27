@@ -15,16 +15,6 @@ interface PostWriteProps {
   authorId: number;
 }
 
-const decorationItems = [
-  { id: 1, name: "컴퓨터 책상", category: "project", type: "furniture" },
-  { id: 2, name: "자격증 액자", category: "certificate", type: "furniture" },
-  { id: 3, name: "이젤", category: "project", type: "furniture" },
-  { id: 4, name: "트로피", category: "contest", type: "icon" },
-  { id: 5, name: "회로 보드", category: "project", type: "furniture" },
-  { id: 6, name: "책 더미", category: "class", type: "furniture" },
-  { id: 7, name: "동아리 깃발", category: "extracurricular", type: "icon" },
-  { id: 8, name: "연구 자료", category: "class", type: "furniture" },
-] as const;
 
 export default function PostWrite({
   onSubmit,
@@ -45,7 +35,6 @@ export default function PostWrite({
   ]);
   const [tags, setTags] = useState("");
   const [visibility, setVisibility] = useState<PostVisibility>("public");
-  const [decorationId, setDecorationId] = useState<number | null>(null);
   const [achieved, setAchieved] = useState(false);
   const [myRole, setMyRole] = useState("");
   const [resultUrl, setResultUrl] = useState("");
@@ -54,13 +43,8 @@ export default function PostWrite({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
 
-  const filteredDecorations = decorationItems.filter(
-    (item) => item.category === category
-  );
-
   const handleCategoryChange = (value: PostCategory) => {
     setCategory(value);
-    setDecorationId(null);
   };
 
   const toggleTagOption = (tag: string) => {
@@ -88,10 +72,6 @@ export default function PostWrite({
       return;
     }
 
-    const selectedDecoration = decorationItems.find(
-      (item) => item.id === decorationId
-    );
-
     const newPost: MiniHomePostDraft = {
       authorId,
       title: title.trim(),
@@ -103,7 +83,6 @@ export default function PostWrite({
         .map((tag) => tag.trim())
         .filter(Boolean),
       visibility,
-      decoration: selectedDecoration ? { itemId: selectedDecoration.id, itemType: selectedDecoration.type } : null,
       achieved,
       myRole,
       resultUrl,
@@ -200,45 +179,6 @@ export default function PostWrite({
           </span>
         </div>
 
-        {/* 장식 아이템 */}
-        <div className="post-form-group">
-          <label>미니홈피 장식 아이템</label>
-
-          <p className="post-form-help">
-            게시글과 연결할 아이템을 선택하면 미니홈피에 활용할 수 있습니다.
-          </p>
-
-          <div className="post-decoration-select">
-            <button
-              type="button"
-              className={decorationId === null ? "selected" : ""}
-              onClick={() => setDecorationId(null)}
-            >
-              아이템 선택 안 함
-            </button>
-
-            {filteredDecorations.map((item) => (
-              <button
-                type="button"
-                key={item.id}
-                className={
-                  decorationId === item.id ? "selected" : ""
-                }
-                onClick={() => setDecorationId(item.id)}
-              >
-                {item.name}
-              </button>
-            ))}
-          </div>
-
-          {filteredDecorations.length === 0 && (
-            <p className="post-form-help">
-              이 카테고리에 연결된 아이템이 아직 없습니다.
-            </p>
-          )}
-        </div>
-
-        {/* 공개 범위 */}
         <div className="post-form-group">
           <label>공개 범위</label>
 

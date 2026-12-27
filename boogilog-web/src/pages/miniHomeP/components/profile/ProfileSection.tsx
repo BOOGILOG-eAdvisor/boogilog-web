@@ -27,7 +27,7 @@ export default function ProfileSection({
           {isOwner && <span className="owner-tag">MY HOME</span>}
         </div>
 
-        <p>{profile.department} · {profile.studentId}</p>
+        {(profile.department || profile.classOf) && <p>{[profile.department, profile.classOf].filter(Boolean).join(" / ")}</p>}
         <span className="profile-introduction">
           {profile.introduction}
         </span>

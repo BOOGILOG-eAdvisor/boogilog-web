@@ -12,7 +12,7 @@ const PAGE_SIZE = 12;
 export default function ExplorePage() {
   const [query, setQuery] = useState("");
   const [grade, setGrade] = useState<MiniHomeGradeFilter>("all");
-  const [department, setDepartment] = useState("all");
+  const [track, setTrack] = useState("all");
   const [sort, setSort] = useState<MiniHomeSort>("likes");
   const [page, setPage] = useState(1);
   const [users, setUsers] = useState<import("../types/miniHome").MiniHomeUser[]>([]);
@@ -20,13 +20,13 @@ export default function ExplorePage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    void searchMiniHomes({ sort, keyword: query, grade, department }, controller.signal)
+    void searchMiniHomes({ sort, keyword: query, grade, track }, controller.signal)
       .then((result) => { setUsers(result); setError(""); })
       .catch((cause: unknown) => { if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "미니홈피를 불러오지 못했어요."); });
     return () => controller.abort();
-  }, [sort, query, grade, department]);
+  }, [sort, query, grade, track]);
 
-  const departments = useMemo(() => [...new Set(users.map((user) => user.department))].sort((a, b) => a.localeCompare(b, "ko")), [users]);
+  const tracks = useMemo(() => [...new Set(users.flatMap((user) => user.tracks ?? []))].sort((a, b) => a.localeCompare(b, "ko")), [users]);
 
   const filteredUsers = useMemo(() => sortMiniHomes(users, sort), [users, sort]);
 
@@ -49,11 +49,11 @@ export default function ExplorePage() {
           <MiniHomeSearch value={query} onChange={(value) => { setQuery(value); resetPage(); }} />
           <MiniHomeFilter
             grade={grade}
-            department={department}
-            departments={departments}
+            track={track}
+            tracks={tracks}
             sort={sort}
             onGradeChange={(value) => { setGrade(value); resetPage(); }}
-            onDepartmentChange={(value) => { setDepartment(value); resetPage(); }}
+            onTrackChange={(value) => { setTrack(value); resetPage(); }}
             onSortChange={(value) => { setSort(value); resetPage(); }}
           />
         </section>

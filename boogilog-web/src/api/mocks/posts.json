@@ -1,8 +1,92 @@
 [
-  { "id": 1, "userId": 1, "category": "PROJECT", "categoryLabel": "프로젝트", "title": "한 학기 동안 진행한 게임 개발 프로젝트", "content": "Unity를 활용해 팀원들과 2D 게임을 개발했습니다. 기획부터 구현까지 직접 참여하며 많은 것을 배울 수 있었습니다.", "aiSummary": null, "createdAt": "2026-12-10T14:30:00", "myRole": "클라이언트 개발", "learned": "팀 협업과 Unity를 익혔습니다.", "kind": "팀 프로젝트" },
-  { "id": 2, "userId": 1, "category": "CERTIFICATE", "categoryLabel": "자격증", "title": "정보처리기사 자격증 취득", "content": "꾸준히 준비했던 정보처리기사 시험에 합격했습니다.", "aiSummary": null, "createdAt": "2026-11-20T10:00:00", "achieved": true },
-  { "id": 3, "userId": 2, "category": "CONTEST", "categoryLabel": "공모전", "title": "교내 디자인 공모전 참가 후기", "content": "팀원들과 함께 브랜드 디자인을 주제로 공모전에 참가했습니다.", "aiSummary": null, "createdAt": "2026-12-12T16:20:00", "kind": "교내 공모전" },
-  { "id": 4, "userId": 2, "category": "EXTRACURRICULAR", "categoryLabel": "비교과", "title": "학과 동아리 활동 기록", "content": "이번 학기 동아리에서 진행한 정기 활동과 팀 프로젝트를 정리했습니다.", "aiSummary": null, "createdAt": "2026-12-08T11:00:00" },
-  { "id": 5, "userId": 4, "category": "CLASS", "categoryLabel": "수업", "title": "지역 청년 문화생활 설문조사", "content": "사회과학 수업의 일환으로 지역 청년들의 문화생활 실태를 조사했습니다.", "aiSummary": null, "createdAt": "2026-12-05T09:30:00", "myRole": "자료 분석" },
-  { "id": 6, "userId": 5, "category": "CLASS", "categoryLabel": "수업", "title": "전기전자 회로 설계 실습", "content": "회로 설계 이론을 바탕으로 직접 회로를 구성하고 테스트했습니다.", "aiSummary": null, "createdAt": "2026-12-03T13:00:00" }
+  {
+    "id": 1,
+    "userId": 1,
+    "category": "PROJECT",
+    "categoryLabel": "\ud504\ub85c\uc81d\ud2b8",
+    "title": "\ud55c \ud559\uae30 \ub3d9\uc548 \uc9c4\ud589\ud55c \uac8c\uc784 \uac1c\ubc1c \ud504\ub85c\uc81d\ud2b8",
+    "content": "Unity\ub97c \ud65c\uc6a9\ud574 \ud300\uc6d0\ub4e4\uacfc 2D \uac8c\uc784\uc744 \uac1c\ubc1c\ud588\uc2b5\ub2c8\ub2e4. \uae30\ud68d\ubd80\ud130 \uad6c\ud604\uae4c\uc9c0 \uc9c1\uc811 \ucc38\uc5ec\ud558\uba70 \ub9ce\uc740 \uac83\uc744 \ubc30\uc6b8 \uc218 \uc788\uc5c8\uc2b5\ub2c8\ub2e4.",
+    "aiSummary": null,
+    "createdAt": "2026-12-10T14:30:00",
+    "myRole": "\ud074\ub77c\uc774\uc5b8\ud2b8 \uac1c\ubc1c",
+    "learned": "\ud300 \ud611\uc5c5\uacfc Unity\ub97c \uc775\ud614\uc2b5\ub2c8\ub2e4.",
+    "kind": "\ud300 \ud504\ub85c\uc81d\ud2b8"
+  },
+  {
+    "id": 2,
+    "userId": 1,
+    "category": "CERTIFICATE",
+    "categoryLabel": "\uc790\uaca9\uc99d",
+    "title": "\uc815\ubcf4\ucc98\ub9ac\uae30\uc0ac \uc790\uaca9\uc99d \ucde8\ub4dd",
+    "content": "\uafb8\uc900\ud788 \uc900\ube44\ud588\ub358 \uc815\ubcf4\ucc98\ub9ac\uae30\uc0ac \uc2dc\ud5d8\uc5d0 \ud569\uaca9\ud588\uc2b5\ub2c8\ub2e4.",
+    "aiSummary": null,
+    "createdAt": "2026-11-20T10:00:00",
+    "achieved": true
+  },
+  {
+    "id": 3,
+    "userId": 2,
+    "category": "CONTEST",
+    "categoryLabel": "\uacf5\ubaa8\uc804",
+    "title": "\uad50\ub0b4 \ub514\uc790\uc778 \uacf5\ubaa8\uc804 \ucc38\uac00 \ud6c4\uae30",
+    "content": "\ud300\uc6d0\ub4e4\uacfc \ud568\uaed8 \ube0c\ub79c\ub4dc \ub514\uc790\uc778\uc744 \uc8fc\uc81c\ub85c \uacf5\ubaa8\uc804\uc5d0 \ucc38\uac00\ud588\uc2b5\ub2c8\ub2e4.",
+    "aiSummary": null,
+    "createdAt": "2026-12-12T16:20:00",
+    "kind": "\uad50\ub0b4 \uacf5\ubaa8\uc804"
+  },
+  {
+    "id": 4,
+    "userId": 2,
+    "category": "EXTRACURRICULAR",
+    "categoryLabel": "\ube44\uad50\uacfc",
+    "title": "\ud559\uacfc \ub3d9\uc544\ub9ac \ud65c\ub3d9 \uae30\ub85d",
+    "content": "\uc774\ubc88 \ud559\uae30 \ub3d9\uc544\ub9ac\uc5d0\uc11c \uc9c4\ud589\ud55c \uc815\uae30 \ud65c\ub3d9\uacfc \ud300 \ud504\ub85c\uc81d\ud2b8\ub97c \uc815\ub9ac\ud588\uc2b5\ub2c8\ub2e4.",
+    "aiSummary": null,
+    "createdAt": "2026-12-08T11:00:00"
+  },
+  {
+    "id": 5,
+    "userId": 4,
+    "category": "CLASS",
+    "categoryLabel": "\uc218\uc5c5",
+    "title": "\uc9c0\uc5ed \uccad\ub144 \ubb38\ud654\uc0dd\ud65c \uc124\ubb38\uc870\uc0ac",
+    "content": "\uc0ac\ud68c\uacfc\ud559 \uc218\uc5c5\uc758 \uc77c\ud658\uc73c\ub85c \uc9c0\uc5ed \uccad\ub144\ub4e4\uc758 \ubb38\ud654\uc0dd\ud65c \uc2e4\ud0dc\ub97c \uc870\uc0ac\ud588\uc2b5\ub2c8\ub2e4.",
+    "aiSummary": null,
+    "createdAt": "2026-12-05T09:30:00",
+    "myRole": "\uc790\ub8cc \ubd84\uc11d"
+  },
+  {
+    "id": 6,
+    "userId": 5,
+    "category": "CLASS",
+    "categoryLabel": "\uc218\uc5c5",
+    "title": "\uc804\uae30\uc804\uc790 \ud68c\ub85c \uc124\uacc4 \uc2e4\uc2b5",
+    "content": "\ud68c\ub85c \uc124\uacc4 \uc774\ub860\uc744 \ubc14\ud0d5\uc73c\ub85c \uc9c1\uc811 \ud68c\ub85c\ub97c \uad6c\uc131\ud558\uace0 \ud14c\uc2a4\ud2b8\ud588\uc2b5\ub2c8\ub2e4.",
+    "aiSummary": null,
+    "createdAt": "2026-12-03T13:00:00"
+  },
+  {
+    "id": 7,
+    "userId": 3,
+    "category": "EXTRACURRICULAR",
+    "categoryLabel": "\ube44\uad50\uacfc",
+    "title": "\ud559\uc0dd \uacf5\uc5f0 \ud3ec\uc2a4\ud130",
+    "content": "\ud559\uc0dd \uacf5\uc5f0 \ud3ec\uc2a4\ud130\ub97c \uc81c\uc791\ud588\uc2b5\ub2c8\ub2e4.",
+    "aiSummary": null,
+    "createdAt": "2026-12-10T15:00:00",
+    "achieved": true,
+    "visibility": "public"
+  },
+  {
+    "id": 8,
+    "userId": 3,
+    "category": "PROJECT",
+    "categoryLabel": "\ud504\ub85c\uc81d\ud2b8",
+    "title": "\uacf5\uc5f0 \ud65c\ub3d9 \uae30\ub85d",
+    "content": "\uacf5\uc5f0 \uc900\ube44\uc640 \ud300 \ud611\uc5c5 \uae30\ub85d\uc785\ub2c8\ub2e4.",
+    "aiSummary": null,
+    "createdAt": "2026-12-08T11:30:00",
+    "achieved": false,
+    "visibility": "public"
+  }
 ]

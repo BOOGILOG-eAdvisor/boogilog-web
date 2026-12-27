@@ -3,21 +3,21 @@ export type MiniHomeGradeFilter = "all" | 1 | 2 | 3 | 4;
 
 interface MiniHomeFilterProps {
   grade: MiniHomeGradeFilter;
-  department: string;
-  departments: string[];
+  track: string;
+  tracks: string[];
   sort: MiniHomeSort;
   onGradeChange: (grade: MiniHomeGradeFilter) => void;
-  onDepartmentChange: (department: string) => void;
+  onTrackChange: (track: string) => void;
   onSortChange: (sort: MiniHomeSort) => void;
 }
 
 export default function MiniHomeFilter({
   grade,
-  department,
-  departments,
+  track,
+  tracks,
   sort,
   onGradeChange,
-  onDepartmentChange,
+  onTrackChange,
   onSortChange,
 }: MiniHomeFilterProps) {
   return (
@@ -28,15 +28,15 @@ export default function MiniHomeFilter({
           value={grade}
           onChange={(event) => onGradeChange(event.target.value === "all" ? "all" : Number(event.target.value) as 1 | 2 | 3 | 4)}
         >
-          <option value="all">전체 학년</option>
+          <option value="all">All grades</option>
           {[1, 2, 3, 4].map((item) => <option value={item} key={item}>{item}학년</option>)}
         </select>
       </label>
       <label>
-        학과
-        <select value={department} onChange={(event) => onDepartmentChange(event.target.value)}>
+        Track
+        <select value={track} onChange={(event) => onTrackChange(event.target.value)}>
           <option value="all">전체 학과</option>
-          {departments.map((item) => <option value={item} key={item}>{item}</option>)}
+          {tracks.map((item) => <option value={item} key={item}>{item}</option>)}
         </select>
       </label>
       <label className="mini-explore-sort">
