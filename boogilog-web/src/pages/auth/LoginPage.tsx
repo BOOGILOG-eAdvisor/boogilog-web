@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import LoginForm from "./components/LoginForm";
 import FindIdModal from "./components/FindIdModal";
 import FindPasswordModal from "./components/FindPasswordModal";
+import { liveApi } from "./authApi";
 import "./auth.css";
 
 export type AccountHelp = "id" | "password" | null;
@@ -59,7 +60,7 @@ export default function LoginPage() {
           <p className="auth-form-intro">부기로그에 오신 것을 환영합니다.</p>
 
           <LoginForm onFindId={() => setHelp("id")} onFindPassword={() => setHelp("password")} />
-          <p className="auth-demo-account">개발용 계정 <strong>admin@hansung.ac.kr</strong> <span>/</span> 비밀번호 <strong>admin</strong></p>
+          {!liveApi && <p className="auth-demo-account">개발용 계정 <strong>admin@hansung.ac.kr</strong> <span>/</span> 비밀번호 <strong>admin</strong></p>}
 
           <p className="auth-form-footnote">로그인에 문제가 있나요? <span className="auth-contact-label">서비스 관리자에게 문의해 주세요.</span></p>
         </div>
