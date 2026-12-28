@@ -4,11 +4,6 @@ import type { MainAcademicSummaryResponse } from "../../../api/types/mainAcademi
 import { formatAcademicValue as formatValue } from "../academicSummaryFormat";
 import "./AcademicSummary.css";
 
-function getProgress(earned: number, required: number | null): number | null {
-  if (required === null || required <= 0) return null;
-  return Math.max(0, Math.min(100, (earned / required) * 100));
-}
-
 export default function AcademicSummary() {
   const [data, setData] = useState<MainAcademicSummaryResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -28,22 +23,10 @@ export default function AcademicSummary() {
 
   const categories = data?.creditCategories ?? [];
   const missingCourses = data?.missingRequiredCourses ?? [];
-  const creditProgress = data ? getProgress(data.earnedCredits, data.requiredCredits) : null;
-  const tracks = data ? [data.track1, data.track2].filter((track): track is string => Boolean(track)) : [];
 
   return (
-    <section className="academic-summary" id="academic" aria-labelledby="academic-summary-title">
+    <section className="academic-summary" id="academic" aria-label="나의 학업 현황">
       <div className="academic-summary-card academic-summary-redesign">
-        <header className="academic-overview-header">
-          <div>
-            <span className="section-eyebrow">학업 요약</span>
-            <h2 id="academic-summary-title">나의 학업 현황</h2>
-          </div>
-          {tracks.length > 0 && <div className="academic-track-chips" aria-label="선택 트랙">
-            {tracks.map((track) => <span key={track}>{track}</span>)}
-          </div>}
-        </header>
-
         {loading && <p className="academic-summary-state" role="status">학업 현황을 불러오는 중이에요.</p>}
         {!loading && error && <div role="alert" className="academic-summary-error">
           <p>학업 현황을 불러오지 못했어요.</p>
@@ -59,23 +42,7 @@ export default function AcademicSummary() {
                 <strong>{formatValue(data.earnedCredits)}</strong>
                 <span>/ {formatValue(data.requiredCredits)}학점</span>
               </div>
-              {creditProgress === null
-                ? <p className="academic-progress-unknown">졸업 기준 학점 정보가 아직 없어요.</p>
-                : <div
-                  className="academic-progress-track"
-                  role="progressbar"
-                  aria-label="졸업 기준 학점 진행률"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={creditProgress}
-                >
-                  <span style={{ width: `${creditProgress}%` }} />
-                </div>}
-              <p>
-                남은 학점 <strong>{formatValue(data.remainingCredits)}</strong>
-                <span> · </span>
-                적용 학점 <strong>{formatValue(data.appliedCredits)}</strong>
-              </p>
+              <small className="academic-credit-extra">남은 {formatValue(data.remainingCredits)} · 적용 {formatValue(data.appliedCredits)}학점</small>
             </section>
 
             <div className="academic-gpa-cards">
@@ -91,26 +58,19 @@ export default function AcademicSummary() {
           </div>
 
           <div className="academic-summary-breakdown">
-            <section className="academic-category-section" aria-label="이수 구분별 학점">
-              <div className="academic-section-heading">
-                <h3>이수 구분</h3>
-                <span>{categories.length}개 영역</span>
-              </div>
-              {categories.length === 0
-                ? <p className="academic-summary-empty">영역별 학점 정보가 없어요.</p>
-                : <ul className="academic-category-list">{categories.slice(0, 4).map((category, index) => {
-                  const progress = getProgress(category.earned, category.required);
-                  return <li key={`${category.unitId ?? category.name}-${index}`}>
-                    <div className="academic-category-heading">
-                      <strong>{category.name}</strong>
-                      <span>{formatValue(category.earned)} / {formatValue(category.required)}학점</span>
-                    </div>
-                    {progress !== null && <div className="academic-progress-track" aria-hidden="true">
-                      <span style={{ width: `${progress}%` }} />
-                    </div>}
-                  </li>;
-                })}</ul>}
-            </section>
+            {categories.slice(0, 3).map((category, index) => {
+              return <section
+                className="academic-category-card"
+                aria-label={`${category.name} 학점`}
+                key={`${category.unitId ?? category.name}-${index}`}
+              >
+                <span className="academic-metric-label">{category.name}</span>
+                <strong className="academic-category-value">
+                  <span>{formatValue(category.earned)}</span>
+                  <small> / {formatValue(category.required)}학점</small>
+                </strong>
+              </section>;
+            })}
 
             <section className="academic-points-section" aria-label="비교과 포인트">
               <div className="academic-section-heading">

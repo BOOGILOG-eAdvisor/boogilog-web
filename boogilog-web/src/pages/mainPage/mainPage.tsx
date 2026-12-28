@@ -143,9 +143,12 @@ export default function MainPage() {
           ))}
         </nav>
 
+        <div className="academic-summary-strip">
+          <AcademicSummary />
+        </div>
+
         <div className="dashboard-overview-grid">
           <CourseSection />
-          <AcademicSummary />
           <GoalSection />
           <Link className="mini-home-preview" to="/mini-home" aria-label="내 미니홈피 My Room 미리보기 및 이동">
             <RoomSection isOwner={false} />
