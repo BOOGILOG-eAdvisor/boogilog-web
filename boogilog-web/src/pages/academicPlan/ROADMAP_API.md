@@ -29,6 +29,8 @@ VITE_API_BASE_URL=http://localhost:8080/api
 | 검사 | GET /roadmaps/{roadmapId}/check |
 | 최초 로드맵 생성 | POST /me/roadmaps |
 | 학업 현황 | GET /me/academic-summary |
+| 학교 전체 과목 검색 | GET /courses?keyword=&page=0&size=50 |
+| 남은 학점 기반 추천 과목 | GET /roadmaps/{roadmapId}/course-suggestions?keyword= |
 | 교과·활동 추가 | POST /roadmaps/{roadmapId}/blocks |
 | 학기·순서 이동 | PATCH /roadmap-blocks/{blockId} |
 | 블록 삭제 | DELETE /roadmap-blocks/{blockId} |
@@ -40,6 +42,9 @@ VITE_API_BASE_URL=http://localhost:8080/api
 - 추천의 byGrades, byCareer, combination, preparing, seniors를 표시한다. 교육과정이 준비된 추천 트랙 한 개를 선택해 과목 목록을 조회하고 최초 로드맵 생성 요청에 track1Id를 실어 보낸다. 이미 존재하는 대표 로드맵은 자동으로 덮어쓰지 않는다. 2트랙 조합은 참고 표시이며 동시에 선택하는 기능은 별도 작업이다.
 - 로드맵 표는 8개 학기 × 교과·비교과·학사제도·교외활동 4줄. 서버 enum에 교외활동 전용 값이 없어 EXTRACURRICULAR에 note 접두사 `교외활동:`를 붙여 구분한다. 서버 BlockCreateRequest에는 category가 없고 note는 저장되므로 재조회 후에도 구분된다. EMPTY는 교과 선택 빈칸으로 처리(명시된 category가 있으면 해당 줄).
 - 블록 추가는 실제 서버 DTO에 맞춰 해당 학기 마지막에 추가한다. 이동은 `{ year, semester, sortOrder }`로 PATCH(1부터 시작), 숫자 ID 유지. 완료 블록은 기존과 동일하게 이동·삭제 불가.
+- 학교 전체 과목은 검색 API로 50개씩 조회하고, 선택 트랙은 기존 교육과정에서 검색한다. `credits: null`은 학점 미정으로 표시하고 학점 합계에서 제외한다. `category: null`은 이수구분 미정으로 표시한다. 이수구분 필터는 현재 페이지에 적용한다.
+- 로드맵 블록의 `trackLabel`이 있으면 과목 이름 위에 표시한다. 서버 모드에서 과목 삭제 후 상세를 재조회하고 `shortfalls`의 CAPSTONE 메시지를 알림창으로 표시한다.
+- 서버 모드의 추천 과목 탭은 남은 학점, 자유 선택 학점, 추천 이유와 최근 개설 학기를 표시하며 선택한 학기에 과목을 추가할 수 있다. 키워드는 선택 사항이고 로드맵 편집 후 추천 결과를 다시 조회한다.
 - 졸업 후 계획은 최대 2000자, `{ postgradPlan }` PATCH 후 상세 재조회. Mock 모드에서는 브라우저 localStorage에 저장한다.
 - 실제 교육과정과 과목코드는 API 응답 사용. 오프라인 사본은 백엔드 시드의 학교 데이터만 포함(사용자·로그인 데이터 없음).
 - 졸업요건·검사 결과는 상세 및 검사 API를 통해 표시한다. Mock 학업 정보 입력과 완료 과목 편집은 브라우저 초안이며 실제 성적 기반 추천은 서버에 이미 저장된 이수 내역을 사용한다.

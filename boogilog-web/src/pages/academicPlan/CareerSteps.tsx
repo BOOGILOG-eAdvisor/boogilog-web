@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchCareerList, fetchCurriculum, fetchPopularCareers, fetchUnits, recommendTracks, suggestCareers } from "./advisingApi";
 import type { CareerInput, CareerSuggestion, CurriculumCourse, PopularCareer, TrackResults, Unit } from "./advisingApi";
 import { liveRoadmap } from "./roadmapApi";
+import { formatCourseCredits } from "./planData";
 
 const keywords = ["웹", "서버", "클라우드", "코딩", "데이터", "AI", "게임", "그래픽", "디자인", "보안", "기획"];
 const errorText = (error: unknown) => error instanceof Error ? error.message : "요청에 실패했어요.";
@@ -90,6 +91,6 @@ export function TrackRecommendation({ input, selectedUnitId, onSelect }: { input
     {result.combination?.message && <div className="ap-note"><strong>1·2트랙 조합 제안</strong><p>{result.combination.message}</p><p>{[result.combination.track1?.name, result.combination.track2?.name].filter(Boolean).join(" + ")}</p></div>}
     {Boolean(result.preparing?.length) && <div className="ap-history"><h3>교육과정 준비 중</h3>{result.preparing?.map(item => <p key={item.unitId}>{item.name} · {item.reason}</p>)}</div>}
     {result.seniors.length > 0 && <div className="ap-history"><h3>추천 트랙 선배</h3><ul>{result.seniors.map(item => <li key={item.userId}>{item.displayName}</li>)}</ul></div>}</section>
-    {selectedUnitId && <section className="dashboard-card ap-input"><h2>선택한 트랙 교육과정</h2><p>{liveRoadmap ? "학교 교육과정 API 조회" : "실제 학교 교육과정 오프라인 사본"}</p>{curriculum?.unitId !== selectedUnitId ? <p role="status">교육과정 조회 중...</p> : curriculum.error ? <p role="alert">{curriculum.error} <button className="ap-button" onClick={() => setRetry(value => value + 1)}>다시 조회</button></p> : curriculum.courses.length ? <ul className="ap-detail-list">{curriculum.courses.map((course, index) => <li key={`${course.code}-${index}`}><div><strong>{course.name}</strong><small>{course.code} · {course.category}{course.year && course.semester ? ` · ${course.year}학년 ${course.semester}학기` : ""}</small></div>{course.credits}학점</li>)}</ul> : <p>등록된 교육과정이 없어요.</p>}</section>}</div>;
+    {selectedUnitId && <section className="dashboard-card ap-input"><h2>선택한 트랙 교육과정</h2><p>{liveRoadmap ? "학교 교육과정 API 조회" : "실제 학교 교육과정 오프라인 사본"}</p>{curriculum?.unitId !== selectedUnitId ? <p role="status">교육과정 조회 중...</p> : curriculum.error ? <p role="alert">{curriculum.error} <button className="ap-button" onClick={() => setRetry(value => value + 1)}>다시 조회</button></p> : curriculum.courses.length ? <ul className="ap-detail-list">{curriculum.courses.map((course, index) => <li key={`${course.code}-${index}`}><div><strong>{course.name}</strong><small>{course.code} · {course.category ?? "이수구분 미정"}{course.year && course.semester ? ` · ${course.year}학년 ${course.semester}학기` : ""}</small></div>{formatCourseCredits(course.credits)}</li>)}</ul> : <p>등록된 교육과정이 없어요.</p>}</section>}</div>;
 }
 

@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { plannedCourseCredits, graduationProgress, mockStudent, semesterNames, moveRoadmapCourse, nextRoadmapBlockId } from "./planData";
+import { plannedCourseCredits, plannedCourseCreditLabel, formatCourseCredits, graduationProgress, mockStudent, semesterNames, moveRoadmapCourse, nextRoadmapBlockId } from "./planData";
 import type { PlanCourse } from "./planData";
 import type { AcademicSummary, CourseOption, RoadmapEdit } from "./roadmapApi";
+import { courseSearchPageSize, fetchCourses } from "./roadmapApi";
+import CourseSuggestionsPanel from "./CourseSuggestionsPanel";
 
 type Plan = PlanCourse[][];
 const lanes = ["교과", "비교과", "학사제도", "교외활동"] as const;
@@ -14,8 +16,9 @@ function laneOf(block: PlanCourse): Lane {
   return "교과";
 }
 
-export default function RoadmapBoard({ plan, updatePlan, availableCourses, busy, summary, track, entry, credits, completed }: {
+export default function RoadmapBoard({ plan, roadmapId, updatePlan, availableCourses, busy, summary, track, entry, credits, completed }: {
   plan: Plan; updatePlan: (update: (previous: Plan) => Plan, edit: RoadmapEdit) => Promise<void>;
+  roadmapId?: number;
   availableCourses: CourseOption[]; busy: boolean; summary: AcademicSummary | null;
   track: string; entry: string; credits: number; completed: string[];
 }) {
@@ -24,6 +27,11 @@ export default function RoadmapBoard({ plan, updatePlan, availableCourses, busy,
   const selected = searchParams.get("semester");
   const detail = selected !== null && /^[1-8]$/.test(selected) ? Number(selected) - 1 : null;
   const [query, setQuery] = useState("");
+  const [tab, setTab] = useState<"search" | "suggestions">("search");
+  const [scope, setScope] = useState<"curriculum" | "all">(roadmapId ? "all" : "curriculum");
+  const [page, setPage] = useState(0);
+  const [searchRetry, setSearchRetry] = useState(0);
+  const [serverSearch, setServerSearch] = useState<{ key: string; courses: CourseOption[]; error: string } | null>(null);
   const [category, setCategory] = useState("전체");
   const [destination, setDestination] = useState(3);
   const [message, setMessage] = useState("");
@@ -32,8 +40,25 @@ export default function RoadmapBoard({ plan, updatePlan, availableCourses, busy,
   const [activityTitle, setActivityTitle] = useState("");
   const [draggedId, setDraggedId] = useState<number | null>(null);
   const termQuery = query.trim().toLowerCase();
-  const results = [...new Map(availableCourses.map(course => [course.code, course])).values()].filter(course => (category === "전체" || (category === "교양" ? course.category.includes("교양") : !course.category.includes("교양"))) &&
-    (course.name.toLowerCase().includes(termQuery) || course.code.toLowerCase().includes(termQuery)));
+  const remote = Boolean(roadmapId) && scope === "all";
+  const searchKey = JSON.stringify([termQuery, page, searchRetry]);
+  useEffect(() => {
+    if (!remote || tab !== "search") return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      fetchCourses(controller.signal, termQuery, page)
+        .then(courses => { if (!controller.signal.aborted) setServerSearch({ key: searchKey, courses, error: "" }); })
+        .catch(error => { if (!controller.signal.aborted) setServerSearch({ key: searchKey, courses: [], error: error instanceof Error ? error.message : "과목 검색 실패" }); });
+    }, 250);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [remote, tab, termQuery, page, searchKey]);
+  const currentSearch = serverSearch?.key === searchKey ? serverSearch : null;
+  const searchLoading = remote && !currentSearch;
+  const searchSource = remote ? currentSearch?.courses ?? [] : availableCourses;
+  const results = [...new Map(searchSource.map(course => [course.code, course])).values()].filter(course => {
+    const group = !course.category ? "미정" : course.category.includes("교양") ? "교양" : "전공";
+    return (category === "전체" || category === group) && (remote || course.name.toLowerCase().includes(termQuery) || course.code.toLowerCase().includes(termQuery));
+  });
   const graduation = graduationProgress(credits, completed, plan, summary ? { creditTarget: summary.requiredCredits, pointTarget: summary.requiredExtracurricularPoints, earnedPoints: summary.recognizedTotal, requiredCourses: summary.missingRequiredCourses.map(course => course.name) } : undefined);
 
   const isDone = (course: PlanCourse) => course.status === "COMPLETED" || completed.includes(course.name);
@@ -63,9 +88,13 @@ export default function RoadmapBoard({ plan, updatePlan, availableCourses, busy,
 
   function addCourse(info: CourseOption) {
     const name = info.name;
-    if (busy || plan.some(semester => semester.some(course => course.code === info.code || course.name === name)) || completed.includes(name)) return;
+    if (busy || isIncluded(info)) return;
     const id = nextRoadmapBlockId(plan);
     void submit(previous => previous.map((semester, i) => i === destination ? [...semester, { id, name, credits: info.credits, code: info.code, category: info.category, blockType: "COURSE", status: "PLANNED" }] : semester), { type: "add", course: info, destination, order: plan[destination].length }, semesterNames[destination] + "에 " + name + " 과목을 추가했어요.");
+  }
+
+  function isIncluded(info: CourseOption) {
+    return plan.some(semester => semester.some(course => course.code === info.code || course.name === info.name)) || completed.includes(info.name);
   }
 
   function addActivity() {
@@ -109,7 +138,7 @@ export default function RoadmapBoard({ plan, updatePlan, availableCourses, busy,
             {plan[detail].length === 0 ? <p className="ap-empty">등록된 과목이 없어요.</p> : <ul className="ap-detail-list">
               {plan[detail].map(course => {
                 const info = availableCourses.find(item => item.name === course.name);
-                return <li key={course.id}><div><strong>{course.name}</strong><small>{[blockLabel(course), course.code ?? info?.code, course.category ?? info?.category].filter(Boolean).join(" · ")}</small>{course.reason && <small>{course.reason}</small>}{course.note && <small>{course.note}</small>}</div><div>{course.blockType && course.blockType !== "COURSE" ? "" : `${plannedCourseCredits(course)}학점 · `}{statusLabel(course)}</div></li>;
+                return <li key={course.id}><div>{course.trackLabel && <small className="ap-track-label">{course.trackLabel}</small>}<strong>{course.name}</strong><small>{[blockLabel(course), course.code ?? info?.code, course.category ?? info?.category].filter(Boolean).join(" · ")}</small>{course.reason && <small>{course.reason}</small>}{course.note && <small>{course.note}</small>}</div><div>{course.blockType && course.blockType !== "COURSE" ? "" : `${plannedCourseCreditLabel(course)} · `}{statusLabel(course)}</div></li>;
               })}
             </ul>}
             <button type="button" className="ap-button ap-primary" onClick={editRoadmap}>로드맵에서 수정하기</button>
@@ -130,7 +159,8 @@ export default function RoadmapBoard({ plan, updatePlan, availableCourses, busy,
                     onDragStart={event => { if (editing && !done) { event.dataTransfer.setData("text/plain", String(course.id)); event.dataTransfer.effectAllowed = "move"; setDraggedId(course.id); } }}
                     onDragEnd={() => { setDragTarget(null); setDraggedId(null); }}
                     onDrop={event => { if (canDrop && draggedId !== null) { event.preventDefault(); event.stopPropagation(); moveCourse(draggedId, index, course.id); setDragTarget(null); setDraggedId(null); } }}>
-                    <div><strong>{editing && !done ? "⠿ " : ""}{course.name}</strong><span>{done || course.status === "IN_PROGRESS" ? statusLabel(course) : course.blockType === "EMPTY" ? "빈칸" : lane === "교과" ? plannedCourseCredits(course) + "학점" : statusLabel(course)}</span></div>
+                    {course.trackLabel && <small className="ap-track-label">{course.trackLabel}</small>}
+                    <div><strong>{editing && !done ? "⠿ " : ""}{course.name}</strong><span>{done || course.status === "IN_PROGRESS" ? statusLabel(course) : course.blockType === "EMPTY" ? "빈칸" : lane === "교과" ? plannedCourseCreditLabel(course) : statusLabel(course)}</span></div>
                     {editing && !done && <div className="ap-course-actions">
                       <select disabled={busy} aria-label={course.name + " 이동할 학기"} value={index} onChange={event => moveCourse(course.id, Number(event.target.value))}>{semesterNames.map((semester, i) => <option key={semester} value={i}>{semester}</option>)}</select>
                       <button type="button" disabled={busy} aria-label={course.name + " 삭제"} onClick={() => { void submit(previous => previous.map((term, i) => i === index ? term.filter(item => item.id !== course.id) : term), { type: "delete", block: course }, course.name + " 블록을 삭제했어요."); }}>×</button>
@@ -145,23 +175,31 @@ export default function RoadmapBoard({ plan, updatePlan, availableCourses, busy,
             ({graduation.missingProjectedCredits ? graduation.missingProjectedCredits + "학점 부족" : "학점 기준 충족"})
             {" · "}{graduation.missingPlannedCourses.length ? `${graduation.missingPlannedCourses.join(", ")} 미포함` : "필수 과목 반영"}
             {" · "}{graduation.missingPoints ? `비교과 ${graduation.missingPoints}P 부족` : "비교과 기준 충족"}
+            {plan.flat().some(course => course.blockType === "COURSE" && course.credits === null) && <p>학점 미정 과목은 예상 학점 합계에서 제외돼요.</p>}
           </div>
           <p role="status" className="ap-status">{message}</p>
         </section>
         <aside className="dashboard-card ap-search" aria-labelledby="ap-search-heading">
           <h2 id="ap-search-heading">교육과정 과목 검색</h2>
-          <input type="search" aria-label="과목명 또는 과목 코드" placeholder="과목명 또는 과목 코드" value={query} onChange={event => setQuery(event.target.value)} />
-          <div className="ap-tags">{["전체", "전공", "교양"].map(item => <button className="ap-pill" key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}</div>
+          {roadmapId && <div className="ap-tags"><button className="ap-pill" type="button" aria-pressed={tab === "search"} onClick={() => setTab("search")}>과목 검색</button><button className="ap-pill" type="button" aria-pressed={tab === "suggestions"} onClick={() => setTab("suggestions")}>추천 과목</button></div>}
           <label className="ap-destination">추가할 학기<select value={destination} onChange={event => setDestination(Number(event.target.value))}>{semesterNames.map((name, i) => <option key={name} value={i}>{name}</option>)}</select></label>
+          {tab === "suggestions" && roadmapId ? <CourseSuggestionsPanel roadmapId={roadmapId} plan={plan} busy={busy} isIncluded={isIncluded} onAdd={addCourse} /> : <>
+          {roadmapId && <div className="ap-tags"><button className="ap-pill" type="button" aria-pressed={scope === "all"} onClick={() => { setScope("all"); setPage(0); }}>학교 전체</button><button className="ap-pill" type="button" aria-pressed={scope === "curriculum"} onClick={() => { setScope("curriculum"); setPage(0); }}>선택 트랙</button></div>}
+          <input type="search" aria-label="과목명 또는 과목 코드" placeholder="과목명 또는 과목 코드" value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} />
+          <div className="ap-tags">{["전체", "전공", "교양", "미정"].map(item => <button className="ap-pill" key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}</div>
+          {searchLoading && <p role="status">과목을 검색하고 있어요.</p>}
+          {remote && currentSearch?.error && <p role="alert">{currentSearch.error} <button className="ap-button" type="button" onClick={() => setSearchRetry(value => value + 1)}>다시 검색</button></p>}
           <ul className="ap-search-results">
             {results.map(course => {
-              const exists = plan.some(semester => semester.some(item => item.name === course.name)) || completed.includes(course.name);
-              return <li key={course.code}><div><strong>{course.name}</strong><small>{course.category} · {course.credits}학점 · {course.code}</small></div>
+              const exists = isIncluded(course);
+              return <li key={course.code}><div><strong>{course.name}</strong><small>{course.category ?? "이수구분 미정"} · {formatCourseCredits(course.credits)} · {course.code}</small></div>
                 <button type="button" className="ap-pill" disabled={exists || busy} aria-label={course.name + " 추가"} onClick={() => addCourse(course)}>{exists ? "포함됨" : "＋"}</button>
               </li>;
             })}
           </ul>
-          {results.length === 0 && <p className="ap-empty">검색 결과가 없어요.</p>}
+          {!searchLoading && !(remote && currentSearch?.error) && results.length === 0 && <p className="ap-empty">{remote && category !== "전체" ? "이 페이지에 해당 이수구분 과목이 없어요." : "검색 결과가 없어요."}</p>}
+          {remote && <div className="ap-split ap-search-pages"><button className="ap-button" type="button" disabled={page === 0 || searchLoading} onClick={() => setPage(value => value - 1)}>이전</button><small>{page + 1}페이지</small><button className="ap-button" type="button" disabled={searchLoading || searchSource.length < courseSearchPageSize} onClick={() => setPage(value => value + 1)}>다음</button></div>}
+          </>}
           <form className="ap-history" onSubmit={event => { event.preventDefault(); addActivity(); }}>
             <h3>활동 추가</h3><label>종류<select value={activityLane} onChange={event => setActivityLane(event.target.value as Exclude<Lane, "교과">)}>{lanes.slice(1).map(lane => <option key={lane}>{lane}</option>)}</select></label>
             <label>활동명<input value={activityTitle} placeholder="활동명 입력" maxLength={255} onChange={event => setActivityTitle(event.target.value)} /></label>

@@ -1,4 +1,4 @@
-import { liveRoadmap, request } from "./roadmapApi";
+import { liveRoadmap, parseCourseOption, request } from "./roadmapApi";
 import type { CourseOption } from "./roadmapApi";
 import { careers } from "./planData";
 import schoolData from "./schoolData.json";
@@ -68,5 +68,5 @@ export async function fetchCurriculum(unitId: string, signal: AbortSignal): Prom
   if (!liveRoadmap) return schoolData.courses.filter(course => course.unitId === unitId);
   const data = await request(`/units/${encodeURIComponent(unitId)}/curriculum`, { signal });
   // v0.2는 교육과정 응답 세부 필드를 명시하지 않으므로 배열 또는 courses 래퍼를 허용한다.
-  return records(data, "courses").map(item => ({ code: string(item.courseCode ?? item.code, "courseCode"), name: string(item.name ?? item.courseName ?? item.title, "name"), credits: number(item.credits, "credits"), category: string(item.category ?? item.completionType ?? item.courseType ?? "전공", "category"), year: typeof (item.year ?? item.recommendedYear) === "number" ? Number(item.year ?? item.recommendedYear) : undefined, semester: typeof (item.semester ?? item.recommendedSemester) === "number" ? Number(item.semester ?? item.recommendedSemester) : undefined }));
+  return records(data, "courses").map(item => ({ ...parseCourseOption(item), year: typeof (item.year ?? item.recommendedYear) === "number" ? Number(item.year ?? item.recommendedYear) : undefined, semester: typeof (item.semester ?? item.recommendedSemester) === "number" ? Number(item.semester ?? item.recommendedSemester) : undefined }));
 }

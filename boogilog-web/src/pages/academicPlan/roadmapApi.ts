@@ -1,10 +1,12 @@
-import { catalog, isRoadmapId, nextRoadmapBlockId } from "./planData";
+import { isRoadmapId, nextRoadmapBlockId } from "./planData";
 import schoolData from "./schoolData.json";
 import type { PlanCourse } from "./planData";
 import { apiBaseUrl, liveApi, getAuthToken, clearAuthToken } from "../auth/authApi";
 
 export type RoadmapPlan = PlanCourse[][];
-export type CourseOption = (typeof catalog)[number];
+export type CourseOption = { code: string; name: string; credits: number | null; category: string | null };
+export type SuggestedCourse = CourseOption & { track: string | null; reason: string; semesters: number[] };
+export type CourseSuggestions = { remainingCredits: number | null; freeCredits: number | null; message: string; courses: SuggestedCourse[] };
 export type RoadmapDetail = { id: number; userId: number; title: string; isPrimary: boolean; postgradPlan?: string; shortfalls?: unknown; plan: RoadmapPlan };
 export type RoadmapCreationMode = "RECOMMENDED" | "EMPTY";
 export type AcademicSummary = { requiredCredits: number; earnedCredits: number; appliedCredits: number; gpa: number; maxGpa: number; recognizedTotal: number; requiredExtracurricularPoints: number; missingRequiredCourses: { name: string; courseCode: string; track: string }[] };
@@ -61,7 +63,8 @@ export function parseRoadmap(payload: unknown): RoadmapDetail {
       }
       ids.add(block.id);
       plan[index].push({ id: block.id, name: block.title, blockType: block.blockType,
-        status: block.status, code: block.courseCode, category: block.category, credits: block.credits ?? 0,
+        status: block.status, code: block.courseCode, category: block.category, credits: block.credits ?? null,
+        trackLabel: typeof block.trackLabel === "string" ? block.trackLabel : null,
         reason: block.reason, note: block.note });
     }
   }
@@ -107,13 +110,53 @@ export async function fetchRoadmapCheck(id: number, signal?: AbortSignal): Promi
   return request(`/roadmaps/${id}/check`, { signal });
 }
 
-export async function fetchCourses(signal: AbortSignal): Promise<CourseOption[]> {
-  const data = await request("/courses?keyword=", { signal });
+export const courseSearchPageSize = 50;
+
+function isNullableCredits(value: unknown): value is number | null {
+  return value === null || (typeof value === "number" && Number.isFinite(value) && value >= 0);
+}
+
+export function parseCourseOption(course: unknown): CourseOption {
+  if (!course || typeof course !== "object") throw new Error("과목 검색 응답 형식이 올바르지 않아요.");
+  const item = course as Record<string, unknown>;
+  const code = item.courseCode ?? item.code;
+  const name = item.name ?? item.courseName ?? item.title;
+  const credits = item.credits;
+  const category = item.category === undefined ? item.completionType ?? item.courseType ?? null : item.category;
+  if (typeof code !== "string" || typeof name !== "string" || !isNullableCredits(credits) || (category !== null && typeof category !== "string")) {
+    throw new Error("과목 검색 응답 형식이 올바르지 않아요.");
+  }
+  return { code, name, credits, category };
+}
+
+export async function fetchCourses(signal: AbortSignal, keyword = "", page = 0): Promise<CourseOption[]> {
+  const params = new URLSearchParams({ keyword: keyword.trim(), page: String(page), size: String(courseSearchPageSize) });
+  const data = await request(`/courses?${params}`, { signal });
   if (!Array.isArray(data)) throw new Error("과목 목록 응답 형식이 올바르지 않아요.");
-  return data.map(course => {
-    if (!course || typeof course.courseCode !== "string" || typeof (course.name ?? course.title) !== "string" || typeof course.credits !== "number") throw new Error("과목 검색 응답 형식이 올바르지 않아요.");
-    return { code: course.courseCode, name: course.name ?? course.title, credits: course.credits, category: course.category ?? "전공" };
+  return data.map(parseCourseOption);
+}
+
+export async function fetchCourseSuggestions(id: number, keyword: string, signal: AbortSignal): Promise<CourseSuggestions> {
+  const query = keyword.trim() ? `?${new URLSearchParams({ keyword: keyword.trim() })}` : "";
+  const data = await request(`/roadmaps/${id}/course-suggestions${query}`, { signal });
+  if (!data || typeof data !== "object") throw new Error("추천 과목 응답 형식이 올바르지 않아요.");
+  const result = data as Record<string, unknown>;
+  if (!isNullableCredits(result.remainingCredits) || !isNullableCredits(result.freeCredits) || typeof result.message !== "string" || !Array.isArray(result.courses)) {
+    throw new Error("추천 과목 응답 형식이 올바르지 않아요.");
+  }
+  const courses = result.courses.map(course => {
+    const option = parseCourseOption(course);
+    if (typeof course.reason !== "string" || !Array.isArray(course.semesters) || !course.semesters.every((semester: unknown) => semester === 1 || semester === 2)) {
+      throw new Error("추천 과목 응답 형식이 올바르지 않아요.");
+    }
+    return { ...option, reason: course.reason, track: typeof course.track === "string" ? course.track : null, semesters: course.semesters as number[] };
   });
+  return { remainingCredits: result.remainingCredits, freeCredits: result.freeCredits, message: result.message, courses };
+}
+
+export function capstoneMessages(shortfalls: unknown): string[] {
+  if (!Array.isArray(shortfalls)) return [];
+  return shortfalls.filter(item => item && item.area === "CAPSTONE" && typeof item.message === "string").map(item => item.message);
 }
 
 export async function fetchAcademicSummary(signal: AbortSignal): Promise<AcademicSummary> {

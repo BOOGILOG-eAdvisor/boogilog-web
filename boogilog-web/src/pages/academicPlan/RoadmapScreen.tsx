@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import RoadmapBoard from "./RoadmapBoard";
-import { createRoadmap, fetchAcademicSummary, fetchRoadmap, fetchRoadmapCheck, fetchRoadmapDetail, liveRoadmap, persistRoadmapEdit, savePostgradPlan } from "./roadmapApi";
+import { capstoneMessages, createRoadmap, fetchAcademicSummary, fetchRoadmap, fetchRoadmapCheck, fetchRoadmapDetail, liveRoadmap, persistRoadmapEdit, savePostgradPlan } from "./roadmapApi";
 import { fetchCurriculum } from "./advisingApi";
 import type { AcademicSummary, CourseOption, RoadmapCreationMode, RoadmapDetail, RoadmapEdit, RoadmapPlan } from "./roadmapApi";
 
@@ -93,7 +93,14 @@ export default function RoadmapScreen({ entry, track, credits, completed, unitId
     lock.current = true; setBusy(true);
     try {
       await persistRoadmapEdit(detail.id, action);
-      try { setDetail(await fetchRoadmapDetail(detail.id)); }
+      try {
+        const updated = await fetchRoadmapDetail(detail.id);
+        setDetail(updated);
+        if (action.type === "delete" && action.block.blockType === "COURSE") {
+          const warnings = capstoneMessages(updated.shortfalls);
+          if (warnings.length) window.alert(warnings.join("\n"));
+        }
+      }
       catch { setError("서버에 수정 요청을 완료했지만 재조회에 실패했어요. 현재 로드맵을 다시 불러오세요."); throw new Error("재조회 실패"); }
     } finally { lock.current = false; setBusy(false); }
   }
@@ -126,7 +133,7 @@ export default function RoadmapScreen({ entry, track, credits, completed, unitId
     </div>
     {courseError && <p role="alert">과목 검색: {courseError}</p>}
     {summaryError && <p role="alert">학업 현황: {summaryError} (시연값 표시)</p>}
-    <RoadmapBoard plan={displayPlan} updatePlan={edit} availableCourses={courses} busy={busy} summary={summary}
+    <RoadmapBoard plan={displayPlan} roadmapId={liveRoadmap ? detail.id : undefined} updatePlan={edit} availableCourses={courses} busy={busy} summary={summary}
       track={track} entry={entry} credits={summary?.earnedCredits ?? credits} completed={done} />
     <PostgradEditor key={detail.id} value={(liveRoadmap ? detail.postgradPlan : postgradPlan ?? detail.postgradPlan) ?? ""} busy={busy} save={savePlan} />
     {liveRoadmap && <section className="dashboard-card ap-diagnostics ap-input" aria-label="서버 로드맵 검사 결과">

@@ -45,9 +45,10 @@ export interface PlanCourse {
   status?: "COMPLETED" | "IN_PROGRESS" | "PLANNED";
   reason?: string;
   note?: string;
-  credits?: number;
+  credits?: number | null;
   code?: string;
-  category?: string;
+  category?: string | null;
+  trackLabel?: string | null;
 }
 
 export function isRoadmapId(value: unknown): value is number {
@@ -100,7 +101,16 @@ export function courseCredits(name: string) {
 
 export function plannedCourseCredits(course: PlanCourse) {
   if (course.blockType && course.blockType !== "COURSE") return 0;
+  if (course.credits === null) return 0; // 학점 미정 과목은 합계에 포함하지 않는다.
   return course.credits ?? courseCredits(course.name);
+}
+
+export function formatCourseCredits(credits: number | null) {
+  return credits === null ? "학점 미정" : `${credits}학점`;
+}
+
+export function plannedCourseCreditLabel(course: PlanCourse) {
+  return formatCourseCredits(course.credits === null ? null : plannedCourseCredits(course));
 }
 
 export function moveRoadmapCourse(plan: PlanCourse[][], id: number, destinationIndex: number, completed: string[], beforeId?: number) {

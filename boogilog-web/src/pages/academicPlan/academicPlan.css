@@ -123,6 +123,11 @@
 .academic-plan .ap-course.is-complete { border-left-color: #438d73; }
 .academic-plan .ap-course > div { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
 .academic-plan .ap-course span { color: var(--ap-muted); white-space: nowrap; font-size: 10px; }
+.academic-plan .ap-track-label { display: block; color: var(--hsu-blue, #054594); font-size: 10px; font-weight: 600; margin: 0 0 3px; overflow-wrap: anywhere; }
+.academic-plan .ap-detail-list .ap-track-label { color: var(--hsu-blue, #054594); margin: 0 0 3px; }
+.academic-plan .ap-search-pages { margin-top: 8px; }
+.academic-plan .ap-course-suggestions .ap-warning { margin-top: 10px; }
+.academic-plan .ap-course-suggestions .ap-inline input { min-width: 0; flex: 1; }
 .academic-plan .ap-course .ap-course-actions { margin-top: 4px; }
 .academic-plan .ap-course select { font-size: 11px; padding: 2px; margin: 0; min-height: 25px; }
 .academic-plan .ap-course button { border: 0; padding: 2px 4px; background: transparent; font-size: 15px; color: #8a2737; }
