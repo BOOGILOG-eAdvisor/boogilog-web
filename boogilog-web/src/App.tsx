@@ -8,6 +8,7 @@ import ExplorePage from "./pages/miniHomeP/explorePage/explorePage";
 import MiniHomeUserPage from "./pages/miniHomeP/MiniHomeUserPage";
 import AcademicPlan from './pages/academicPlan/AcademicPlan';
 import LoginPage from './pages/auth/LoginPage';
+import V2App from './v2/V2App';
 import { getAuthToken, liveApi } from './pages/auth/authApi';
 
 function App() {
@@ -37,6 +38,7 @@ function App() {
             <Route path="/mini-home/posts/write" element={<PostWritePage />} />
             <Route path="/mini-home/:userId" element={<MiniHomeUserPage />} />
             <Route path="/postwrite" element={<PostWritePage />} />
+            <Route path="/v2/*" element={<V2App />} />
             <Route path="/roadmap/:step?" element={liveApi && !getAuthToken() ? <Navigate to="/login" replace /> : <AcademicPlan />} />
         </Routes>
     );
