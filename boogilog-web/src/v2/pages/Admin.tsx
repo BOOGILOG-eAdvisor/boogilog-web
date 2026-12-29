@@ -21,6 +21,15 @@ export default function AdminPage() {
           ))}
           <button onClick={v.exportIt} style={{ border: "none", background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "10px 16px", borderRadius: "10px" }}>{v.exportLabel}</button>
         </div>
+        {v.needLogin ? (
+          <form onSubmit={(e) => { e.preventDefault(); v.signIn(); }} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "14px", padding: "14px 16px" }}>
+            <b style={{ fontSize: "14px", marginRight: "6px" }}>관리자 로그인</b>
+            <input type="email" value={v.email} onChange={v.setEmail} placeholder="이메일" aria-label="관리자 이메일" style={{ border: "1px solid #E5E9F0", borderRadius: "8px", padding: "8px 10px", fontSize: "14px", width: "220px" }} />
+            <input type="password" value={v.pw} onChange={v.setPw} placeholder="비밀번호" aria-label="관리자 비밀번호" style={{ border: "1px solid #E5E9F0", borderRadius: "8px", padding: "8px 10px", fontSize: "14px", width: "160px" }} />
+            <button type="submit" disabled={v.busy} style={{ border: "none", background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "9px 14px", borderRadius: "8px" }}>{v.loginLabel}</button>
+            {v.loginError ? <span style={{ fontSize: "13px", color: "#B91C1C" }}>{v.loginError}</span> : null}
+          </form>
+        ) : null}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: "12px" }}>
           {(v.kpis ?? []).map((k: any, i_k: number) => (
             <Fragment key={i_k}>
@@ -34,10 +43,10 @@ export default function AdminPage() {
         </div>
         <div style={{ display: "flex", gap: "20px", flexWrap: "wrap", alignItems: "flex-start" }}>
           <section style={{ flex: "1 1 520px", background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "18px", padding: "20px 22px", display: "flex", flexDirection: "column", gap: "12px" }}>
-            <b style={{ fontSize: "16px" }}>트랙 조합 · 시뮬레이션 vs 실제 선택</b>
+            <b style={{ fontSize: "16px" }}>트랙 조합 · 둘러봄 vs 실제 선택</b>
             <div style={{ display: "flex", gap: "14px", fontSize: "12px", color: "#4B5563" }}>
               <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                <span style={{ width: "10px", height: "10px", borderRadius: "2px", background: "#8DB4E2" }}></span>로드맵에 만들어 본 수
+                <span style={{ width: "10px", height: "10px", borderRadius: "2px", background: "#8DB4E2" }}></span>둘러봄
               </span>
               <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                 <span style={{ width: "10px", height: "10px", borderRadius: "2px", background: "#003C8F" }}></span>실제 선택
@@ -60,6 +69,7 @@ export default function AdminPage() {
                 </div>
               </Fragment>
             ))}
+            {v.noCombos ? <span style={{ fontSize: "13px", color: "#6B7280" }}>기록 없음</span> : null}
           </section>
           <section style={{ flex: "1 1 380px", background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "18px", padding: "20px 22px", display: "flex", flexDirection: "column", gap: "10px" }}>
             <b style={{ fontSize: "16px" }}>많이 담은 과목 TOP 5</b>
@@ -93,7 +103,7 @@ export default function AdminPage() {
             </Fragment>
           ))}
         </section>
-        <span style={{ fontSize: "12px", color: "#6B7280" }}>수치는 시연용 가짜 데이터 · 행동 로그(activity_events) 기준</span>
+        <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.note}</span>
       </main>
     </div>
   );
