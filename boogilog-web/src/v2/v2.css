@@ -1,0 +1,8 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap");
+
+.v2 { font-family: "Noto Sans KR", sans-serif; }
+.v2 a { color: inherit; text-decoration: none; }
+.v2 a:hover { opacity: 0.85; }
+.v2 button { font-family: inherit; cursor: pointer; }
+.v2 summary::-webkit-details-marker { display: none; }
+.v2 h1, .v2 h2, .v2 p { margin: 0; }

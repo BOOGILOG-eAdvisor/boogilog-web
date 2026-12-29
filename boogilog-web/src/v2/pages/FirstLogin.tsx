@@ -1,0 +1,274 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { Fragment } from "react";
+import { useLogic } from "../runtime";
+import V2Header from "../V2Header";
+import { Go } from "../Go";
+import FirstLoginLogic from "./FirstLogin.logic";
+
+export default function FirstLoginPage() {
+  const v: any = useLogic(FirstLoginLogic);
+  return (
+    <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>
+      <V2Header variant="bare" active="" />
+      <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "28px 24px 64px", display: "flex", flexDirection: "column", gap: "18px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+          <h1 style={{ margin: "0", fontSize: "26px", fontWeight: "900" }}>처음 시작하기</h1>
+          <span style={{ fontSize: "14px", color: "#6B7280" }}>{v.gradeLabel} · {v.stepNo} / {v.stepTotal}</span>
+        </div>
+        <div style={{ display: "flex", gap: "8px" }}>
+          {(v.steps ?? []).map((t: any, i_t: number) => (
+            <Fragment key={i_t}>
+              <div style={{ flex: "1", display: "flex", flexDirection: "column", gap: "6px" }}>
+                <div style={{ height: "6px", borderRadius: "3px", background: t.bar }}></div>
+                <span style={{ fontSize: "13px", fontWeight: t.w, color: t.fg }}>{t.n}. {t.label}</span>
+              </div>
+            </Fragment>
+          ))}
+        </div>
+        <section style={{ background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "20px", padding: "28px 32px", display: "flex", flexDirection: "column", gap: "18px", minHeight: "420px" }}>
+          {v.isInfo ? (<>
+            <div style={{ display: "flex", gap: "32px", flexWrap: "wrap" }}>
+              <div style={{ flex: "2 1 460px", display: "flex", flexDirection: "column", gap: "16px" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                  <b style={{ fontSize: "14px" }}>학년</b>
+                  <div style={{ display: "flex", gap: "8px" }}>
+                    {(v.grades ?? []).map((c: any, i_c: number) => (
+                      <Fragment key={i_c}>
+                        <button onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
+                      </Fragment>
+                    ))}
+                  </div>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px" }}>
+                  <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", fontWeight: "700" }}>이름
+                    <input value={v.name} onChange={v.setName} style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "11px 12px", fontFamily: "inherit", fontSize: "14px", fontWeight: "400" }} />
+                  </label>
+                  <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", fontWeight: "700" }}>학번
+                    <input value={v.sid} onChange={v.setSid} style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "11px 12px", fontFamily: "inherit", fontSize: "14px", fontWeight: "400" }} />
+                  </label>
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                  <b style={{ fontSize: "14px" }}>학부</b>
+                  <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                    {(v.depts ?? []).map((c: any, i_c: number) => (
+                      <Fragment key={i_c}>
+                        <button onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
+                      </Fragment>
+                    ))}
+                  </div>
+                </div>
+                {v.hasTrack ? (<>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px" }}>
+                    <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                      <b style={{ fontSize: "14px" }}>1트랙</b>
+                      <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                        {(v.t1s ?? []).map((c: any, i_c: number) => (
+                          <Fragment key={i_c}>
+                            <button onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
+                          </Fragment>
+                        ))}
+                      </div>
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                      <b style={{ fontSize: "14px" }}>2트랙</b>
+                      <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                        {(v.t2s ?? []).map((c: any, i_c: number) => (
+                          <Fragment key={i_c}>
+                            <button onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
+                          </Fragment>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </>) : null}
+                {v.noTrack ? (<>
+                  <span style={{ fontSize: "13px", color: "#6B7280" }}>트랙 · 다음 단계에서 추천</span>
+                </>) : null}
+              </div>
+              <div style={{ flex: "1 1 220px", display: "flex", flexDirection: "column", gap: "10px" }}>
+                <b style={{ fontSize: "14px" }}>성별</b>
+                <div style={{ display: "flex", gap: "8px" }}>
+                  {(v.genders ?? []).map((c: any, i_c: number) => (
+                    <Fragment key={i_c}>
+                      <button onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
+                    </Fragment>
+                  ))}
+                </div>
+                <div style={{ background: "#F7F8FA", borderRadius: "14px", padding: "12px 0", display: "flex", justifyContent: "center" }}>
+                  <img src={v.charImg} alt="" style={{ height: "150px" }} />
+                </div>
+              </div>
+            </div>
+          </>) : null}
+          {v.isInterest ? (<>
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              <b style={{ fontSize: "15px" }}>관심 분야 (여러 개)</b>
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                {(v.ints ?? []).map((c: any, i_c: number) => (
+                  <Fragment key={i_c}>
+                    <button onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
+                  </Fragment>
+                ))}
+              </div>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              <b style={{ fontSize: "15px" }}>희망 진로</b>
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                {(v.careers ?? []).map((c: any, i_c: number) => (
+                  <Fragment key={i_c}>
+                    <button onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
+                  </Fragment>
+                ))}
+              </div>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px", background: "#F7F8FA", borderRadius: "12px", padding: "12px 14px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                <b style={{ fontSize: "13px" }}>흥미유형</b>
+                <span style={{ fontSize: "12px", color: "#6B7280" }}>고용24 직업선호도검사 · 선택 · 2개까지</span>
+                <span style={{ flex: "1" }}></span>
+                <Go href="https://www.work24.go.kr" style={{ fontSize: "12px", color: "#003C8F", fontWeight: "700" }}>고용24에서 검사</Go>
+              </div>
+              <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                {(v.hol ?? []).map((c: any, i_c: number) => (
+                  <Fragment key={i_c}>
+                    <button onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
+                  </Fragment>
+                ))}
+              </div>
+            </div>
+          </>) : null}
+          {v.isRec ? (<>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+              <b style={{ fontSize: "15px" }}>추천 트랙</b>
+              <span style={{ fontSize: "12px", color: "#6B7280" }}>관심 분야 30 · 흥미유형 20 · 같은 진로 선배 30 · 들은 과목 20</span>
+              <span style={{ flex: "1" }}></span>
+              <Go href="/v2/track" style={{ fontSize: "13px", color: "#003C8F", fontWeight: "700" }}>자세히 비교</Go>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "12px" }}>
+              {(v.recs ?? []).map((r: any, i_r: number) => (
+                <Fragment key={i_r}>
+                  <button onClick={r.go} style={{ textAlign: "left", border: r.border, background: "#FFFFFF", borderRadius: "14px", padding: "14px 16px", display: "flex", flexDirection: "column", gap: "6px" }}>
+                    <span style={{ fontSize: "12px", fontWeight: "700", color: "#2C82C9" }}>{r.rank}위 · 일치 {r.score}%</span>
+                    <b style={{ fontSize: "16px" }}>{r.name}</b>
+                    <span style={{ fontSize: "12px", color: "#6B7280" }}>{r.why}</span>
+                  </button>
+                </Fragment>
+              ))}
+            </div>
+            <span style={{ fontSize: "12px", color: "#6B7280" }}>트랙은 2학년 때 확정 · 지금은 관심 트랙으로 저장</span>
+          </>) : null}
+          {v.isCourses ? (<>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+              <b style={{ fontSize: "15px" }}>들은 과목 · 듣는 과목</b>
+              <span style={{ fontSize: "12px", color: "#6B7280" }}>교육과정 기준 · 성적은 이수 입력에서</span>
+              <span style={{ flex: "1" }}></span>
+              {v.isFresh ? (<>
+                <button onClick={v.none} style={{ border: "1px solid #D9DEE6", background: "#FFFFFF", color: "#374151", fontSize: "12px", fontWeight: "700", padding: "7px 12px", borderRadius: "10px" }}>아직 없음</button>
+              </>) : null}
+              <button onClick={v.checkAll} style={{ border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#003C8F", fontSize: "12px", fontWeight: "700", padding: "7px 12px", borderRadius: "10px" }}>이 학기 전부</button>
+            </div>
+            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+              {(v.sems ?? []).map((c: any, i_c: number) => (
+                <Fragment key={i_c}>
+                  <button onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
+                </Fragment>
+              ))}
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "8px" }}>
+              {(v.courseRows ?? []).map((c: any, i_c: number) => (
+                <Fragment key={i_c}>
+                  <button onClick={c.go} style={{ display: "flex", gap: "10px", alignItems: "center", textAlign: "left", border: "1px solid #E5E9F0", background: c.bg, borderRadius: "10px", padding: "10px 12px" }}>
+                    <span style={{ width: "18px", height: "18px", borderRadius: "5px", border: c.box, background: c.fill, color: "#FFFFFF", fontSize: "12px", display: "flex", alignItems: "center", justifyContent: "center" }}>{c.mark}</span>
+                    <span style={{ flex: "1", fontSize: "14px" }}>{c.name}</span>
+                    <span style={{ fontSize: "11px", color: "#6B7280" }}>{c.kind}</span>
+                  </button>
+                </Fragment>
+              ))}
+            </div>
+            <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+              <b style={{ fontSize: "13px" }}>비교과 포인트</b>
+              <span style={{ fontSize: "12px", color: "#6B7280" }}>선택</span>
+              <input value={v.pts} onChange={v.setPts} placeholder="0" style={{ width: "90px", border: "1px solid #D9DEE6", borderRadius: "10px", padding: "8px 10px", fontFamily: "inherit", fontSize: "14px" }} />
+              <span style={{ fontSize: "13px", color: "#374151" }}>P</span>
+              <span style={{ flex: "1" }}></span>
+              <span style={{ fontSize: "13px", color: "#003C8F", fontWeight: "700" }}>{v.doneCount}과목 · {v.doneCredit}학점</span>
+            </div>
+          </>) : null}
+          {v.isCareer ? (<>
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              <b style={{ fontSize: "15px" }}>희망 진로</b>
+              <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.trackPair} 선배들이 많이 고른 순</span>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              {(v.popCareers ?? []).map((c: any, i_c: number) => (
+                <Fragment key={i_c}>
+                  <button onClick={c.go} style={{ display: "flex", gap: "12px", alignItems: "center", border: c.border, background: "#FFFFFF", borderRadius: "12px", padding: "10px 14px", textAlign: "left" }}>
+                    <b style={{ width: "150px", fontSize: "14px" }}>{c.n}</b>
+                    <div style={{ flex: "1", height: "6px", background: "#EEF1F5", borderRadius: "3px", overflow: "hidden" }}>
+                      <div style={{ height: "6px", width: c.w, background: "#2C82C9" }}></div>
+                    </div>
+                    <span style={{ width: "44px", fontSize: "12px", color: "#6B7280", textAlign: "right" }}>{c.w}</span>
+                  </button>
+                </Fragment>
+              ))}
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              <b style={{ fontSize: "13px" }}>관심 키워드로 찾기</b>
+              <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                {(v.kw ?? []).map((c: any, i_c: number) => (
+                  <Fragment key={i_c}>
+                    <button onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
+                  </Fragment>
+                ))}
+              </div>
+            </div>
+          </>) : null}
+          {v.isDone ? (<>
+            <div style={{ display: "flex", gap: "28px", flexWrap: "wrap", alignItems: "center" }}>
+              <img src={v.charImg} alt="" style={{ height: "200px" }} />
+              <div style={{ flex: "1 1 420px", display: "flex", flexDirection: "column", gap: "12px" }}>
+                <h2 style={{ margin: "0", fontSize: "24px", fontWeight: "900" }}>{v.name}의 첫 로드맵</h2>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", border: "1px solid #E5E9F0", borderRadius: "12px", overflow: "hidden" }}>
+                  {(v.summary ?? []).map((m: any, i_m: number) => (
+                    <Fragment key={i_m}>
+                      <div style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: "4px", borderRight: "1px solid #EEF1F5" }}>
+                        <span style={{ fontSize: "12px", color: "#6B7280" }}>{m.k}</span>
+                        <b style={{ fontSize: "16px" }}>{m.v}</b>
+                      </div>
+                    </Fragment>
+                  ))}
+                </div>
+                <div style={{ display: "flex", gap: "10px", alignItems: "center", background: "#F7F8FA", borderRadius: "12px", padding: "10px 14px" }}>
+                  <b style={{ fontSize: "13px" }}>부기홈 공개</b>
+                  <div style={{ display: "flex", gap: "6px" }}>
+                    {(v.visOpts ?? []).map((c: any, i_c: number) => (
+                      <Fragment key={i_c}>
+                        <button onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
+                      </Fragment>
+                    ))}
+                  </div>
+                </div>
+                <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+                  <Go href="/v2/roadmap" style={{ background: "#003C8F", color: "#FFFFFF", fontSize: "15px", fontWeight: "700", padding: "12px 20px", borderRadius: "12px" }}>로드맵 보기</Go>
+                  {v.upper ? (<>
+                    <Go href="/v2/explore" style={{ border: "1px solid #003C8F", color: "#003C8F", fontSize: "15px", fontWeight: "700", padding: "11px 20px", borderRadius: "12px" }}>같은 트랙 선배 로드맵</Go>
+                  </>) : null}
+                  <Go href="/v2/home" style={{ border: "1px solid #C9D6EA", color: "#374151", fontSize: "15px", fontWeight: "700", padding: "11px 20px", borderRadius: "12px" }}>내 부기홈</Go>
+                </div>
+              </div>
+            </div>
+          </>) : null}
+        </section>
+        <div style={{ display: "flex", gap: "10px" }}>
+          {v.canBack ? (<>
+            <button onClick={v.back} style={{ border: "1px solid #D9DEE6", background: "#FFFFFF", color: "#374151", fontSize: "15px", fontWeight: "700", padding: "12px 22px", borderRadius: "12px" }}>이전</button>
+          </>) : null}
+          <span style={{ flex: "1" }}></span>
+          {v.canNext ? (<>
+            <button onClick={v.next} style={{ border: "none", background: "#003C8F", color: "#FFFFFF", fontSize: "15px", fontWeight: "700", padding: "12px 26px", borderRadius: "12px" }}>{v.nextLabel}</button>
+          </>) : null}
+        </div>
+      </main>
+    </div>
+  );
+}
