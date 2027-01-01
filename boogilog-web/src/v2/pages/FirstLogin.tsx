@@ -6,6 +6,7 @@ import { Go } from "../Go";
 import FirstLoginLogic from "./FirstLogin.logic";
 import FirstLoginLiveLogic from "./FirstLogin.live";
 import { liveApi } from "../../pages/auth/authApi";
+import { ui } from "../ui";
 
 export default function FirstLoginPage() {
   const v: any = useLogic(liveApi ? FirstLoginLiveLogic : FirstLoginLogic);
@@ -28,7 +29,9 @@ export default function FirstLoginPage() {
           ))}
         </div>
         <section style={{ background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "20px", padding: "28px 32px", display: "flex", flexDirection: "column", gap: "18px", minHeight: "420px" }}>
-          {v.live && v.loading && <p role="status">학적 정보를 불러오는 중…</p>}{v.error && <p role="alert" style={{color:"#B91C1C"}}>{v.error}</p>}{v.isInfo ? (<>{v.live && <label>입학 연도 <input type="number" min={2015} max={2030} value={v.admissionYear} onChange={v.setYear}/></label>}
+          {v.live && v.loading && <div role="status" style={ui.notice}>학적 정보를 불러오는 중</div>}
+          {v.error && <div role="alert" style={ui.error}>{v.error}</div>}
+          {v.isInfo ? (<>
             <div style={{ display: "flex", gap: "32px", flexWrap: "wrap" }}>
               <div style={{ flex: "2 1 460px", display: "flex", flexDirection: "column", gap: "16px" }}>
                 <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -41,13 +44,16 @@ export default function FirstLoginPage() {
                     ))}
                   </div>
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px" }}>
+                <div style={{ display: "grid", gridTemplateColumns: `repeat(${v.live ? 3 : 2}, minmax(0, 1fr))`, gap: "12px" }}>
                   <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", fontWeight: "700" }}>이름
                     <input readOnly={v.live} value={v.name} onChange={v.setName} style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "11px 12px", fontFamily: "inherit", fontSize: "14px", fontWeight: "400" }} />
                   </label>
                   <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", fontWeight: "700" }}>학번
                     <input value={v.sid} onChange={v.setSid} style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "11px 12px", fontFamily: "inherit", fontSize: "14px", fontWeight: "400" }} />
                   </label>
+                  {v.live && <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", fontWeight: "700" }}>입학 연도
+                    <input type="number" min={2015} max={2030} value={v.admissionYear} onChange={v.setYear} style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "11px 12px", fontFamily: "inherit", fontSize: "14px", fontWeight: "400" }} />
+                  </label>}
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                   <b style={{ fontSize: "14px" }}>학부</b>
@@ -63,23 +69,23 @@ export default function FirstLoginPage() {
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px" }}>
                     <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                       <b style={{ fontSize: "14px" }}>1트랙</b>
-                      <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                      {v.live ? <select aria-label="1트랙" value={v.t1Id} onChange={v.setT1} style={ui.input}>{(v.t1Opts ?? []).map((o: any) => <option key={o.id} value={o.id}>{o.name}</option>)}</select> : <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                         {(v.t1s ?? []).map((c: any, i_c: number) => (
                           <Fragment key={i_c}>
                             <button onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
                           </Fragment>
                         ))}
-                      </div>
+                      </div>}
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                       <b style={{ fontSize: "14px" }}>2트랙</b>
-                      <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                      {v.live ? <select aria-label="2트랙" value={v.t2Id} onChange={v.setT2} style={ui.input}>{(v.t2Opts ?? []).map((o: any) => <option key={o.id} value={o.id}>{o.name}</option>)}</select> : <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                         {(v.t2s ?? []).map((c: any, i_c: number) => (
                           <Fragment key={i_c}>
                             <button onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
                           </Fragment>
                         ))}
-                      </div>
+                      </div>}
                     </div>
                   </div>
                 </>) : null}
@@ -123,7 +129,8 @@ export default function FirstLoginPage() {
                 ))}
               </div>
             </div>
-            {v.live && <div style={{display:"flex",gap:8}}><input aria-label="희망 진로 직접 입력" value={v.careerText} onChange={v.setCareerText} placeholder="희망 진로 입력"/><button disabled={v.busy} onClick={v.suggest}>키워드로 추천</button></div>}{!v.live && <div style={{ display: "flex", flexDirection: "column", gap: "8px", background: "#F7F8FA", borderRadius: "12px", padding: "12px 14px" }}>
+            {v.live && <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}><input aria-label="희망 진로 직접 입력" value={v.careerText} onChange={v.setCareerText} placeholder="희망 진로 직접 입력" style={{ ...ui.input, flex: "1 1 240px", maxWidth: "360px" }} /><button disabled={v.busy} onClick={v.suggest} style={ui.outline}>관심 분야로 진로 추천</button></div>}
+            {!v.live && <div style={{ display: "flex", flexDirection: "column", gap: "8px", background: "#F7F8FA", borderRadius: "12px", padding: "12px 14px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                 <b style={{ fontSize: "13px" }}>흥미유형</b>
                 <span style={{ fontSize: "12px", color: "#6B7280" }}>고용24 직업선호도검사 · 선택 · 2개까지</span>
@@ -215,7 +222,7 @@ export default function FirstLoginPage() {
               ))}
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-              <b style={{ fontSize: "13px" }}>관심 키워드로 찾기</b>{v.live && <div style={{display:"flex",gap:8}}><input aria-label="희망 진로 직접 입력" value={v.careerText} onChange={v.setCareerText} placeholder="희망 진로 입력"/><button disabled={v.busy} onClick={v.suggest}>추천</button>{(v.suggestions??[]).map((c:string)=><button key={c} onClick={()=>v.setCareerText({target:{value:c}})}>{c}</button>)}</div>}
+              <b style={{ fontSize: "13px" }}>관심 키워드로 찾기</b>
               <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                 {(v.kw ?? []).map((c: any, i_c: number) => (
                   <Fragment key={i_c}>
@@ -223,6 +230,10 @@ export default function FirstLoginPage() {
                   </Fragment>
                 ))}
               </div>
+              {v.live && <>
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}><input aria-label="희망 진로 직접 입력" value={v.careerText} onChange={v.setCareerText} placeholder="희망 진로 직접 입력" style={{ ...ui.input, flex: "1 1 240px", maxWidth: "360px" }} /><button disabled={v.busy} onClick={v.suggest} style={ui.outline}>키워드로 진로 추천</button></div>
+                <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>{(v.sugChips ?? []).map((c: any) => <button key={c.label} onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>)}</div>
+              </>}
             </div>
           </>) : null}
           {v.isDone ? (<>

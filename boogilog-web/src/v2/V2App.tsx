@@ -27,7 +27,7 @@ export default function V2App() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
-  const mockOnly = ["/v2", "/v2/", "/v2/home", "/v2/home/senior", "/v2/posts", "/v2/posts/write", "/v2/explore", "/v2/portfolio", "/v2/programs", "/v2/activities", "/v2/certs"].includes(pathname);
+  const mockOnly = ["/v2", "/v2/", "/v2/home", "/v2/home/senior", "/v2/posts", "/v2/posts/write", "/v2/explore"].includes(pathname);
   const protectedScreen = (screen: React.ReactNode) => liveApi && !getAuthToken() ? <Navigate to="/v2/login" replace /> : screen;
   return (
     <div className="v2">

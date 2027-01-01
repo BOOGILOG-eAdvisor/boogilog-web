@@ -6,6 +6,7 @@ import { Go } from "../Go";
 import CoursesLogic from "./Courses.logic";
 import CoursesLiveLogic from "./Courses.live";
 import { liveApi } from "../../pages/auth/authApi";
+import { ui } from "../ui";
 
 export default function CoursesPage() {
   const v: any = useLogic(liveApi ? CoursesLiveLogic : CoursesLogic);
@@ -48,7 +49,9 @@ export default function CoursesPage() {
           ))}
         </div>
         <div style={{ display: "flex", gap: "20px", flexWrap: "wrap", alignItems: "flex-start" }}>
-          <section style={{ flex: "1 1 420px", display: "flex", flexDirection: "column", gap: "8px" }}>{v.live && <><div style={{display:"flex",gap:12}}><button disabled={v.loading||v.page===0} onClick={v.prev}>이전</button><span>{v.page+1} 페이지</span><button disabled={v.loading||!v.canNext} onClick={v.next}>다음</button></div>{v.loading && <p>조회 중…</p>}{v.error && <p role="alert">{v.error}</p>}</>}
+          <section style={{ flex: "1 1 420px", display: "flex", flexDirection: "column", gap: "8px" }}>
+            {v.loading && <div role="status" style={ui.empty}>과목 불러오는 중</div>}
+            {v.error && <div role="alert" style={ui.error}>{v.error}</div>}
             {v.none ? (<>
               <div style={{ background: "#FFFFFF", border: "1px dashed #C9D3E1", borderRadius: "14px", padding: "30px", textAlign: "center", fontSize: "14px", color: "#6B7280" }}>검색 결과 없음</div>
             </>) : null}
@@ -64,6 +67,7 @@ export default function CoursesPage() {
                 </button>
               </Fragment>
             ))}
+            {v.live && (v.page > 0 || v.canNext) && <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", fontSize: "13px", color: "#4B5563" }}><button disabled={v.loading || v.page === 0} onClick={v.prev} style={ui.ghost}>이전</button>{v.page + 1} 페이지<button disabled={v.loading || !v.canNext} onClick={v.next} style={ui.ghost}>다음</button></div>}
           </section>
           {v.cur && <article style={{ flex: "999 1 520px", minWidth: "0", background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "20px", padding: "26px 28px", display: "flex", flexDirection: "column", gap: "16px" }}>
             <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
@@ -96,7 +100,8 @@ export default function CoursesPage() {
                 ))}
               </div>
             </div>}
-            <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>{v.live && <>{v.roadmapError && <p role="alert">{v.roadmapError}</p>}<select aria-label="로드맵" value={v.roadmap} onChange={v.setRoadmap}>{v.roadmaps.map((r:any)=><option key={r.id} value={r.id}>{r.title}</option>)}</select><select aria-label="학기" value={v.semester} onChange={v.setSemester}>{Array.from({length:8},(_,i)=><option key={i} value={i}>{Math.floor(i/2)+1}학년 {i%2+1}학기</option>)}</select>{!v.roadmap && <Go href="/v2/roadmap">로드맵 만들기</Go>}</>}
+            <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>{v.live && <>{v.roadmapError && <span role="alert" style={ui.error}>{v.roadmapError}</span>}{v.roadmap && <><select aria-label="로드맵" value={v.roadmap} onChange={v.setRoadmap} style={ui.input}>{v.roadmaps.map((r:any)=><option key={r.id} value={r.id}>{r.title}</option>)}</select><select aria-label="학기" value={v.semester} onChange={v.setSemester} style={ui.input}>{Array.from({length:8},(_,i)=><option key={i} value={i}>{Math.floor(i/2)+1}학년 {i%2+1}학기</option>)}</select></>}{!v.roadmap && <Go href="/v2/roadmap" style={ui.outline}>로드맵 만들기</Go>}</>}
+
               <button disabled={v.live && (v.busy || !v.roadmap || v.added)} onClick={v.add} style={{ border: "none", background: v.addBg, color: v.addFg, fontSize: "14px", fontWeight: "700", padding: "12px 18px", borderRadius: "10px" }}>{v.addLabel}</button>
               {v.added ? (<>
                 <Go href="/v2/roadmap" style={{ fontSize: "14px", fontWeight: "700", color: "#003C8F" }}>로드맵 열기</Go>
