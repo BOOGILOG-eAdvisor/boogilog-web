@@ -29,3 +29,13 @@ export async function login(email: string, password: string) {
   }
   sessionStorage.setItem(tokenKey, data.token.trim());
 }
+export async function signup(email: string, password: string, displayName: string) {
+  const response = await fetch(`${apiBaseUrl}/auth/signup`, {
+    method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify({ email: email.trim(), password, displayName: displayName.trim() }), cache: "no-store",
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(typeof data?.message === "string" ? data.message : "회원가입에 실패했어요.");
+  if (typeof data?.token !== "string" || !data.token.trim()) throw new Error("인증 토큰이 없어요.");
+  sessionStorage.setItem(tokenKey, data.token.trim());
+}

@@ -1,4 +1,7 @@
 import { Go } from "./Go";
+import { useEffect, useState } from "react";
+import { getMe } from "./api/studentApi";
+import { liveApi, getAuthToken, clearAuthToken } from "../pages/auth/authApi";
 
 const NAV = [
   { to: "/v2/roadmap", label: "로드맵", login: true },
@@ -33,7 +36,10 @@ const popup = {
 type Props = { variant?: "user" | "guest" | "bare"; active?: string };
 
 export default function V2Header({ variant = "user", active = "" }: Props) {
-  const unread = NOTIFICATIONS.filter((n) => n.unread).length;
+  const [name,setName]=useState("");
+  useEffect(()=>{let active=true;if(variant==="user"&&liveApi&&getAuthToken())getMe().then(me=>{if(active)setName(me.displayName??"학생");}).catch(()=>{if(active)setName("학생");});return()=>{active=false;};},[variant]);
+  const notifications=liveApi?[]:NOTIFICATIONS;
+  const unread = notifications.filter((n) => n.unread).length;
   return (
     <header style={{ background: "#FFFFFF", borderBottom: "1px solid #E5E9F0" }}>
       <div style={{ maxWidth: 1240, margin: "0 auto", padding: "0 24px", height: 72, display: "flex", alignItems: "center", gap: 32, flexWrap: "wrap" }}>
@@ -81,10 +87,10 @@ export default function V2Header({ variant = "user", active = "" }: Props) {
                 <div style={{ display: "flex", alignItems: "center", padding: "12px 14px", borderBottom: "1px solid #E5E9F0" }}>
                   <b style={{ fontSize: 14 }}>알림</b>
                   <span style={{ flex: 1 }} />
-                  <span style={{ fontSize: 12, color: "#003C8F", fontWeight: 700 }}>모두 읽음</span>
+                  {liveApi?<span style={{fontSize:12,color:"#6B7280"}}>알림 연동 준비 중</span>:<span style={{ fontSize: 12, color: "#003C8F", fontWeight: 700 }}>모두 읽음</span>}
                 </div>
                 <div style={{ maxHeight: 300, overflowY: "auto" }}>
-                  {NOTIFICATIONS.map((n, i) => (
+                  {notifications.map((n, i) => (
                     <Go key={i} href={n.to} style={{ display: "flex", gap: 10, padding: "10px 14px", borderBottom: "1px solid #F0F2F5", background: n.unread ? "#F4F8FE" : "#FFFFFF" }}>
                       <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 700, padding: "2px 7px", borderRadius: 8, background: "#EEF3FB", color: "#003C8F", height: "fit-content" }}>{n.kind}</span>
                       <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2 }}>
@@ -100,14 +106,14 @@ export default function V2Header({ variant = "user", active = "" }: Props) {
             <details style={{ position: "relative" }}>
               <summary style={{ listStyle: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#4B5563" }}>
                 <img src="/v2/char_female.png" alt="내 캐릭터" style={{ width: 22, height: 42, objectFit: "contain" }} />
-                김한성
+                {liveApi?(name||"학생"):"김한성"}
                 <span style={{ fontSize: 10, color: "#9CA3AF" }}>▼</span>
               </summary>
               <div style={{ ...popup, top: 50, width: 180, borderRadius: 12, display: "flex", flexDirection: "column" }}>
-                <span style={{ padding: "12px 14px 8px", fontSize: 12, color: "#6B7280" }}>25학번 · 웹공학 · 빅데이터</span>
+                {liveApi?<Go href="/v2/start" style={{ padding: "12px 14px 8px", fontSize:12,color:"#003C8F" }}>학적 정보 수정</Go>:<span style={{ padding: "12px 14px 8px", fontSize: 12, color: "#6B7280" }}>25학번 · 웹공학 · 빅데이터</span>}
                 <Go href="/v2/home" style={{ padding: "10px 14px", fontSize: 14, color: "#111827", borderTop: "1px solid #F0F2F5" }}>내 부기홈 보기</Go>
                 <Go href="/v2/home" style={{ padding: "10px 14px", fontSize: 14, color: "#111827", borderTop: "1px solid #F0F2F5" }}>설정</Go>
-                <Go href="/v2/login" style={{ padding: "10px 14px", fontSize: 14, color: "#B91C1C", borderTop: "1px solid #F0F2F5" }}>로그아웃</Go>
+                <Go href="/v2/login" onClick={clearAuthToken} style={{ padding: "10px 14px", fontSize: 14, color: "#B91C1C", borderTop: "1px solid #F0F2F5" }}>로그아웃</Go>
               </div>
             </details>
           </div>

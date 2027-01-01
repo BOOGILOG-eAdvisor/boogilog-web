@@ -4,9 +4,11 @@ import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
 import { Go } from "../Go";
 import OnboardingLogic from "./Onboarding.logic";
+import OnboardingLiveLogic from "./Onboarding.live";
+import { liveApi } from "../../pages/auth/authApi";
 
 export default function OnboardingPage() {
-  const v: any = useLogic(OnboardingLogic);
+  const v: any = useLogic(liveApi ? OnboardingLiveLogic : OnboardingLogic);
   return (
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>
       <V2Header variant="user" active="" />
@@ -38,12 +40,12 @@ export default function OnboardingPage() {
               </Fragment>
             ))}
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+          {v.live && <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><input aria-label="희망 진로" value={v.car} onChange={v.setCareer}/><button disabled={v.loading} onClick={v.suggest}>키워드로 진로 추천</button><button disabled={v.loading} onClick={v.run}>트랙 추천 받기</button></div>}{!v.live && <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
             <b style={{ fontSize: "15px" }}>흥미유형</b>
             <span style={{ fontSize: "12px", color: "#6B7280" }}>고용24 직업선호도검사 · 선택 · 2개까지</span>
             <span style={{ flex: "1" }}></span>
             <Go href="https://www.work24.go.kr" style={{ fontSize: "12px", color: "#003C8F", fontWeight: "700" }}>고용24에서 검사</Go>
-          </div>
+          </div>}
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
             {(v.hols ?? []).map((c: any, i_c: number) => (
               <Fragment key={i_c}>
@@ -52,14 +54,14 @@ export default function OnboardingPage() {
             ))}
           </div>
         </section>
-        <div style={{ fontSize: "13px", color: "#4B5563", background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "12px", padding: "10px 14px" }}>일치 점수 = 관심 분야 30 + 흥미유형 20 + 같은 희망 진로 선배 30 + 들은 과목 20 · 두 트랙 평균</div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "14px" }}>
+        <div style={{ fontSize: "13px", color: "#4B5563", background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "12px", padding: "10px 14px" }}>{v.live ? "서버의 성적·진로 기반 추천 결과" : "일치 점수 = 관심 분야 30 + 흥미유형 20 + 같은 희망 진로 선배 30 + 들은 과목 20 · 두 트랙 평균"}</div>
+        {v.loading && <p role="status">추천 결과를 불러오는 중…</p>}{v.error && <p role="alert">{v.error} <Go href="/v2/start">학적 정보 확인</Go></p>}<div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "14px" }}>
           {(v.recs ?? []).map((r: any, i_r: number) => (
             <Fragment key={i_r}>
               <button onClick={r.pick} style={{ textAlign: "left", background: "#FFFFFF", border: r.border, borderRadius: "16px", padding: "18px", display: "flex", flexDirection: "column", gap: "10px" }}>
                 <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                   <span style={{ fontSize: "12px", fontWeight: "700", padding: "4px 9px", borderRadius: "10px", background: "#003C8F", color: "#FFFFFF" }}>{r.rank}위</span>
-                  <span style={{ fontSize: "13px", fontWeight: "700", color: "#003C8F" }}>일치 {r.score}%</span>
+                  <span style={{ fontSize: "13px", fontWeight: "700", color: "#003C8F" }}>{r.score==null ? "추천 조합" : "일치 "+r.score+"%"}</span>
                 </span>
                 <b style={{ fontSize: "18px", color: "#111827" }}>{r.name}</b>
                 <span style={{ height: "6px", background: "#EEF1F5", borderRadius: "3px", overflow: "hidden" }}>
