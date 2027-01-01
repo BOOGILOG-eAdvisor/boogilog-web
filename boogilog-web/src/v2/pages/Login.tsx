@@ -35,7 +35,7 @@ export default function LoginPage() {
             <button onClick={v.toggleKeep} style={{ alignSelf: "flex-start", display: "flex", gap: "8px", alignItems: "center", border: "none", background: "none", fontSize: "13px", color: "#374151", padding: "0" }}>
               <span style={{ width: "16px", height: "16px", borderRadius: "4px", border: "1px solid #9CA3AF", background: v.keepBg, color: "#FFFFFF", fontSize: "11px", display: "flex", alignItems: "center", justifyContent: "center" }}>{v.keepMark}</span>로그인 유지
             </button>
-            <Go href={v.goHref} onClick={v.tryLogin} style={{ textAlign: "center", background: "#003C8F", color: "#FFFFFF", fontSize: "16px", fontWeight: "700", padding: "14px", borderRadius: "12px" }}>로그인</Go>
+            <Go href={v.goHref} onClick={v.tryLogin} style={{ textAlign: "center", background: v.loading ? "#9CA3AF" : "#003C8F", color: "#FFFFFF", fontSize: "16px", fontWeight: "700", padding: "14px", borderRadius: "12px", pointerEvents: v.loading ? "none" : "auto" }}>{v.loading ? "로그인 중..." : "로그인"}</Go>
             <div style={{ display: "flex", gap: "14px", justifyContent: "center", fontSize: "13px", color: "#4B5563" }}>
               <Go href="First/v2/login">회원가입</Go>
               <span style={{ color: "#D1D5DB" }}>|</span>

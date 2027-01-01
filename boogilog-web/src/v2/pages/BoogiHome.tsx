@@ -94,6 +94,7 @@ export default function BoogiHomePage() {
                   <span style={{ fontSize: "11px", color: "#6B7280" }}>좋아요</span>
                 </button>
               </div>
+              {v.likeError && <span role="alert" style={{ fontSize: "12px", color: "#B91C1C" }}>{v.likeError}</span>}
               <div style={{ flex: "1" }}></div>
               <Go href="/v2/roadmap" style={{ textAlign: "center", background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "12px", borderRadius: "10px" }}>로드맵 가져오기</Go>
               <button onClick={v.openAsk} style={{ border: "1px solid #003C8F", background: "#FFFFFF", color: "#003C8F", fontSize: "14px", fontWeight: "700", padding: "11px", borderRadius: "10px" }}>{v.askLabel}</button>
@@ -118,8 +119,10 @@ export default function BoogiHomePage() {
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <span style={{ fontSize: "14px", fontWeight: "700" }}>부기룸</span>
                     <span style={{ fontSize: "12px", color: "#6B7280" }}>물건 5</span>
+                    <span style={{ fontSize: "12px", color: "#6B7280" }}>· 오브젝트를 올리거나 눌러 글 미리보기</span>
                   </div>
-                  <div style={{ position: "relative", width: "760px", maxWidth: "100%", height: "420px", border: "1px solid #DDE2EA", borderRadius: "8px", overflow: "hidden", background: "#FAF7F4" }}>
+                  <div data-boogi-room style={{ position: "relative", width: "760px", maxWidth: "100%", height: "420px", overflow: "visible" }}>
+                    <div style={{ position: "relative", width: "100%", height: "100%", border: "1px solid #DDE2EA", borderRadius: "8px", overflow: "hidden", background: "#FAF7F4" }}>
                     <svg width="760" height="420" viewBox="0 0 760 420" aria-hidden="true" style={{ position: "absolute", left: "0", top: "0" }}>
                       <polygon points="0,0 380,0 380,170 0,276" fill="#F4F6FA" />
                       <polygon points="380,0 760,0 760,276 380,170" fill="#EEF1F7" />
@@ -134,13 +137,14 @@ export default function BoogiHomePage() {
                     <img src="/v2/base_desk.webp" alt="책상" style={{ position: "absolute", left: "420px", top: "70px", width: "320px" }} />
                     {(v.objs ?? []).map((o: any, i_o: number) => (
                       <Fragment key={i_o}>
-                        <button onClick={o.pick} aria-label={o.label} style={{ position: "absolute", left: o.x, top: o.y, width: o.w, padding: "0", border: "none", background: "none", outline: o.ring, outlineOffset: "3px", borderRadius: "6px" }}>
+                        <button onClick={o.pick} onMouseEnter={o.hover} onMouseLeave={o.leave} onFocus={o.hover} onBlur={o.leave} aria-label={`${o.label} 미리보기`} title={`${o.label} 미리보기`} style={{ position: "absolute", left: o.x, top: o.y, width: o.w, padding: "0", border: "none", background: "none", cursor: "pointer", filter: o.active ? "drop-shadow(0 0 5px rgba(44,130,201,.8))" : "none", outline: o.ring, outlineOffset: "3px", borderRadius: "6px" }}>
                           <img src={o.img} alt="" style={{ display: "block", width: "100%", transform: o.flip }} />
                         </button>
                       </Fragment>
                     ))}
                     <img src="/v2/char_male.png" alt="선배 캐릭터" style={{ position: "absolute", left: "380px", top: "250px", width: "80px" }} />
-                    <div style={{ position: "absolute", left: v.tip.x, top: v.tip.y, width: "250px", background: "#FFFFFF", border: "1px solid #D9DEE6", borderRadius: "12px", padding: "12px 14px", boxShadow: "0 6px 18px rgba(0,22,79,.14)", display: "flex", flexDirection: "column", gap: "6px" }}>
+                    </div>
+                    {v.tip && <div onMouseEnter={v.tip.keep} onMouseLeave={v.tip.leave} style={{ position: "absolute", left: v.tip.position?.left, top: v.tip.position?.top, width: v.tip.position?.width || "250px", maxHeight: v.tip.position?.maxHeight || "190px", overflowY: "auto", zIndex: 20, background: "#FFFFFF", border: "1px solid #D9DEE6", borderRadius: "12px", padding: "12px 14px", boxShadow: "0 6px 18px rgba(0,22,79,.14)", display: "flex", flexDirection: "column", gap: "6px" }}>
                       <span style={{ fontSize: "11px", color: "#6B7280" }}>{v.tip.cat} · {v.tip.date}</span>
                       <span style={{ fontSize: "14px", fontWeight: "700", color: "#111827" }}>{v.tip.title}</span>
                       <span style={{ display: "flex", gap: "6px", alignItems: "flex-start" }}>
@@ -148,7 +152,7 @@ export default function BoogiHomePage() {
                         <span style={{ fontSize: "12px", color: "#374151", lineHeight: "1.5" }}>{v.tip.sum}</span>
                       </span>
                       <Go href="/v2/posts" style={{ alignSelf: "flex-end", fontSize: "12px", fontWeight: "700", color: "#003C8F" }}>글 보기</Go>
-                    </div>
+                    </div>}
                   </div>
                   <div style={{ display: "flex", flexDirection: "column" }}>
                     {(v.posts ?? []).map((p: any, i_p: number) => (

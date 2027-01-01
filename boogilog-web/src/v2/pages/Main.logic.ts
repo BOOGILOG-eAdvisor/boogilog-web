@@ -2,10 +2,19 @@
 // @ts-nocheck
 // 시안 화면 로직 (가짜 데이터). API 연결 시 renderVals 안의 데이터를 API 응답으로 바꾸면 돼요.
 import { DCLogic } from "../runtime";
+import { fetchDashboard, liveApi } from "../api/v2Api";
+import { getAuthToken } from "../../pages/auth/authApi";
 
 export default class MainLogic extends DCLogic {
   constructor(p){ super(p); this.state = { i: 0 }; }
-  didMount(){ this.timer = setInterval(() => this.setState({ i: (this.state.i + 1) % 6 }), 5000); }
+  didMount(){
+    this.timer = setInterval(() => this.setState({ i: (this.state.i + 1) % 6 }), 5000);
+    if (liveApi && getAuthToken()) {
+      fetchDashboard()
+        .then((dashboard) => this.setState({ dashboard }))
+        .catch(() => this.setState({ dashboardError: true }));
+    }
+  }
   willUnmount(){ clearInterval(this.timer); }
   renderVals() {
     const slides = [
@@ -19,18 +28,44 @@ export default class MainLogic extends DCLogic {
     const i = this.state.i;
     const B='/v2/';
     const ic=(id)=>B+id;
+    const d=this.state.dashboard;
+    const apiStats=d?.academic ? [
+      {label:'졸업학점',value:String(d.academic.earnedCredits),total:d.academic.requiredCredits ? `/ ${d.academic.requiredCredits}` : '',pct:`${d.academic.requiredCredits ? Math.min(100, Math.round(d.academic.earnedCredits/d.academic.requiredCredits*100)) : 0}%`,color:'#003C8F'},
+      {label:'남은 학점',value:String(d.academic.remainingCredits ?? 0),total:'학점',pct:'100%',color:'#2C82C9'},
+      {label:'평점',value:d.academic.gpa == null ? '-' : String(d.academic.gpa),total:d.academic.maxGpa ? `/ ${d.academic.maxGpa}` : '',pct:'100%',color:'#0F7B6C'},
+      {label:'1트랙',value:d.academic.track1 || '-',total:'',pct:'100%',color:'#003C8F'},
+      {label:'2트랙',value:d.academic.track2 || '-',total:'',pct:'100%',color:'#6D3FC0'},
+      {label:'비교과',value:String(d.programs?.recognizedPoints ?? 0),total:d.programs?.requiredPoints ? `/ ${d.programs.requiredPoints}P` : 'P',pct:d.programs?.requiredPoints ? `${Math.min(100, Math.round(d.programs.recognizedPoints/d.programs.requiredPoints*100))}%` : '0%',color:'#B45309'}
+    ] : null;
+    const apiMissing=d?.academic?.missingRequiredCourses?.map((course)=>course.courseName) ?? null;
+    const apiSeniors=d?.seniors?.map((senior)=>({
+      name:senior.displayName,
+      info:`${senior.tracks.join(' · ')}${senior.career ? ` → ${senior.career}` : ''}`,
+      metricLabel:'좋아요',
+      metricValue:senior.likeCount,
+      img:ic('char_male.png')
+    })) ?? null;
+    const apiPrograms=d?.programs?.items?.map((item)=>({
+      dday:item.reason,
+      name:item.program.name,
+      points:item.program.points || (item.program.minPoints != null ? `${item.program.minPoints}~${item.program.maxPoints ?? item.program.minPoints}P` : '')
+    })) ?? null;
     return {
       slide: slides[i],
       next: () => { clearInterval(this.timer); this.timer = setInterval(() => this.setState({ i: (this.state.i + 1) % slides.length }), 5000); this.setState({ i: (i + 1) % slides.length }); },
       rank: (i+1)+' / '+slides.length,
       analyzed: '오늘 09:00 분석 · 로드맵·학사정보·알림 설정 기준',
       basis: slides[i].basis,
+      programAlerts: apiPrograms || [
+        {name:'겨울 AI Vibe Coding 특강',points:'45P',dday:'D-3'},
+        {name:'트랙연계 취업멘토링',points:'10~40P',dday:'D-7'}
+      ],
       groups: [
         { name:'계획하기', items:[{label:'로드맵',href:'/v2/roadmap',img:ic('obj_BLUEPRINT.png'),bg:'#EEF3FB'},{label:'과목 찾기',href:'/v2/courses',img:ic('obj_BOOK_STACK.png'),bg:'#EEF3FB'},{label:'선배 로드맵',href:'/v2/explore',img:ic('obj_PROJECT_BOARD.png'),bg:'#EEF3FB'}]},
         { name:'기록하기', items:[{label:'이수 입력',href:'/v2/record',img:ic('obj_WORKBOOK.png'),bg:'#E3F4EE'},{label:'글쓰기',href:'/v2/posts/write',img:ic('obj_SKETCHBOOK.png'),bg:'#E3F4EE'},{label:'내 방',href:'/v2/home',img:ic('obj_PHOTO_ALBUM.png'),bg:'#E3F4EE'}]},
         { name:'찾아보기', items:[{label:'비교과',href:'https://hsportal.hansung.ac.kr',img:ic('obj_EVENT_POSTER.png'),bg:'#FFF4D6'},{label:'공모전',href:'/v2/activities',img:ic('obj_TROPHY.png'),bg:'#FFF4D6'},{label:'자격증',href:'/v2/certs',img:ic('obj_LICENSE_FRAME.png'),bg:'#FFF4D6'},{label:'트랙 추천',href:'/v2/track',img:ic('obj_IDEA_BOARD.png'),bg:'#FFF4D6'}]}
       ],
-      stats: [
+      stats: apiStats || [
         {label:'졸업학점',value:'45',total:'/ 130',pct:'35%',color:'#003C8F'},
         {label:'이번 학기',value:'18',total:'학점',pct:'86%',color:'#2C82C9'},
         {label:'웹공학',value:'21',total:'/ 39',pct:'54%',color:'#003C8F'},
@@ -48,12 +83,14 @@ export default class MainLogic extends DCLogic {
       ],
       webReq: ['웹프레임워크1','웹서버프로그래밍','SW설계 및 테스트','웹프레임워크2','클라우드 컴퓨팅','웹공학 캡스톤디자인'].map((n,k)=>({name:n,bg:k<2?'#003C8F':'#EEF1F5',fg:k<2?'#FFFFFF':'#4B5563'})),
       bigReq: ['데이터베이스설계','빅데이터프로그래밍','인공지능','데이터마이닝','빅데이터 캡스톤디자인'].map((n,k)=>({name:n,bg:k<2?'#003C8F':'#EEF1F5',fg:k<2?'#FFFFFF':'#4B5563'})),
+      // TODO(API): 학사일정 API가 준비되면 이 목업 일정과 교차신청 배너를 응답 데이터로 대체하기.
+      crossApply: { title:'2027학년도 1학기 교차신청', deadline:'2월 12일(금) 마감', href:'/v2/track' },
       schedule: [
         {d:'D-7',name:'2026-2 성적 공개',date:'01.05',bg:'#E3F4EE',fg:'#0F7B6C',href:'/v2/record'},
         {d:'D-24',name:'장바구니 신청',date:'01.22',bg:'#FFF4D6',fg:'#92400E',href:'/v2/roadmap'},
         {d:'D-38',name:'2027-1 수강신청',date:'02.05',bg:'#EEF3FB',fg:'#003C8F',href:'/v2/courses'}
       ],
-      seniors: [
+      seniors: apiSeniors || [
         {name:'이도윤 선배',info:'웹공학 · 빅데이터 → 백엔드',fork:12,img:ic('char_male.png')},
         {name:'최지우 선배',info:'웹공학 · UX/UI → 프론트엔드',fork:8,img:ic('char_female.png')}
       ]

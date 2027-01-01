@@ -2,11 +2,22 @@
 // @ts-nocheck
 // 시안 화면 로직 (가짜 데이터). API 연결 시 renderVals 안의 데이터를 API 응답으로 바꾸면 돼요.
 import { DCLogic } from "../runtime";
+import { createPost, fetchUserPosts, liveApi } from "../api/v2Api";
+import { getAuthToken, getAuthUserId } from "../../pages/auth/authApi";
 
 export default class PostLogic extends DCLogic {
   constructor(p){ super(p); this.state = { cat: '전체', id: 0, writing: false, wc: '해커톤', wt: '', wb: '', ach: false, mine: [], liked: {} }; }
+  didMount(){
+    const userId=getAuthUserId();
+    if(liveApi && getAuthToken() && userId){
+      fetchUserPosts(userId)
+        .then((posts)=>this.setState({apiPosts:posts}))
+        .catch(()=>this.setState({apiError:true}));
+    }
+  }
   renderVals() {
     const B='/v2/', F=B+'char_female.png', M=B+'char_male.png';
+    const st=this.state;
     const col={수업:['#E3F4EE','#0F7B6C'],해커톤:['#EEF3FB','#003C8F'],공모전:['#FFF4D6','#92400E'],비교과:['#F1ECFA','#6D3FC0'],프로젝트:['#F3F4F6','#374151'],자격증:['#FCEDE2','#9A3412']};
     const P=[
       {cat:'자격증',title:'운전면허시험 후기 1편 · 필기',who:'김한성',track:'웹공학 · 빅데이터',char:F,date:'2026.12.27',obj:B+'obj_LICENSE_FRAME.png',objName:'자격증 액자',room:'/v2/home',sum:['방학 동안 운전면허 도전, 첫 단계 학과 시험','앱 문제은행 3일 풀이 후 92점 합격','다음 편은 기능 시험 후기'],tags:['운전면허','시리즈 1편'],body:'',blocks:[{type:'text',text:'방학 동안 운전면허를 따기로 했다. 첫 단계는 학과(필기) 시험. 앱으로 문제은행을 3일 동안 풀었다.'},{type:'photo',n:1,cap:'시험장 가는 길'},{type:'text',text:'문제는 생각보다 쉬웠지만 표지판 문제가 헷갈렸다. 결과는 92점으로 합격!'},{type:'photo',n:2,cap:'합격 문자 · 문제집'},{type:'quote',text:'다음 편: 기능 시험 (T자 코스에서 멈춘 이야기)'}]},
@@ -17,8 +28,18 @@ export default class PostLogic extends DCLogic {
       {cat:'해커톤',title:'교내 해커톤 24시간 후기',who:'이도윤 선배',track:'웹공학 · 빅데이터',char:M,date:'2024.11.03',obj:B+'obj_LAPTOP.png',objName:'노트북',room:'/v2/home/senior',sum:['공강 시간표 매칭 서비스 개발','처음으로 배포까지 완료','협업 툴 사용법을 익힘'],tags:['해커톤','배포'],body:'공강 시간표 매칭 서비스를 만들었다. 배포까지 한 건 처음이었는데, 밤새 서버 오류를 잡으면서 로그 보는 법을 배웠다.'},
       {cat:'자격증',title:'정보처리기사 필기 합격',who:'최지우 선배',track:'웹공학 · UX/UI',char:F,date:'2025.03.21',obj:B+'obj_LICENSE_FRAME.png',objName:'자격증 액자',room:'/v2/home/senior',sum:['3주 준비로 필기 합격','기출 5회독이 핵심','실기는 6월 응시 예정'],tags:['자격증','정보처리기사'],body:'3학년 1학기에 맞춰 준비했다. 전공 수업에서 배운 내용이 많이 나와서 생각보다 수월했다.'}
     ];
+    if (st.apiPosts?.length) {
+      const apiPosts=st.apiPosts.map((p)=>{
+        return {
+          cat:p.categoryLabel,title:p.title,who:'김한성',track:'',char:F,
+          date:p.createdAt?.slice(0,10).replaceAll('-','.')||'',obj:B+'obj_PROJECT_BOARD.png',objName:'프로젝트 보드',
+          room:'/v2/home',sum:p.aiSummary?[p.aiSummary]:[p.content?.slice(0,120)||''],
+          tags:[p.categoryLabel],body:p.content||'',blocks:null
+        };
+      });
+      P.unshift(...apiPosts);
+    }
     const OBJ={수업:['책 더미','obj_BOOK_STACK.png'],해커톤:['노트북','obj_LAPTOP.png'],공모전:['참가 명찰','obj_ENTRY_BADGE.png','트로피','obj_TROPHY.png'],자격증:['문제집','obj_WORKBOOK.png','자격증 액자','obj_LICENSE_FRAME.png'],비교과:['활동 배지','obj_ACTIVITY_BADGE.png'],프로젝트:['프로젝트 보드','obj_PROJECT_BOARD.png']};
-    const st=this.state;
     const ob=OBJ[st.wc], big=st.ach&&ob.length>2, objName=big?ob[2]:ob[0], objImg=B+(big?ob[3]:ob[1]);
     P.unshift(...st.mine);
     const cats=['전체','수업','해커톤','공모전','자격증','비교과','프로젝트'];
@@ -37,7 +58,23 @@ export default class PostLogic extends DCLogic {
       wTitle:st.wt, wBody:st.wb, setTitle:(e)=>this.setState({wt:e.target.value}), setBody:(e)=>this.setState({wb:e.target.value}),
       wObj:objImg, wObjName:objName,
       toggleAch:()=>this.setState({ach:!st.ach}), achLabel:ob.length>2?(st.ach?(st.wc==='공모전'?'수상함':'합격함'):(st.wc==='공모전'?'수상 안 함':'합격 전')):'해당 없음', achBg:st.ach?'#003C8F':'#F3F4F6', achFg:st.ach?'#FFFFFF':'#4B5563',
-      submit:()=>{const t=st.wt.trim()||'제목 없는 글'; const np={cat:st.wc,title:t,who:'김한성',track:'웹공학 · 빅데이터',char:F,date:'방금',obj:objImg,objName,room:'/v2/home',sum:sumOf(st.wb),tags:[st.wc,'새 글'],body:st.wb||'내용 없음'}; this.setState({mine:[np].concat(st.mine),writing:false,wt:'',wb:'',ach:false,id:0,cat:'전체'});},
+      submit:async ()=>{
+        const t=st.wt.trim()||'제목 없는 글';
+        const np={cat:st.wc,title:t,who:'김한성',track:'웹공학 · 빅데이터',char:F,date:'방금',obj:objImg,objName,room:'/v2/home',sum:sumOf(st.wb),tags:[st.wc,'새 글'],body:st.wb||'내용 없음'};
+        if(liveApi && getAuthToken()){
+          const categoryMap={수업:'CLASS',해커톤:'HACKATHON',공모전:'CONTEST',자격증:'CERTIFICATE',비교과:'EXTRACURRICULAR',프로젝트:'PROJECT'};
+          try{
+            await createPost({category:categoryMap[st.wc],title:t,content:st.wb||'내용 없음',achieved:st.ach,visibility:'PUBLIC'});
+            const userId=getAuthUserId();
+            if(userId) this.setState({apiPosts:await fetchUserPosts(userId)});
+          }catch{
+            this.setState({mine:[np].concat(st.mine)});
+          }
+        }else{
+          this.setState({mine:[np].concat(st.mine)});
+        }
+        this.setState({writing:false,wt:'',wb:'',ach:false,id:0,cat:'전체'});
+      },
       cats: cats.map(c=>{const on=c===this.state.cat;return {label:c,bg:on?'#111827':'#FFFFFF',fg:on?'#FFFFFF':'#4B5563',border:on?'1px solid #111827':'1px solid #E5E9F0',go:()=>this.setState({cat:c})};}),
       list: list.map(p=>({...p,...LK(p.i),bg:col[p.cat][0],fg:col[p.cat][1],border:p.i===this.state.id?'2px solid #2C82C9':'1px solid #E5E9F0',pick:()=>this.setState({id:p.i})})),
       cur

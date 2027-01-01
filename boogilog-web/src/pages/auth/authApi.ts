@@ -2,6 +2,8 @@ export const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? "").trim().repla
 export const liveApi = Boolean(apiBaseUrl);
 
 const tokenKey = "boogilog-auth-token";
+const userIdKey = "boogilog-auth-user-id";
+const displayNameKey = "boogilog-auth-display-name";
 
 export function getAuthToken(): string | null {
   return sessionStorage.getItem(tokenKey)?.trim() || null;
@@ -9,6 +11,18 @@ export function getAuthToken(): string | null {
 
 export function clearAuthToken() {
   sessionStorage.removeItem(tokenKey);
+  sessionStorage.removeItem(userIdKey);
+  sessionStorage.removeItem(displayNameKey);
+}
+
+export function getAuthUserId(): number | null {
+  const value = sessionStorage.getItem(userIdKey);
+  const parsed = value ? Number(value) : NaN;
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+export function getAuthDisplayName(): string | null {
+  return sessionStorage.getItem(displayNameKey)?.trim() || null;
 }
 
 export async function login(email: string, password: string) {
@@ -28,4 +42,6 @@ export async function login(email: string, password: string) {
     throw new Error("로그인 응답에 인증 토큰이 없어요.");
   }
   sessionStorage.setItem(tokenKey, data.token.trim());
+  if (typeof data.userId === "number") sessionStorage.setItem(userIdKey, String(data.userId));
+  if (typeof data.displayName === "string") sessionStorage.setItem(displayNameKey, data.displayName);
 }

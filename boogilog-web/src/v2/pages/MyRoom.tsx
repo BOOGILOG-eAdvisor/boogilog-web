@@ -124,8 +124,13 @@ export default function MyRoomPage() {
               </div>
               {v.isHome ? (<>
                 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                  <div onPointerMove={v.move} onPointerUp={v.up} onPointerLeave={v.up} style={{ position: "relative", width: "760px", maxWidth: "100%", height: "420px", border: v.roomBorder, borderRadius: "8px", overflow: "hidden", background: "#FAF7F4", touchAction: "none" }}>
-                    <svg width="760" height="420" viewBox="0 0 760 420" aria-hidden="true" style={{ position: "absolute", left: "0", top: "0" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                    <b style={{ fontSize: "14px" }}>부기룸</b>
+                    <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.editing ? "저장 후 게시물이 연결된 오브젝트를 눌러 미리볼 수 있어요." : "게시물이 연결된 오브젝트를 올리거나 눌러 내용을 확인하세요."}</span>
+                  </div>
+                  <div data-boogi-room style={{ position: "relative", width: "760px", maxWidth: "100%", height: "420px", overflow: "visible" }}>
+                    <div onPointerMove={v.move} onPointerUp={v.up} onPointerLeave={v.up} style={{ position: "relative", width: "100%", height: "100%", border: v.roomBorder, borderRadius: "8px", overflow: "hidden", background: "#FAF7F4", touchAction: "none" }}>
+                      <svg width="760" height="420" viewBox="0 0 760 420" aria-hidden="true" style={{ position: "absolute", left: "0", top: "0" }}>
                       <polygon points="0,0 380,0 380,170 0,276" fill="#F4F6FA" />
                       <polygon points="380,0 760,0 760,276 380,170" fill="#EEF1F7" />
                       <polygon points="0,276 380,170 760,276 760,420 0,420" fill="#FAF7F4" />
@@ -134,13 +139,13 @@ export default function MyRoomPage() {
                         <line x1="0" y1="276" x2="380" y2="170" />
                         <line x1="380" y1="170" x2="760" y2="276" />
                       </g>
-                    </svg>
-                    <img src="/v2/base_bookshelf.webp" alt="책장" style={{ position: "absolute", left: "120px", top: "8px", width: "165px", pointerEvents: "none" }} />
-                    <img src="/v2/base_desk.webp" alt="책상" style={{ position: "absolute", left: "420px", top: "70px", width: "320px", pointerEvents: "none" }} />
-                    <img src="/v2/char_female.png" alt="내 캐릭터" style={{ position: "absolute", left: "470px", top: "252px", width: "78px", pointerEvents: "none" }} />
-                    {(v.placed ?? []).map((o: any, i_o: number) => (
+                      </svg>
+                      <img src="/v2/base_bookshelf.webp" alt="책장" style={{ position: "absolute", left: "120px", top: "8px", width: "165px", pointerEvents: "none" }} />
+                      <img src="/v2/base_desk.webp" alt="책상" style={{ position: "absolute", left: "420px", top: "70px", width: "320px", pointerEvents: "none" }} />
+                      <img src="/v2/char_female.png" alt="내 캐릭터" style={{ position: "absolute", left: "470px", top: "252px", width: "78px", pointerEvents: "none" }} />
+                      {(v.placed ?? []).map((o: any, i_o: number) => (
                       <Fragment key={i_o}>
-                        <button onPointerDown={o.down} onClick={o.pick} aria-label={o.label} style={{ position: "absolute", left: o.x, top: o.y, width: o.w, padding: "0", border: "none", background: "none", outline: o.ring, outlineOffset: "3px", borderRadius: "6px", cursor: o.cursor }}>
+                        <button onPointerDown={o.down} onClick={o.pick} onMouseEnter={o.hover} onMouseLeave={o.leave} onFocus={o.hover} onBlur={o.leave} aria-label={`${o.label} 게시물 미리보기`} title={`${o.label} 게시물 미리보기`} style={{ position: "absolute", left: o.x, top: o.y, width: o.w, padding: "0", border: "none", background: "none", outline: o.ring, outlineOffset: "3px", borderRadius: "6px", cursor: o.cursor, filter: o.active ? "drop-shadow(0 0 5px rgba(44,130,201,.8))" : "none" }}>
                           <img src={o.img} alt="" draggable="false" style={{ display: "block", width: "100%", transform: o.flip, pointerEvents: "none" }} />
                         </button>
                       </Fragment>
@@ -164,6 +169,13 @@ export default function MyRoomPage() {
                       </div>
                     </>) : null}
                   </div>
+                  {v.tip && <div onMouseEnter={v.tip.keep} onMouseLeave={v.tip.leave} style={{ position: "absolute", left: v.tip.position?.left, top: v.tip.position?.top, width: v.tip.position?.width || "250px", maxHeight: v.tip.position?.maxHeight || "190px", overflowY: "auto", zIndex: 20, background: "#FFFFFF", border: "1px solid #D9DEE6", borderRadius: "12px", padding: "12px 14px", boxShadow: "0 6px 18px rgba(0,22,79,.14)", display: "flex", flexDirection: "column", gap: "6px" }}>
+                    <span style={{ fontSize: "11px", color: "#6B7280" }}>{v.tip.category}{v.tip.date ? ` · ${v.tip.date}` : ""}</span>
+                    <b style={{ fontSize: "14px", color: "#111827" }}>{v.tip.title}</b>
+                    <span style={{ fontSize: "12px", color: "#374151", lineHeight: "1.5" }}>{v.tip.summary}</span>
+                    <Go href="/v2/posts" style={{ alignSelf: "flex-end", fontSize: "12px", fontWeight: "700", color: "#003C8F" }}>게시글 보기</Go>
+                  </div>}
+                </div>
                   {v.editing ? (<>
                     <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "12px 14px", display: "flex", flexDirection: "column", gap: "10px" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>

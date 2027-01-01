@@ -2,9 +2,18 @@
 // @ts-nocheck
 // 시안 화면 로직 (가짜 데이터). API 연결 시 renderVals 안의 데이터를 API 응답으로 바꾸면 돼요.
 import { DCLogic } from "../runtime";
+import { fetchMinihomes, liveApi } from "../api/v2Api";
+import { getAuthToken } from "../../pages/auth/authApi";
 
 export default class ExploreLogic extends DCLogic {
-  constructor(p){ super(p); this.state = { tr: '전체', sort: 'fork', q: '' }; }
+  constructor(p){ super(p); this.state = { tr: '전체', sort: 'likes', q: '' }; }
+  didMount(){
+    if (liveApi && getAuthToken()) {
+      fetchMinihomes(undefined, "likes")
+        .then((cards) => this.setState({ apiHomes: cards }))
+        .catch(() => this.setState({ apiError: true }));
+    }
+  }
   renderVals() {
     const B='/v2/', M=B+'char_male.png', F=B+'char_female.png';
     const IMG={TROPHY:'obj_TROPHY.png',LAPTOP:'obj_LAPTOP.png',BOOK_STACK:'obj_BOOK_STACK.png',RESULT_STAND:'obj_RESULT_STAND.png',PHOTO_ALBUM:'obj_PHOTO_ALBUM.png',SKETCHBOOK:'obj_SKETCHBOOK.png',LICENSE_FRAME:'obj_LICENSE_FRAME.png',IDEA_BOARD:'obj_IDEA_BOARD.png',WORKBOOK:'obj_WORKBOOK.png',EVENT_POSTER:'obj_EVENT_POSTER.png',PROJECT_BOARD:'obj_PROJECT_BOARD.png',ACTIVITY_BADGE:'obj_ACTIVITY_BADGE.png'};
@@ -20,13 +29,25 @@ export default class ExploreLogic extends DCLogic {
       {name:'오수빈 선배',year:'23학번',track:'UX/UI · 모바일',tags:['UX/UI','모바일'],career:'UX 디자이너',img:F,types:['SKETCHBOOK','PHOTO_ALBUM','EVENT_POSTER'],fork:3,visit:410,wallL:'#F4F6FA',wallR:'#EEF1F7'}
     ].map((h,i)=>({...h,placed:place(h.types),count:h.types.length,badge:['우수 졸업생','교수 추천','','','',''][i],hasBadge:i<2}));
     const s=this.state, q=s.q.trim();
-    let list=H.filter(h=>(s.tr==='전체'||h.tags.includes(s.tr))&&(!q||h.name.includes(q)||h.career.includes(q)||h.track.includes(q)));
-    list=list.slice().sort((a,b)=>s.sort==='fork'?b.fork-a.fork:b.visit-a.visit);
+    const apiHomes=s.apiHomes?.map((h,i)=>{
+      const track=[h.track1,h.track2].filter(Boolean).join(' · ');
+      const tags=[h.track1,h.track2].filter(Boolean);
+      return {
+        userId:h.userId,name:h.displayName,year:h.currentGrade ? `${h.currentGrade}학년` : '',track,
+        tags,bio:h.bio||'',img:i%2===0?M:F,types:[],placed:[],likes:h.likeCount,
+        visit:h.totalVisits,stats:[{label:'게시글',value:h.postCount},{label:'좋아요',value:h.likeCount},{label:'방문',value:h.totalVisits}],
+        wallL:'#F4F6FA',wallR:'#EEF1F7',
+        badge:'',hasBadge:false
+      };
+    });
+    const source=apiHomes ?? H;
+    let list=source.filter(h=>(s.tr==='전체'||h.tags.includes(s.tr))&&(!q||h.name.includes(q)||String(h.career||'').includes(q)||String(h.bio||'').includes(q)||h.track.includes(q)));
+    list=list.slice().sort((a,b)=>s.sort==='likes'?(b.likes??b.fork)-(a.likes??a.fork):b.visit-a.visit);
     const chip=(label,on,go)=>({label,go,bg:on?'#111827':'#FFFFFF',fg:on?'#FFFFFF':'#4B5563',border:on?'1px solid #111827':'1px solid #E5E9F0'});
     return {
       q:s.q, setQ:(e)=>this.setState({q:e.target.value}),
       tracks:['전체','웹공학','빅데이터','모바일','AI','UX/UI'].map(t=>chip(t,t===s.tr,()=>this.setState({tr:t}))),
-      sorts:[['fork','많이 가져간 순'],['visit','방문 많은 순']].map(([k,l])=>chip(l,k===s.sort,()=>this.setState({sort:k}))),
+      sorts:[['likes','좋아요 많은 순'],['visit','방문 많은 순']].map(([k,l])=>chip(l,k===s.sort,()=>this.setState({sort:k}))),
       homes:list.map(h=>({...h,same:h.tags.includes('웹공학')&&h.tags.includes('빅데이터')})),
       none:list.length===0
     };

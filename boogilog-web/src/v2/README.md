@@ -51,3 +51,26 @@ didMount() {
 ```
 
 로그인 토큰은 기존 `src/pages/auth/authApi.ts`의 `login()`, `getAuthToken()`을 그대로 쓰면 돼요.
+
+## 현재 v2 API 연동
+
+- 공통 클라이언트: `src/v2/api/v2Api.ts`
+- 인증: `POST /auth/login` 응답의 `token`을 `sessionStorage`에 저장하고 모든 인증 요청에 `Authorization: Bearer {token}`을 보냅니다.
+- 메인: `GET /me/dashboard`
+- 내 부기홈: `GET /users/{userId}/minihome`
+- 부기홈 탐색: `GET /minihomes`
+- 선배 부기홈: `GET /users/{userId}/minihome`
+- 게시글 목록: `GET /users/{userId}/posts`
+- 게시글 등록: `POST /posts`
+- 부기홈 좋아요: `POST /users/{userId}/like`, 취소는 `DELETE /users/{userId}/like`
+- 헤더 알림(`/me/notifications`), 메인 배너(`/me/banners`), 학사일정(`/academic-calendar`) API는 준비됐지만 v2 화면에는 아직 연결하지 않아 목업으로 표시합니다. 알림 읽음 상태도 현재 사용자별 `sessionStorage`에만 저장됩니다.
+- 목표, 소개글·BGM, 공개 설정, 질문함, 게시글 좋아요·정렬 API도 백엔드에 있지만 v2 화면은 아직 목업입니다.
+- 내 부기홈과 선배 부기홈에서 게시물이 연결된 오브젝트를 hover 또는 클릭하면 게시물 미리보기가 나옵니다.
+
+로컬에서 실행하려면 프론트 루트에 다음 환경변수를 설정합니다.
+
+```env
+VITE_API_BASE_URL=http://localhost:8080/api
+```
+
+이 값이 없으면 기존 시안용 목업 데이터로 동작합니다. 백엔드 기본 CORS 대상은 `http://localhost:5173`입니다.

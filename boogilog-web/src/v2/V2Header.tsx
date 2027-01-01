@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Go } from "./Go";
+import { getAuthDisplayName, getAuthUserId, clearAuthToken } from "../pages/auth/authApi";
 
 const NAV = [
   { to: "/v2/roadmap", label: "로드맵", login: true },
@@ -8,17 +10,16 @@ const NAV = [
   { to: "/v2/posts", label: "게시글", login: false },
 ];
 
-// TODO(API): 알림 목록 API(/me/notifications)로 바꾸기
+// TODO(API): GET /me/notifications와 단건·전체 읽음 처리 API가 생기면 이 목업 상태를 서버 데이터로 교체하기.
 const NOTIFICATIONS = [
-  { kind: "비교과", text: "겨울 AI Vibe Coding 특강 마감 D-3", when: "10분 전", to: "https://hsportal.hansung.ac.kr", unread: true },
-  { kind: "질문함", text: "\"빅데이터 트랙 2학년 때 뭐부터 들었어?\"", when: "1시간 전", to: "/v2/home", unread: true },
-  { kind: "목표", text: "SQLD 합격 D-69 · 진도 70%", when: "오늘", to: "/v2/home", unread: true },
-  { kind: "학사일정", text: "2026-2 성적 공개 D-7", when: "어제", to: "/v2/record", unread: false },
-  { kind: "좋아요", text: "학식 메뉴 알림 웹 프로젝트 ♥ 21", when: "어제", to: "/v2/posts", unread: false },
-  { kind: "학사일정", text: "교차신청 마감 02.12", when: "12.27", to: "/v2/roadmap", unread: false },
-  { kind: "질문함", text: "이도윤 선배 답변 도착", when: "12.24", to: "/v2/home/senior", unread: false },
+  { id: "program-1", kind: "비교과", text: "겨울 AI Vibe Coding 특강 마감 D-3", when: "10분 전", to: "https://hsportal.hansung.ac.kr", unread: true },
+  { id: "question-1", kind: "질문함", text: "\"빅데이터 트랙 2학년 때 뭐부터 들었어?\"", when: "1시간 전", to: "/v2/home", unread: true },
+  { id: "goal-1", kind: "목표", text: "SQLD 합격 D-69 · 진도 70%", when: "오늘", to: "/v2/home", unread: true },
+  { id: "calendar-1", kind: "학사일정", text: "2026-2 성적 공개 D-7", when: "어제", to: "/v2/record", unread: false },
+  { id: "like-1", kind: "좋아요", text: "학식 메뉴 알림 웹 프로젝트 ♥ 21", when: "어제", to: "/v2/posts", unread: false },
+  { id: "calendar-2", kind: "학사일정", text: "교차신청 마감 02.12", when: "12.27", to: "/v2/roadmap", unread: false },
+  { id: "question-2", kind: "질문함", text: "이도윤 선배 답변 도착", when: "12.24", to: "/v2/home/senior", unread: false },
 ];
-
 const popup = {
   position: "absolute" as const,
   right: 0,
@@ -33,16 +34,33 @@ const popup = {
 type Props = { variant?: "user" | "guest" | "bare"; active?: string };
 
 export default function V2Header({ variant = "user", active = "" }: Props) {
-  const unread = NOTIFICATIONS.filter((n) => n.unread).length;
+  const readNotificationsKey = `boogilog-v2-notification-read-ids:${getAuthUserId() ?? "mock"}`;
+  const [notifications, setNotifications] = useState(() => {
+    const readIds = new Set(sessionStorage.getItem(readNotificationsKey)?.split(",") ?? []);
+    return NOTIFICATIONS.map((notification) => ({
+      ...notification,
+      unread: notification.unread && !readIds.has(notification.id),
+    }));
+  });
+  const unread = notifications.filter((n) => n.unread).length;
+  const displayName = getAuthDisplayName() || "김한성";
+  const markAllRead = () => {
+    const next = notifications.map((notification) => ({ ...notification, unread: false }));
+    sessionStorage.setItem(readNotificationsKey, next.map((notification) => notification.id).join(","));
+    setNotifications(next);
+  };
+  const markRead = (id: string) => {
+    const next = notifications.map((notification) =>
+      notification.id === id ? { ...notification, unread: false } : notification,
+    );
+    sessionStorage.setItem(readNotificationsKey, next.filter((notification) => !notification.unread).map((notification) => notification.id).join(","));
+    setNotifications(next);
+  };
   return (
     <header style={{ background: "#FFFFFF", borderBottom: "1px solid #E5E9F0" }}>
       <div style={{ maxWidth: 1240, margin: "0 auto", padding: "0 24px", height: 72, display: "flex", alignItems: "center", gap: 32, flexWrap: "wrap" }}>
         <Go href={variant === "user" ? "/v2" : "/v2/guest"} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ fontSize: 22, fontWeight: 900, color: "#003C8F" }}>HSU</span>
-          <span style={{ display: "flex", flexDirection: "column", lineHeight: 1.1 }}>
-            <span style={{ fontSize: 14, fontWeight: 900, color: "#003C8F" }}>한성대학교</span>
-            <span style={{ fontSize: 8, fontWeight: 500, color: "#003C8F", letterSpacing: 1 }}>HANSUNG UNIVERSITY</span>
-          </span>
+          <img src="/images/hsu-logo.png" alt="한성대학교" style={{ height: 33, maxWidth: 180, objectFit: "contain" }} />
           <span style={{ width: 1, height: 22, background: "#D1D5DB" }} />
           <span style={{ fontSize: 13, fontWeight: 700, color: "#003C8F", letterSpacing: 1 }}>e-ADVISOR</span>
         </Go>
@@ -81,11 +99,11 @@ export default function V2Header({ variant = "user", active = "" }: Props) {
                 <div style={{ display: "flex", alignItems: "center", padding: "12px 14px", borderBottom: "1px solid #E5E9F0" }}>
                   <b style={{ fontSize: 14 }}>알림</b>
                   <span style={{ flex: 1 }} />
-                  <span style={{ fontSize: 12, color: "#003C8F", fontWeight: 700 }}>모두 읽음</span>
+                  <button type="button" onClick={markAllRead} disabled={unread === 0} style={{ border: 0, background: "none", padding: 0, fontSize: 12, color: unread ? "#003C8F" : "#9CA3AF", fontWeight: 700, cursor: unread ? "pointer" : "default" }}>모두 읽음</button>
                 </div>
                 <div style={{ maxHeight: 300, overflowY: "auto" }}>
-                  {NOTIFICATIONS.map((n, i) => (
-                    <Go key={i} href={n.to} style={{ display: "flex", gap: 10, padding: "10px 14px", borderBottom: "1px solid #F0F2F5", background: n.unread ? "#F4F8FE" : "#FFFFFF" }}>
+                  {notifications.map((n) => (
+                    <Go key={n.id} href={n.to} onClick={() => markRead(n.id)} style={{ display: "flex", gap: 10, padding: "10px 14px", borderBottom: "1px solid #F0F2F5", background: n.unread ? "#F4F8FE" : "#FFFFFF" }}>
                       <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 700, padding: "2px 7px", borderRadius: 8, background: "#EEF3FB", color: "#003C8F", height: "fit-content" }}>{n.kind}</span>
                       <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2 }}>
                         <span style={{ fontSize: 13, color: "#111827" }}>{n.text}</span>
@@ -100,14 +118,14 @@ export default function V2Header({ variant = "user", active = "" }: Props) {
             <details style={{ position: "relative" }}>
               <summary style={{ listStyle: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#4B5563" }}>
                 <img src="/v2/char_female.png" alt="내 캐릭터" style={{ width: 22, height: 42, objectFit: "contain" }} />
-                김한성
+                {displayName}
                 <span style={{ fontSize: 10, color: "#9CA3AF" }}>▼</span>
               </summary>
               <div style={{ ...popup, top: 50, width: 180, borderRadius: 12, display: "flex", flexDirection: "column" }}>
                 <span style={{ padding: "12px 14px 8px", fontSize: 12, color: "#6B7280" }}>25학번 · 웹공학 · 빅데이터</span>
                 <Go href="/v2/home" style={{ padding: "10px 14px", fontSize: 14, color: "#111827", borderTop: "1px solid #F0F2F5" }}>내 부기홈 보기</Go>
                 <Go href="/v2/home" style={{ padding: "10px 14px", fontSize: 14, color: "#111827", borderTop: "1px solid #F0F2F5" }}>설정</Go>
-                <Go href="/v2/login" style={{ padding: "10px 14px", fontSize: 14, color: "#B91C1C", borderTop: "1px solid #F0F2F5" }}>로그아웃</Go>
+                <Go href="/v2/login" onClick={clearAuthToken} style={{ padding: "10px 14px", fontSize: 14, color: "#B91C1C", borderTop: "1px solid #F0F2F5" }}>로그아웃</Go>
               </div>
             </details>
           </div>

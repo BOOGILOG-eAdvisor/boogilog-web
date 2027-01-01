@@ -39,7 +39,7 @@ export default function ExplorePage() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "16px" }}>
           {(v.homes ?? []).map((h: any, i_h: number) => (
             <Fragment key={i_h}>
-              <Go href="/v2/home/senior" style={{ background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "18px", overflow: "hidden", display: "flex", flexDirection: "column" }}>
+              <Go href={h.userId ? `/v2/home/senior?userId=${h.userId}` : "/v2/home/senior"} style={{ background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "18px", overflow: "hidden", display: "flex", flexDirection: "column" }}>
                 <div aria-hidden="true" style={{ position: "relative", width: "100%", height: "200px", overflow: "hidden", background: "#FAF7F4", borderBottom: "1px solid #E5E9F0" }}>
                   <div style={{ position: "absolute", left: "50%", top: "0", width: "760px", height: "420px", marginLeft: "-380px", transform: "scale(0.476)", transformOrigin: "50% 0" }}>
                     <svg width="760" height="420" viewBox="0 0 760 420" style={{ position: "absolute", left: "0", top: "0" }}>
@@ -73,7 +73,7 @@ export default function ExplorePage() {
                     </span>
                   </div>
                   <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-                    <span style={{ fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: "#FFF4D6", color: "#92400E" }}>{h.career}</span>
+                    {h.career && <span style={{ fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: "#FFF4D6", color: "#92400E" }}>{h.career}</span>}
                     {h.hasBadge ? (<>
                       <span style={{ fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: "#FFFFFF", border: "1px solid #F5D98E", color: "#92400E" }}>{h.badge}</span>
                     </>) : null}
@@ -81,10 +81,11 @@ export default function ExplorePage() {
                       <span style={{ fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: "#003C8F", color: "#FFFFFF" }}>같은 트랙</span>
                     </>) : null}
                   </div>
+                  {h.bio && <span style={{ fontSize: "12px", color: "#6B7280", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{h.bio}</span>}
                   <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", color: "#4B5563" }}>
-                    <span>물건 {h.count}</span>
-                    <span>가져감 {h.fork}</span>
-                    <span>방문 {h.visit}</span>
+                    {(h.stats ?? [{label:"물건",value:h.count},{label:"가져감",value:h.fork},{label:"방문",value:h.visit}]).map((stat: any, i_stat: number) => (
+                      <span key={i_stat}>{stat.label} {stat.value}</span>
+                    ))}
                   </div>
                 </div>
               </Go>

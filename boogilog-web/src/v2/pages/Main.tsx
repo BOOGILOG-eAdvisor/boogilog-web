@@ -128,16 +128,14 @@ export default function MainPage() {
                 <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>비교과 알림</h2>
                 <Go href="/v2/programs" style={{ fontSize: "13px", color: "#003C8F", fontWeight: "500" }}>전체</Go>
               </div>
-              <Go href="/v2/programs" style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-                <span style={{ fontSize: "12px", fontWeight: "700", padding: "5px 8px", borderRadius: "10px", background: "#FDE7DA", color: "#9A3412" }}>D-3</span>
-                <span style={{ flex: "1", fontSize: "14px", fontWeight: "500" }}>겨울 AI Vibe Coding 특강</span>
-                <span style={{ fontSize: "12px", color: "#6B7280" }}>45P</span>
-              </Go>
-              <Go href="/v2/programs" style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-                <span style={{ fontSize: "12px", fontWeight: "700", padding: "5px 8px", borderRadius: "10px", background: "#FDE7DA", color: "#9A3412" }}>D-7</span>
-                <span style={{ flex: "1", fontSize: "14px", fontWeight: "500" }}>트랙연계 취업멘토링</span>
-                <span style={{ fontSize: "12px", color: "#6B7280" }}>10~40P</span>
-              </Go>
+              {(v.programAlerts ?? []).map((program: any, i_program: number) => (
+                <Fragment key={i_program}>
+                  <Go href="/v2/programs" style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+                    <span style={{ flex: "1", fontSize: "14px", fontWeight: "500" }}>{program.name}</span>
+                    <span style={{ fontSize: "12px", color: "#6B7280" }}>{program.points}</span>
+                  </Go>
+                </Fragment>
+              ))}
             </section>
             <section style={{ background: "#FFFFFF", borderRadius: "20px", border: "1px solid #E5E9F0", padding: "22px 24px", display: "flex", flexDirection: "column", gap: "12px" }}>
               <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>다가오는 일정</h2>
@@ -166,7 +164,7 @@ export default function MainPage() {
                       <span style={{ fontSize: "14px", fontWeight: "700" }}>{p.name}</span>
                       <span style={{ fontSize: "12px", color: "#6B7280" }}>{p.info}</span>
                     </span>
-                    <span style={{ fontSize: "12px", fontWeight: "700", color: "#003C8F" }}>Fork {p.fork}</span>
+                    <span style={{ fontSize: "12px", fontWeight: "700", color: "#003C8F" }}>{p.metricLabel ?? "Fork"} {p.metricValue ?? p.fork}</span>
                   </Go>
                 </Fragment>
               ))}
@@ -179,6 +177,15 @@ export default function MainPage() {
             <span style={{ flex: "1" }}></span>
             <Go href="https://www.hansung.ac.kr" style={{ fontSize: "13px", color: "#003C8F", fontWeight: "700" }}>학교 학사일정</Go>
           </div>
+          <div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap", padding: "14px 16px", borderRadius: "14px", background: "#FFF7E6", border: "1px solid #F3D28B" }}>
+            <span style={{ fontSize: "12px", fontWeight: "800", color: "#92400E", background: "#FDE7DA", padding: "5px 9px", borderRadius: "9px" }}>신청 마감 안내</span>
+            <span style={{ flex: "1", minWidth: "180px", display: "flex", flexDirection: "column", gap: "3px" }}>
+              <b style={{ fontSize: "14px", color: "#78350F" }}>{v.crossApply.title}</b>
+              <span style={{ fontSize: "12px", color: "#92400E" }}>{v.crossApply.deadline} · 신청 전 트랙을 비교해 보세요.</span>
+            </span>
+            <Go href={v.crossApply.href} style={{ background: "#92400E", color: "#FFFFFF", fontSize: "13px", fontWeight: "700", padding: "9px 13px", borderRadius: "9px" }}>트랙 비교하기</Go>
+          </div>
+          {/* TODO(API): 학사일정 API가 준비되면 1·2월 고정 날짜를 응답 데이터로 대체하기. */}
           <div style={{ display: "flex", gap: "28px", flexWrap: "wrap" }}>
             <div style={{ flex: "1 1 420px", display: "flex", flexDirection: "column", gap: "8px" }}>
               <b style={{ fontSize: "14px" }}>2027.01</b>
