@@ -9,7 +9,7 @@ export default function LoginPage() {
   const v: any = useLogic(LoginLogic);
   return (
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>
-      <V2Header variant="bare" active="" />
+      <V2Header mock={v.mockData} variant="bare" active="" />
       <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "28px 24px 64px", display: "flex", flexDirection: "column", gap: "18px" }}>
         <div style={{ display: "flex", gap: "0", flexWrap: "wrap", background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "24px", overflow: "hidden", maxWidth: "1000px", width: "100%", margin: "24px auto 0" }}>
           <div style={{ flex: "1 1 380px", background: "#EEF3FB", padding: "44px 40px", display: "flex", flexDirection: "column", gap: "14px" }}>
@@ -30,7 +30,7 @@ export default function LoginPage() {
             <label htmlFor="lpw" style={{ fontSize: "13px", fontWeight: "700", color: "#374151" }}>비밀번호</label>
             <input id="lpw" type="password" value={v.pw} onChange={v.setPw} placeholder="비밀번호" style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "13px 14px", fontFamily: "inherit", fontSize: "15px" }} />
             {v.err ? (<>
-              <span style={{ fontSize: "13px", color: "#B91C1C" }}>이메일 또는 비밀번호를 확인해 주세요.</span>
+              <span style={{ fontSize: "13px", color: "#B91C1C" }}>{v.err}</span>
             </>) : null}
             <button onClick={v.toggleKeep} style={{ alignSelf: "flex-start", display: "flex", gap: "8px", alignItems: "center", border: "none", background: "none", fontSize: "13px", color: "#374151", padding: "0" }}>
               <span style={{ width: "16px", height: "16px", borderRadius: "4px", border: "1px solid #9CA3AF", background: v.keepBg, color: "#FFFFFF", fontSize: "11px", display: "flex", alignItems: "center", justifyContent: "center" }}>{v.keepMark}</span>로그인 유지

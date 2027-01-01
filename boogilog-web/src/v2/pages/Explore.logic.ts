@@ -1,20 +1,19 @@
 /* eslint-disable */
 // @ts-nocheck
 // 시안 화면 로직 (가짜 데이터). API 연결 시 renderVals 안의 데이터를 API 응답으로 바꾸면 돼요.
-import { DCLogic } from "../runtime";
+import { ReadLogic } from "../api/ReadLogic";
 import { fetchMinihomes, liveApi } from "../api/v2Api";
 import { getAuthToken } from "../../pages/auth/authApi";
 
-export default class ExploreLogic extends DCLogic {
+export default class ExploreLogic extends ReadLogic {
   constructor(p){ super(p); this.state = { tr: '전체', sort: 'likes', q: '', apiLoading:liveApi&&!!getAuthToken() }; }
   didMount(){
     if (liveApi && getAuthToken()) {
-      fetchMinihomes(undefined, "likes")
-        .then((cards) => this.setState({ apiHomes: cards,apiLoading:false }))
-        .catch((error) => this.setState({ apiError: error instanceof Error?error.message:'부기홈 목록을 불러오지 못했습니다.',apiLoading:false }));
+      return this.loadScreen(async()=>({apiHomes:await fetchMinihomes(undefined, "likes")}));
     }
   }
   renderVals() {
+    const apiEnabled=liveApi&&!this.state.fallback;
     const B='/v2/', M=B+'char_male.png', F=B+'char_female.png';
     const IMG={TROPHY:'obj_TROPHY.png',LAPTOP:'obj_LAPTOP.png',BOOK_STACK:'obj_BOOK_STACK.png',RESULT_STAND:'obj_RESULT_STAND.png',PHOTO_ALBUM:'obj_PHOTO_ALBUM.png',SKETCHBOOK:'obj_SKETCHBOOK.png',LICENSE_FRAME:'obj_LICENSE_FRAME.png',IDEA_BOARD:'obj_IDEA_BOARD.png',WORKBOOK:'obj_WORKBOOK.png',EVENT_POSTER:'obj_EVENT_POSTER.png',PROJECT_BOARD:'obj_PROJECT_BOARD.png',ACTIVITY_BADGE:'obj_ACTIVITY_BADGE.png'};
     const ZONE={TROPHY:'shelf',BOOK_STACK:'shelf',WORKBOOK:'shelf',LICENSE_FRAME:'shelf',SKETCHBOOK:'shelf',LAPTOP:'desk',PHOTO_ALBUM:'desk',ACTIVITY_BADGE:'desk',RESULT_STAND:'floor',IDEA_BOARD:'floor',PROJECT_BOARD:'floor',EVENT_POSTER:'floor'};
@@ -40,7 +39,7 @@ export default class ExploreLogic extends DCLogic {
         badge:'',hasBadge:false
       };
     });
-    const hasLiveApi=liveApi&&!!getAuthToken();
+    const hasLiveApi=apiEnabled&&!!getAuthToken();
     const source=hasLiveApi?(apiHomes??[]):H;
     let list=source.filter(h=>(s.tr==='전체'||h.tags.includes(s.tr))&&(!q||h.name.includes(q)||String(h.career||'').includes(q)||String(h.bio||'').includes(q)||h.track.includes(q)));
     list=list.slice().sort((a,b)=>s.sort==='likes'?(b.likes??b.fork)-(a.likes??a.fork):b.visit-a.visit);

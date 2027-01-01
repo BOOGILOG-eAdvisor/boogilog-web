@@ -1,22 +1,21 @@
 /* eslint-disable */
 // @ts-nocheck
 // 시안 화면 로직 (가짜 데이터). API 연결 시 renderVals 안의 데이터를 API 응답으로 바꾸면 돼요.
-import { DCLogic } from "../runtime";
+import { readTogether } from "../api/client";
+import { ReadLogic } from "../api/ReadLogic";
 import { createQuestion, fetchMinihome, fetchPost, fetchQuestions, likeMinihome, unlikeMinihome, liveApi } from "../api/v2Api";
 import { getAuthToken } from "../../pages/auth/authApi";
 import { getRoomTooltipPosition } from "../roomTooltip";
 
-export default class BoogiHomeLogic extends DCLogic {
-  constructor(p){ super(p); this.state = { tab: 0, sel: 'trophy', hoveredId: null, tipPos: null, tipPost: null, tipLoading: false, draft: '', mine: [], anon: true, liked: false, likeError: null, questionError: null, apiQuestions: null, play: false }; }
+export default class BoogiHomeLogic extends ReadLogic {
+  constructor(p){ super(p); this.state = { apiLoading:liveApi, tab: 0, sel: 'trophy', hoveredId: null, tipPos: null, tipPost: null, tipLoading: false, draft: '', mine: [], anon: true, liked: false, likeError: null, questionError: null, apiQuestions: null, play: false }; }
   didMount(){
     if (liveApi) {
       const userId=Number(new URLSearchParams(window.location.search).get("userId")) || 2;
-      fetchMinihome(userId)
-        .then((mini) => this.setState({ apiMini: mini, sel: mini.objects[0]?.id ?? null }))
-        .catch((error) => this.setState({ apiError: error instanceof Error ? error.message : '부기홈을 불러오지 못했습니다.' }));
-      fetchQuestions(userId)
-        .then((apiQuestions) => this.setState({ apiQuestions }))
-        .catch((error) => this.setState({ questionError: error instanceof Error ? error.message : '질문 목록을 불러오지 못했습니다.' }));
+      return this.loadScreen(async()=>{
+        const [apiMini,apiQuestions]=await readTogether([fetchMinihome(userId),fetchQuestions(userId)]);
+        return {apiMini,apiQuestions,sel:apiMini.objects[0]?.id??null};
+      });
     }
   }
   willUnmount(){ clearTimeout(this.tipTimer); }
@@ -26,6 +25,8 @@ export default class BoogiHomeLogic extends DCLogic {
   }
   keepTip(){ clearTimeout(this.tipTimer); }
   renderVals() {
+    if(this.state.apiLoading||this.state.apiError)return {apiLoading:this.state.apiLoading,apiError:this.state.apiError};
+    const apiEnabled=liveApi&&!this.state.fallback;
     const B='/v2/';
     const m=this.state.apiMini;
     const mockObjects = [
@@ -85,7 +86,7 @@ export default class BoogiHomeLogic extends DCLogic {
       if(object.postId!=null&&!cached){
         fetchPost(object.postId)
           .then((post)=>{if(this.state.hoveredId===object.id)this.setState({tipPost:post,tipLoading:false});})
-          .catch(()=>{if(this.state.hoveredId===object.id)this.setState({tipLoading:false,tipError:true});});
+          .catch((error)=>{if(this.state.hoveredId===object.id&&!this.useFallback(error))this.setState({tipLoading:false,tipError:error.message});});
       }
     };
     const apiPosts=m ? miniPosts.map((p)=>({
@@ -97,11 +98,11 @@ export default class BoogiHomeLogic extends DCLogic {
       tabs: tabs.map((l,i)=>({label:l,go:()=>this.setState({tab:i}),bg:i===t?'#FFFFFF':'#7D879A',fg:i===t?'#003C8F':'#FFFFFF',weight:i===t?700:500})),
       tabTitle: tabs[t],
       isHome:t===0,isProfile:t===1,isRoadmap:t===2,isPosts:t===3,isGuest:t===4,
-      displayName:m?.owner?.displayName||'이도윤 선배',
-      classOf:m?.owner?.classOf||'23학번',
+      displayName:m?.owner?.displayName||(m?'이름 미설정':'이도윤 선배'),
+      classOf:m?.owner?.classOf||(m?'':'23학번'),
       profileTracks:[m?.owner?.track1,m?.owner?.track2].filter(Boolean),
       profileCareer:m?.owner?.desiredCareer||'진로 미설정',
-      visits:m?.visits||{today:63,total:1280},
+      visits:m?.visits||(m?{today:0,total:0}:{today:63,total:1280}),
       objs: O.map(o=>({
         label:o.label,img:o.img,x:o.x+'px',y:o.y+'px',w:o.w+'px',
         flip:o.flip?'scaleX(-1)':'none',
@@ -118,9 +119,9 @@ export default class BoogiHomeLogic extends DCLogic {
         loading:this.state.tipLoading,error:this.state.tipError,
         keep:()=>this.keepTip(),leave:()=>this.hideTip()
       }:null,
-      apiError:this.state.apiError,
-      posts: (apiPosts || (liveApi?[]:all)).slice(0,3),
-      allPosts: apiPosts || (liveApi?[]:all),
+      apiError:this.state.apiError,offline:!apiEnabled,mockData:!apiEnabled,
+      posts: (apiPosts || (apiEnabled?[]:all)).slice(0,3),
+      allPosts: apiPosts || (apiEnabled?[]:all),
       sems:[{name:'3학년 1학기',credit:'15학점',list:['웹프레임워크1','웹서버프로그래밍','데이터베이스설계','빅데이터프로그래밍','AI 응용']},{name:'3학년 2학기',credit:'12학점',list:['웹프레임워크2','클라우드 컴퓨팅','데이터마이닝','인공지능']}],
       askLabel:'선배에게 질문', openAsk:()=>this.setState({tab:4}),
       askTags:['3학년 1학기 과목','인턴 준비','캡스톤 팀'].map(t=>({label:t,go:()=>this.setState({draft:t+' 관련해서 궁금해요. '})})),
@@ -132,44 +133,44 @@ export default class BoogiHomeLogic extends DCLogic {
         {t:[m.owner.classOf,[m.owner.track1,m.owner.track2].filter(Boolean).join(' · ')].filter(Boolean).join(' · '),size:'13px',weight:400,color:'#4B5563'},
         {t:m.owner.bio||'',size:'13px',weight:400,color:'#374151'}
       ].filter((line)=>line.t) : [{t:'이도윤 · 백엔드 개발자',size:'15px',weight:900,color:'#111827'}],
-      togglePlay:()=>this.setState({play:!this.state.play}), playIcon:this.state.play?'❚❚':'▶', playLabel:this.state.play?'일시정지':'재생',       song:{t:m?.owner?.bgmTitle||'출근길 플레이리스트',a:m?.owner?.bgmUrl||'Spotify · 이도윤'},
+      togglePlay:()=>this.setState({play:!this.state.play}), playIcon:this.state.play?'❚❚':'▶', playLabel:this.state.play?'일시정지':'재생',       song:{t:m?.owner?.bgmTitle||(m?'BGM 미설정':'출근길 플레이리스트'),a:m?.owner?.bgmUrl||(m?'':'Spotify · 이도윤')},
       goals:m?m.goals.map((goal)=>({
         t:goal.title,d:goal.done?'달성':goal.dDay==null?'날짜 없음':goal.dDay<0?`D+${-goal.dDay}`:`D-${goal.dDay}`,
         dBg:goal.done?'#E3F4EE':'#EEF3FB',dFg:goal.done?'#0F7B6C':'#003C8F',w:`${goal.progress}%`,p:`${goal.progress}%`
-      })):(liveApi?[]:[{t:'정보처리기사 실기',d:'달성',dBg:'#E3F4EE',dFg:'#0F7B6C',w:'100%',p:'100%'},{t:'AWS SAA',d:'D-61',dBg:'#EEF3FB',dFg:'#003C8F',w:'60%',p:'60%'}]),
+      })):(apiEnabled?[]:[{t:'정보처리기사 실기',d:'달성',dBg:'#E3F4EE',dFg:'#0F7B6C',w:'100%',p:'100%'},{t:'AWS SAA',d:'D-61',dBg:'#EEF3FB',dFg:'#003C8F',w:'60%',p:'60%'}]),
       liked:m?.likes?.likedByMe ?? this.state.liked,
       toggleLike:()=>{
         const userId=m?.owner?.userId || 2;
         const next=!(m?.likes?.likedByMe ?? this.state.liked);
-        if(liveApi && getAuthToken() && m){
+        if(apiEnabled && getAuthToken() && m){
           this.setState({likeError:null});
           const update=next
-            ? likeMinihome(userId).then((likes)=>this.setState({apiMini:{...m,likes}}))
+            ? likeMinihome(userId).then((likes)=>this.setApiState({apiMini:{...m,likes}}))
             : unlikeMinihome(userId)
               .then(()=>fetchMinihome(userId))
-              .then((apiMini)=>this.setState({apiMini}));
-          update.catch((error)=>this.setState({
+              .then((apiMini)=>this.setApiState({apiMini}));
+          update.catch((error)=>this.setApiState({
             likeError:error instanceof Error ? error.message : '좋아요를 변경하지 못했습니다.'
           }));
-        }else if(liveApi){
+        }else if(apiEnabled){
           this.setState({likeError:getAuthToken()?'부기홈을 불러온 후 다시 시도해 주세요.':'좋아요를 누르려면 로그인해 주세요.'});
         }else{
           this.setState({liked:next,likeError:null});
         }
       },
-      heart:(m?.likes?.likedByMe ?? this.state.liked)?'♥':'♡', likeCount:m?.likes?.count ?? (48+(this.state.liked?1:0)), likeFg:(m?.likes?.likedByMe ?? this.state.liked)?'#E0457B':'#111827',
+      heart:(m?.likes?.likedByMe ?? this.state.liked)?'♥':'♡', likeCount:m?.likes?.count ?? (m?0:48+(this.state.liked?1:0)), likeFg:(m?.likes?.likedByMe ?? this.state.liked)?'#E0457B':'#111827',
       likeError:this.state.likeError,
       questionError:this.state.questionError,
       addGuest:()=>{
         const content=this.state.draft.trim();
         if(!content)return;
         const userId=m?.owner?.userId||Number(new URLSearchParams(window.location.search).get("userId"))||2;
-        if(liveApi){
+        if(apiEnabled){
           if(!getAuthToken()){this.setState({questionError:'질문을 남기려면 로그인해 주세요.'});return;}
           createQuestion(userId,content,this.state.anon)
             .then(()=>fetchQuestions(userId))
-            .then((apiQuestions)=>this.setState({apiQuestions,draft:'',questionError:null}))
-            .catch((error)=>this.setState({questionError:error instanceof Error?error.message:'질문을 등록하지 못했습니다.'}));
+            .then((apiQuestions)=>this.setApiState({apiQuestions,draft:'',questionError:null}))
+            .catch((error)=>this.setApiState({questionError:error instanceof Error?error.message:'질문을 등록하지 못했습니다.'}));
           return;
         }
         this.setState({mine:[{q:content,who:this.state.anon?'익명':'김한성',date:'방금',answered:false,waiting:true}].concat(this.state.mine),draft:'',questionError:null});
@@ -178,7 +179,7 @@ export default class BoogiHomeLogic extends DCLogic {
       qs:this.state.apiQuestions?.items.map((question)=>({
         q:question.content,who:question.authorName,date:question.createdAt?.slice(5,10).replace('-','.')||'',
         answered:question.answered,waiting:!question.answered,a:question.answer
-      })) ?? (liveApi?[]:this.state.mine.concat([
+      })) ?? (apiEnabled?[]:this.state.mine.concat([
         {q:'3학년 1학기에 웹프레임워크1이랑 빅데이터프로그래밍 같이 들어도 괜찮을까요?',who:'익명',date:'12.20',answered:true,waiting:false,a:'같이 들었어요. 과제가 둘 다 프로젝트형이라 중간고사 주간만 조심하면 돼요.'},
         {q:'현장실습은 언제 신청하셨어요?',who:'김한성',date:'12.14',answered:true,waiting:false,a:'3학년 겨울방학이요. 공고는 11월에 올라와서 그때 이력서 미리 준비했어요.'},
         {q:'캡스톤 팀은 어떻게 구하셨어요?',who:'익명',date:'12.11',answered:true,waiting:false,a:'트랙 조합 게시판에서 구했어요. 웹·빅데이터 조합이 생각보다 적어서 금방 모였어요.'}

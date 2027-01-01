@@ -7,13 +7,16 @@ import MainLogic from "./Main.logic";
 
 export default function MainPage() {
   const v: any = useLogic(MainLogic);
+  if (v.apiLoading || v.apiError) return (
+    <>
+      <V2Header mock={false} />
+      <main style={{ padding: 24 }} role={v.apiError ? "alert" : "status"}>{v.apiError || "불러오는 중…"}</main>
+    </>
+  );
   return (
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>
-      <V2Header variant="user" active="" />
+      <V2Header mock={v.mockData} offline={v.offline} variant="user" active="" />
       <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "28px 24px 64px", display: "flex", flexDirection: "column", gap: "24px" }}>
-        {v.mockData && <p style={{ margin: 0, color: "#6B7280", fontSize: "12px" }}>목업 데이터입니다. (TODO: 로그인 후 API 데이터 표시)</p>}
-        {v.dashboardError && <p role="alert" style={{ margin: 0, color: "#B91C1C" }}>학업 현황을 불러오지 못했습니다: {v.dashboardError}</p>}
-        {v.bannerError && <p role="alert" style={{ margin: 0, color: "#B91C1C" }}>추천 배너를 불러오지 못했습니다: {v.bannerError}</p>}
         <section aria-label="부기 알림" style={{ background: v.slide.bg, borderRadius: "20px", padding: "36px 64px 28px 40px", display: "flex", gap: "24px", alignItems: "center", flexWrap: "wrap", position: "relative" }}>
           {v.rank !== "1 / 1" && <button onClick={v.next} aria-label="다음 추천" style={{ position: "absolute", right: "14px", top: "50%", transform: "translateY(-50%)", width: "40px", height: "40px", borderRadius: "20px", border: "1px solid #C9D6EA", background: "rgba(255,255,255,.9)", color: "#003C8F", fontSize: "22px", fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 0 3px 2px" }}>›</button>}
           <div style={{ flex: "999 1 520px", minWidth: "0", display: "flex", flexDirection: "column", gap: "14px" }}>
@@ -80,7 +83,7 @@ export default function MainPage() {
           <div style={{ flex: "999 1 600px", minWidth: "0", display: "flex", flexDirection: "column", gap: "24px" }}>
             <section style={{ background: "#FFFFFF", borderRadius: "20px", border: "1px solid #E5E9F0", padding: "24px 28px", display: "flex", flexDirection: "column", gap: "16px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>이번 학기 · 2026-2</h2>
+                <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>이번 학기 · 2026-2 (목업 · TODO: 수강 내역 연동)</h2>
                 <Go href="/v2/roadmap" style={{ fontSize: "13px", color: "#003C8F", fontWeight: "500" }}>로드맵에서 보기</Go>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "12px" }}>
@@ -96,7 +99,7 @@ export default function MainPage() {
               </div>
             </section>
             <section style={{ background: "#FFFFFF", borderRadius: "20px", border: "1px solid #E5E9F0", padding: "24px 28px", display: "flex", flexDirection: "column", gap: "14px" }}>
-              <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>남은 전공필수</h2>
+              <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>남은 전공필수 (목업 · TODO: 트랙별 개설 정보 연동)</h2>
               <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
                   <span style={{ width: "72px", fontSize: "13px", fontWeight: "700", color: "#003C8F" }}>웹공학 6</span>
@@ -176,11 +179,10 @@ export default function MainPage() {
         </div>
         <section aria-label="학사일정" style={{ background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "18px", padding: "20px 22px", display: "flex", flexDirection: "column", gap: "12px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <b style={{ fontSize: "16px" }}>학사일정</b>
+            <b style={{ fontSize: "16px" }}>학사일정{v.mockData && v.calendarLive ? " (서버 데이터)" : ""}</b>
             <span style={{ flex: "1" }}></span>
             <Go href="https://www.hansung.ac.kr" style={{ fontSize: "13px", color: "#003C8F", fontWeight: "700" }}>학교 학사일정</Go>
           </div>
-          {v.calendarError && <p role="alert" style={{ margin: 0, fontSize: "12px", color: "#B91C1C" }}>학사일정을 불러오지 못했습니다: {v.calendarError}</p>}
           {v.crossApply ? <div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap", padding: "14px 16px", borderRadius: "14px", background: "#FFF7E6", border: "1px solid #F3D28B" }}>
             <span style={{ fontSize: "12px", fontWeight: "800", color: "#92400E", background: "#FDE7DA", padding: "5px 9px", borderRadius: "9px" }}>신청 마감 안내</span>
             <span style={{ flex: "1", minWidth: "180px", display: "flex", flexDirection: "column", gap: "3px" }}>

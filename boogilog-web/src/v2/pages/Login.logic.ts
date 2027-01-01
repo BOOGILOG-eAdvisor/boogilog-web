@@ -18,8 +18,8 @@ export default class LoginLogic extends DCLogic {
         try {
           await login(s.email, s.pw);
           window.location.href="/v2";
-        } catch {
-          this.setState({err:true,loading:false});
+        } catch (error) {
+          this.setState({err:error.message,loading:false});
         }
         return;
       }
@@ -29,7 +29,7 @@ export default class LoginLogic extends DCLogic {
     };
     return {
       email:s.email, pw:s.pw, setEmail:(e)=>this.setState({email:e.target.value,err:false}), setPw:(e)=>this.setState({pw:e.target.value,err:false}),
-      err:!!s.err, loading:!!s.loading, goHref:'#', tryLogin,
+      mockData:!liveApi,err:s.err===true?'이메일 또는 비밀번호를 확인해 주세요.':s.err, loading:!!s.loading, goHref:'#', tryLogin,
       toggleKeep:()=>this.setState({keep:!s.keep}), keepBg:s.keep?'#003C8F':'#FFFFFF', keepMark:s.keep?'✓':'',
       demos:[{label:'2학년 김한성',href:'/v2'},{label:'처음 로그인 (1~4학년)',href:'First/v2/login'}]
     };

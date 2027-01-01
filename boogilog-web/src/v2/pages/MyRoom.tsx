@@ -7,12 +7,16 @@ import MyRoomLogic from "./MyRoom.logic";
 
 export default function MyRoomPage() {
   const v: any = useLogic(MyRoomLogic);
+  if (v.apiLoading || v.apiError) return (
+    <>
+      <V2Header mock={false} />
+      <main style={{ padding: 24 }} role={v.apiError ? "alert" : "status"}>{v.apiError || "불러오는 중…"}</main>
+    </>
+  );
   return (
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#E7EBF1", minHeight: "100vh" }}>
-      <V2Header variant="user" active="" />
+      <V2Header mock={v.mockData} variant="user" active="" />
       <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "36px 24px 64px" }}>
-        {v.mockData && <p style={{ margin: "0 0 16px", color: "#6B7280", fontSize: "12px" }}>목업 데이터입니다. 로그인/API 연결 시 서버 데이터로 표시됩니다. (TODO: API 미연동 기능 확인)</p>}
-        {v.apiError && <p role="alert" style={{ color: "#B91C1C" }}>부기홈을 불러오지 못했습니다: {v.apiError}</p>}
         {v.postsError && <p role="alert" style={{ color: "#B91C1C" }}>게시글을 불러오지 못했습니다: {v.postsError}</p>}
         <div style={{ display: "flex", alignItems: "flex-start" }}>
           <div style={{ flex: "1", minWidth: "0", background: "#23304D", borderRadius: "28px", padding: "18px", display: "flex", flexWrap: "wrap", boxShadow: "0 10px 24px rgba(0,16,52,.22)" }}>
@@ -254,23 +258,24 @@ export default function MyRoomPage() {
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px" }}>
                   <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "16px" }}>
                     <div style={{ fontSize: "12px", color: "#6B7280" }}>희망 진로</div>
-                    <div style={{ fontSize: "18px", fontWeight: "700", marginTop: "4px" }}>백엔드 개발자</div>
+                    <div style={{ fontSize: "18px", fontWeight: "700", marginTop: "4px" }}>{v.mockData ? "백엔드 개발자" : v.profileCareer}</div>
                   </div>
                   <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "16px" }}>
                     <div style={{ fontSize: "12px", color: "#6B7280" }}>트랙</div>
-                    <div style={{ fontSize: "18px", fontWeight: "700", marginTop: "4px" }}>웹공학 · 빅데이터</div>
+                    <div style={{ fontSize: "18px", fontWeight: "700", marginTop: "4px" }}>{v.mockData ? "웹공학 · 빅데이터" : v.profileTracks.join(" · ") || "미설정"}</div>
                   </div>
                   <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "16px" }}>
                     <div style={{ fontSize: "12px", color: "#6B7280" }}>한 줄 소개</div>
-                    <div style={{ fontSize: "15px", fontWeight: "700", marginTop: "4px" }}>3학년 계획을 아직 못 세웠어요</div>
+                    <div style={{ fontSize: "15px", fontWeight: "700", marginTop: "4px" }}>{v.mockData ? "3학년 계획을 아직 못 세웠어요" : v.profileIntro || "미설정"}</div>
                   </div>
                   <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "16px" }}>
-                    <div style={{ fontSize: "12px", color: "#6B7280" }}>졸업 후 5년</div>
+                    <div style={{ fontSize: "12px", color: "#6B7280" }}>졸업 후 5년 (목업 · TODO: 진로 계획 연동)</div>
                     <div style={{ fontSize: "15px", fontWeight: "700", marginTop: "4px" }}>백엔드 신입 → 클라우드 자격증</div>
                   </div>
                 </div>
               </>) : null}
               {v.isRoad ? (<>
+                <p>목업 로드맵입니다. (TODO: 로드맵 조회 연동)</p>
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                   <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "12px 14px", display: "flex", flexDirection: "column", gap: "8px" }}>
                     <div style={{ display: "flex", justifyContent: "space-between" }}>
@@ -407,7 +412,7 @@ export default function MyRoomPage() {
                     ))}
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                    <b style={{ fontSize: "14px" }}>미리보기</b>
+                    <b style={{ fontSize: "14px" }}>미리보기 (목업 · TODO: 공개 프로필 연동)</b>
                     <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                       {(v.viewers ?? []).map((v: any, i_v: number) => (
                         <Fragment key={i_v}>

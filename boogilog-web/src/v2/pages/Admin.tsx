@@ -8,7 +8,7 @@ export default function AdminPage() {
   const v: any = useLogic(AdminLogic);
   return (
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>
-      <V2Header variant="user" active="" />
+      <V2Header mock={v.mockData} variant="user" active="" />
       <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "28px 24px 64px", display: "flex", flexDirection: "column", gap: "18px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
           <h1 style={{ margin: "0", fontSize: "26px", fontWeight: "900" }}>관리자</h1>
@@ -19,7 +19,7 @@ export default function AdminPage() {
               <button onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
             </Fragment>
           ))}
-          <button onClick={v.exportIt} style={{ border: "none", background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "10px 16px", borderRadius: "10px" }}>{v.exportLabel}</button>
+          <button disabled={!v.showStats || v.mockData} onClick={v.exportIt} style={{ border: "none", background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "10px 16px", borderRadius: "10px" }}>{v.exportLabel}</button>
         </div>
         {v.needLogin ? (
           <form onSubmit={(e) => { e.preventDefault(); v.signIn(); }} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "14px", padding: "14px 16px" }}>
@@ -30,6 +30,8 @@ export default function AdminPage() {
             {v.loginError ? <span style={{ fontSize: "13px", color: "#B91C1C" }}>{v.loginError}</span> : null}
           </form>
         ) : null}
+        {v.actionError && <p role="alert">{v.actionError}</p>}
+        {v.showStats && <>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: "12px" }}>
           {(v.kpis ?? []).map((k: any, i_k: number) => (
             <Fragment key={i_k}>
@@ -103,7 +105,8 @@ export default function AdminPage() {
             </Fragment>
           ))}
         </section>
-        <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.note}</span>
+        </>}
+        <span role="status" style={{ fontSize: "14px", color: "#374151" }}>{v.note}</span>
       </main>
     </div>
   );

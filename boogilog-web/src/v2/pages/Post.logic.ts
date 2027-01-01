@@ -1,22 +1,21 @@
 /* eslint-disable */
 // @ts-nocheck
 // 시안 화면 로직 (가짜 데이터). API 연결 시 renderVals 안의 데이터를 API 응답으로 바꾸면 돼요.
-import { DCLogic } from "../runtime";
+import { ReadLogic } from "../api/ReadLogic";
 import { createPost, fetchUserPosts, likePost, liveApi, unlikePost } from "../api/v2Api";
-import { getAuthToken, getAuthUserId } from "../../pages/auth/authApi";
+import { getAuthDisplayName, getAuthToken, getAuthUserId } from "../../pages/auth/authApi";
 
-export default class PostLogic extends DCLogic {
+export default class PostLogic extends ReadLogic {
   constructor(p){ super(p); this.state = { cat: '전체', id: 0, writing: false, wc: '해커톤', wt: '', wb: '', ach: false, mine: [], liked: {}, submitError: null, likeError: null, apiLoading:liveApi&&!!getAuthToken() }; }
   didMount(){
     const userId=getAuthUserId();
     if(liveApi && getAuthToken() && !userId)this.setState({apiLoading:false,apiError:'사용자 정보를 확인할 수 없어 게시글을 불러오지 못했습니다.'});
     if(liveApi && getAuthToken() && userId){
-      fetchUserPosts(userId)
-        .then((posts)=>this.setState({apiPosts:posts,apiLoading:false}))
-        .catch((error)=>this.setState({apiError:error instanceof Error?error.message:'게시글을 불러오지 못했습니다.',apiLoading:false}));
+      return this.loadScreen(async()=>({apiPosts:await fetchUserPosts(userId)}));
     }
   }
   renderVals() {
+    const apiEnabled=liveApi&&!this.state.fallback;
     const B='/v2/', F=B+'char_female.png', M=B+'char_male.png';
     const st=this.state;
     const col={수업:['#E3F4EE','#0F7B6C'],해커톤:['#EEF3FB','#003C8F'],공모전:['#FFF4D6','#92400E'],비교과:['#F1ECFA','#6D3FC0'],프로젝트:['#F3F4F6','#374151'],자격증:['#FCEDE2','#9A3412']};
@@ -31,15 +30,15 @@ export default class PostLogic extends DCLogic {
     ];
     const apiPosts=st.apiPosts?.map((p)=>({
       id:p.id,api:true,category:p.category,likeCount:p.likeCount,likedByMe:p.likedByMe,
-      cat:p.categoryLabel,title:p.title,who:'김한성',track:'',char:F,
+      cat:p.categoryLabel,title:p.title,who:getAuthDisplayName()||'나',track:'',char:F,
       date:p.createdAt?.slice(0,10).replaceAll('-','.')||'',obj:B+'obj_PROJECT_BOARD.png',objName:'프로젝트 보드',
       room:'/v2/home',sum:p.aiSummary?[p.aiSummary]:[p.content?.slice(0,120)||''],
       tags:[p.categoryLabel],body:p.content||'',blocks:null
     }));
-    const P=liveApi&&getAuthToken()?(apiPosts||[]):mockPosts;
+    const P=apiEnabled&&getAuthToken()?(apiPosts||[]):mockPosts;
     const OBJ={수업:['책 더미','obj_BOOK_STACK.png'],해커톤:['노트북','obj_LAPTOP.png'],공모전:['참가 명찰','obj_ENTRY_BADGE.png','트로피','obj_TROPHY.png'],자격증:['문제집','obj_WORKBOOK.png','자격증 액자','obj_LICENSE_FRAME.png'],비교과:['활동 배지','obj_ACTIVITY_BADGE.png'],프로젝트:['프로젝트 보드','obj_PROJECT_BOARD.png']};
     const ob=OBJ[st.wc], big=st.ach&&ob.length>2, objName=big?ob[2]:ob[0], objImg=B+(big?ob[3]:ob[1]);
-    if(!(liveApi&&getAuthToken()))P.unshift(...st.mine);
+    if(!(apiEnabled&&getAuthToken()))P.unshift(...st.mine);
     const cats=['전체','수업','해커톤','공모전','자격증','비교과','프로젝트'];
     const list=P.map((p,i)=>({...p,i})).filter(p=>this.state.cat==='전체'||p.cat===this.state.cat);
     const cur0=P[this.state.id]||P[0]||{cat:'프로젝트',title:'게시글이 없습니다',who:'',track:'',char:F,date:'',obj:B+'obj_PROJECT_BOARD.png',objName:'프로젝트 보드',room:'/v2/home',sum:[],tags:[],body:'',blocks:null};
@@ -48,7 +47,7 @@ export default class PostLogic extends DCLogic {
     const LK=(i,p)=>{const on=p?.api?p.likedByMe:!!st.liked[i];return {liked:on,likeN:p?.api?p.likeCount:(BASE[i-st.mine.length]||0)+(on?1:0),heart:on?'♥':'♡',likeFg:on?'#E0457B':'#6B7280',likeBd:on?'#E0457B':'#D9DEE6'};};
     const ci=P[this.state.id]?this.state.id:0;
     const cur={...cur0,hasPost:P.length>0,bg:col[cur0.cat][0],fg:col[cur0.cat][1],blocks,plain:!cur0.blocks,...LK(ci,cur0),like:()=>{
-      if(cur0.api&&liveApi&&getAuthToken()){
+      if(cur0.api&&apiEnabled&&getAuthToken()){
         this.setState({likeError:null});
         const update=cur0.likedByMe?unlikePost(cur0.id):likePost(cur0.id);
         update
@@ -60,7 +59,7 @@ export default class PostLogic extends DCLogic {
     }};
     const sumOf=(t)=>{const parts=t.split(/[.!?\n]/).map(x=>x.trim()).filter(Boolean);return parts.length?parts.slice(0,3):['본문 없음'];};
     return {
-      writing:st.writing, reading:!st.writing,
+      localWrite:!!st.fallback, writing:st.writing, reading:!st.writing,
       openWrite:()=>this.setState({writing:true}), closeWrite:()=>this.setState({writing:false}),
       wcats:['수업','해커톤','공모전','자격증','비교과','프로젝트'].map(c=>({label:c,go:()=>this.setState({wc:c,ach:false}),bg:c===st.wc?'#111827':'#FFFFFF',fg:c===st.wc?'#FFFFFF':'#4B5563',border:c===st.wc?'1px solid #111827':'1px solid #E5E9F0'})),
       wTitle:st.wt, wBody:st.wb, setTitle:(e)=>this.setState({wt:e.target.value}), setBody:(e)=>this.setState({wb:e.target.value}),
@@ -69,7 +68,7 @@ export default class PostLogic extends DCLogic {
       submit:async ()=>{
         const t=st.wt.trim()||'제목 없는 글';
         const np={cat:st.wc,title:t,who:'김한성',track:'웹공학 · 빅데이터',char:F,date:'방금',obj:objImg,objName,room:'/v2/home',sum:sumOf(st.wb),tags:[st.wc,'새 글'],body:st.wb||'내용 없음'};
-        if(liveApi){
+        if(apiEnabled){
           if(!getAuthToken()){this.setState({submitError:'게시글을 등록하려면 로그인해 주세요.'});return;}
           if(!st.wt.trim()||!st.wb.trim()){this.setState({submitError:'제목과 내용을 입력해 주세요.'});return;}
           const categoryMap={수업:'CLASS',해커톤:'HACKATHON',공모전:'CONTEST',자격증:'CERTIFICATE',비교과:'EXTRACURRICULAR',프로젝트:'PROJECT'};
@@ -87,13 +86,13 @@ export default class PostLogic extends DCLogic {
           }
           return;
         }
-        this.setState({mine:[np].concat(st.mine),submitError:null});
+        this.setState({mine:[np].concat(st.mine),liked:Object.fromEntries(Object.entries(st.liked).map(([i,on])=>[Number(i)+1,on])),submitError:null});
         this.setState({writing:false,wt:'',wb:'',ach:false,id:0,cat:'전체'});
       },
       cats: cats.map(c=>{const on=c===this.state.cat;return {label:c,bg:on?'#111827':'#FFFFFF',fg:on?'#FFFFFF':'#4B5563',border:on?'1px solid #111827':'1px solid #E5E9F0',go:()=>this.setState({cat:c})};}),
       list: list.map(p=>({...p,...LK(p.i,p),bg:col[p.cat][0],fg:col[p.cat][1],border:p.i===this.state.id?'2px solid #2C82C9':'1px solid #E5E9F0',pick:()=>this.setState({id:p.i})})),
       apiError:st.apiError,likeError:st.likeError,submitError:st.submitError,submitting:!!st.submitting,
-      apiLoading:!!st.apiLoading,mockData:!liveApi||!getAuthToken(),empty:!P.length,
+      apiLoading:!!st.apiLoading,mockData:!apiEnabled||!getAuthToken(),empty:!P.length,
       cur
     };
   }

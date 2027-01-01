@@ -1,12 +1,13 @@
 /* eslint-disable */
 // @ts-nocheck
 // 시안 화면 로직 (가짜 데이터). API 연결 시 renderVals 안의 데이터를 API 응답으로 바꾸면 돼요.
-import { DCLogic } from "../runtime";
+import { readTogether } from "../api/client";
+import { ReadLogic } from "../api/ReadLogic";
 import { fetchAcademicCalendar, fetchBanners, fetchDashboard, liveApi } from "../api/v2Api";
 import { getAuthToken } from "../../pages/auth/authApi";
 
-export default class MainLogic extends DCLogic {
-  constructor(p){ super(p); this.state = { i: 0, banners: null, calendar: null }; }
+export default class MainLogic extends ReadLogic {
+  constructor(p){ super(p); this.state = { apiLoading:liveApi, i: 0, banners: null, calendar: null }; }
   didMount(){
     this.timer = setInterval(() => {
       const count=this.state.banners?.length??6;
@@ -15,21 +16,21 @@ export default class MainLogic extends DCLogic {
     if(liveApi){
       const today=new Date(),end=new Date(today);end.setDate(end.getDate()+90);
       const localDate=(date)=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
-      fetchAcademicCalendar(localDate(today),localDate(end))
-        .then((calendar)=>this.setState({calendar}))
-        .catch((error)=>this.setState({calendarError:error instanceof Error?error.message:'학사일정을 불러오지 못했습니다.'}));
-    }
-    if (liveApi && getAuthToken()) {
-      fetchDashboard()
-        .then((dashboard) => this.setState({ dashboard }))
-        .catch((error) => this.setState({ dashboardError: error instanceof Error?error.message:'대시보드를 불러오지 못했습니다.' }));
-      fetchBanners()
-        .then((banners)=>this.setState({banners}))
-        .catch((error)=>this.setState({bannerError:error instanceof Error?error.message:'추천 배너를 불러오지 못했습니다.'}));
+      return this.loadScreen(async()=>{
+        const authenticated=!!getAuthToken();
+        const [calendar,dashboard,banners]=await readTogether([
+          fetchAcademicCalendar(localDate(today),localDate(end)),
+          authenticated ? fetchDashboard() : null,
+          authenticated ? fetchBanners() : null
+        ]);
+        return {calendar,dashboard,banners};
+      });
     }
   }
   willUnmount(){ clearInterval(this.timer); }
   renderVals() {
+    if(this.state.apiLoading||this.state.apiError)return {apiLoading:this.state.apiLoading,apiError:this.state.apiError};
+    const apiEnabled=liveApi&&!this.state.fallback;
     const mockSlides = [
       { title:'3학년 2학기 로드맵,\n아직 비어 있어요', why:'3-1은 15학점 계획이 있고 3-2가 비어 있어요. 같은 트랙 선배 12명 중 9명이 3-2에 클라우드 컴퓨팅을 들었어요.', cta:'선배 로드맵에서 가져오기', href:'/v2/explore', dday:'3-2 · 0학점', bg:'#FFF4D6', basis:['로드맵 3-2 빈칸','3-1 계획 15학점','선배 12명 중 9명이 3-2에 클라우드 컴퓨팅'] },
       { title:'진로탐색 점수가\n지난 학기보다 낮아요', why:'HS진로개발진단 진로탐색 T점수가 48에서 42로 내려갔어요. 트랙연계 취업멘토링이 모집 중이에요.', cta:'스마트자기관리시스템에서 보기', href:'https://hsportal.hansung.ac.kr', dday:'멘토링 D-7', bg:'#EAF6F3', basis:['HS진로개발진단 2026-2','진로탐색 T점수 42','트랙연계 취업멘토링 모집'] },
@@ -43,10 +44,7 @@ export default class MainLogic extends DCLogic {
       bg:banner.kind==='GOAL'?'#F1ECFA':banner.kind==='COURSE'?'#EAF6F3':banner.kind==='PROGRAM'?'#E8F0FC':'#FFF4D6',
       basis:banner.basis
     }));
-    const slides=apiSlides??(liveApi&&getAuthToken()?[{
-      title:this.state.bannerError?'추천 배너를 불러오지 못했습니다.':'추천 배너를 불러오는 중입니다.',
-      why:this.state.bannerError||'잠시만 기다려 주세요.',cta:'',href:'#',dday:'',bg:'#EEF3FB',basis:[]
-    }]:mockSlides);
+    const slides=apiSlides??(apiEnabled&&getAuthToken()?[]:mockSlides);
     const visibleSlides=slides.length?slides:[{
       title:'현재 추천할 항목이 없어요',why:'목표와 학업 정보를 등록하면 맞춤 안내를 확인할 수 있습니다.',
       cta:'내 부기홈 보기',href:'/v2/home',dday:'',bg:'#EEF3FB',basis:[]
@@ -63,7 +61,6 @@ export default class MainLogic extends DCLogic {
       {label:'2트랙',value:d.academic.track2 || '-',total:'',pct:'100%',color:'#6D3FC0'},
       {label:'비교과',value:String(d.programs?.recognizedPoints ?? 0),total:d.programs?.requiredPoints ? `/ ${d.programs.requiredPoints}P` : 'P',pct:d.programs?.requiredPoints ? `${Math.min(100, Math.round(d.programs.recognizedPoints/d.programs.requiredPoints*100))}%` : '0%',color:'#B45309'}
     ] : null;
-    const apiMissing=d?.academic?.missingRequiredCourses?.map((course)=>course.courseName) ?? null;
     const apiSeniors=d?.seniors?.map((senior)=>({
       name:senior.displayName,
       info:`${senior.tracks.join(' · ')}${senior.career ? ` → ${senior.career}` : ''}`,
@@ -76,7 +73,7 @@ export default class MainLogic extends DCLogic {
       name:item.program.name,
       points:item.program.points || (item.program.minPoints != null ? `${item.program.minPoints}~${item.program.maxPoints ?? item.program.minPoints}P` : '')
     })) ?? null;
-    const calendarEvents=this.state.calendar??(liveApi?[]:[
+    const calendarEvents=this.state.calendar??(apiEnabled?[]:[
       {id:1,title:'성적 공개',startsOn:'2027-01-05',kind:'GRADE',link:'/v2/record',dDay:7},
       {id:2,title:'성적 정정 마감',startsOn:'2027-01-08',kind:'GRADE',link:'/v2/record',dDay:10},
       {id:3,title:'장바구니 신청',startsOn:'2027-01-22',kind:'REGISTER',link:'/v2/courses',dDay:24},
@@ -92,7 +89,7 @@ export default class MainLogic extends DCLogic {
     const crossEvent=calendarEvents.find((event)=>event.kind==='TRACK'&&event.title.toLowerCase().includes('교차'))
       ||calendarEvents.find((event)=>event.title.toLowerCase().includes('교차신청'));
     const crossApply=this.state.calendar===null
-      ?liveApi?null:{title:'2027학년도 1학기 교차신청',deadline:'2월 12일(금) 마감',href:'/v2/track'}
+      ?apiEnabled?null:{title:'2027학년도 1학기 교차신청',deadline:'2월 12일(금) 마감',href:'/v2/track'}
       :crossEvent?{title:crossEvent.title,deadline:crossEvent.startsOn,href:crossEvent.link||kindHref(crossEvent.kind)}:null;
     const today=new Date();
     const calendarMonths=this.state.calendar===null?[]:[0,1].map((offset)=>{
@@ -109,11 +106,10 @@ export default class MainLogic extends DCLogic {
       slide: visibleSlides[i],
       next: () => { clearInterval(this.timer); this.timer = setInterval(() => this.setState({ i: (this.state.i + 1) % Math.max(this.state.banners?.length??6,1) }), 5000); this.setState({ i: (i + 1) % visibleSlides.length }); },
       rank: (i+1)+' / '+visibleSlides.length,
-      analyzed: liveApi&&getAuthToken()?'오늘 분석 · 내 로드맵·학사정보 기준':'데모 데이터 · 로그인 후 API 데이터 표시',
-      mockData:!liveApi||!getAuthToken(),
+      analyzed: apiEnabled&&getAuthToken()?'오늘 분석 · 내 로드맵·학사정보 기준':'목업 추천',
+      offline:!apiEnabled,mockData:!apiEnabled||!getAuthToken(),
       basis: visibleSlides[i].basis,
-      bannerError:this.state.bannerError,calendarError:this.state.calendarError,dashboardError:this.state.dashboardError,
-      programAlerts: apiPrograms || (liveApi&&getAuthToken()?[]:[
+      programAlerts: apiPrograms || (apiEnabled&&getAuthToken()?[]:[
         {name:'겨울 AI Vibe Coding 특강',points:'45P',dday:'D-3'},
         {name:'트랙연계 취업멘토링',points:'10~40P',dday:'D-7'}
       ]),
@@ -122,7 +118,7 @@ export default class MainLogic extends DCLogic {
         { name:'기록하기', items:[{label:'이수 입력',href:'/v2/record',img:ic('obj_WORKBOOK.png'),bg:'#E3F4EE'},{label:'글쓰기',href:'/v2/posts/write',img:ic('obj_SKETCHBOOK.png'),bg:'#E3F4EE'},{label:'내 방',href:'/v2/home',img:ic('obj_PHOTO_ALBUM.png'),bg:'#E3F4EE'}]},
         { name:'찾아보기', items:[{label:'비교과',href:'https://hsportal.hansung.ac.kr',img:ic('obj_EVENT_POSTER.png'),bg:'#FFF4D6'},{label:'공모전',href:'/v2/activities',img:ic('obj_TROPHY.png'),bg:'#FFF4D6'},{label:'자격증',href:'/v2/certs',img:ic('obj_LICENSE_FRAME.png'),bg:'#FFF4D6'},{label:'트랙 추천',href:'/v2/track',img:ic('obj_IDEA_BOARD.png'),bg:'#FFF4D6'}]}
       ],
-      stats: apiStats || (liveApi&&getAuthToken()?[]:[
+      stats: apiStats || (apiEnabled&&getAuthToken()?[]:[
         {label:'졸업학점',value:'45',total:'/ 130',pct:'35%',color:'#003C8F'},
         {label:'이번 학기',value:'18',total:'학점',pct:'86%',color:'#2C82C9'},
         {label:'웹공학',value:'21',total:'/ 39',pct:'54%',color:'#003C8F'},
@@ -141,14 +137,14 @@ export default class MainLogic extends DCLogic {
       webReq: ['웹프레임워크1','웹서버프로그래밍','SW설계 및 테스트','웹프레임워크2','클라우드 컴퓨팅','웹공학 캡스톤디자인'].map((n,k)=>({name:n,bg:k<2?'#003C8F':'#EEF1F5',fg:k<2?'#FFFFFF':'#4B5563'})),
       bigReq: ['데이터베이스설계','빅데이터프로그래밍','인공지능','데이터마이닝','빅데이터 캡스톤디자인'].map((n,k)=>({name:n,bg:k<2?'#003C8F':'#EEF1F5',fg:k<2?'#FFFFFF':'#4B5563'})),
       crossApply,
-      calendarLive:liveApi,
+      calendarLive:apiEnabled,
       calendarMonths,
-      schedule: this.state.calendar===null?(liveApi?[]:[
+      schedule: this.state.calendar===null?(apiEnabled?[]:[
         {d:'D-7',name:'2026-2 성적 공개',date:'01.05',bg:'#E3F4EE',fg:'#0F7B6C',href:'/v2/record'},
         {d:'D-24',name:'장바구니 신청',date:'01.22',bg:'#FFF4D6',fg:'#92400E',href:'/v2/roadmap'},
         {d:'D-38',name:'2027-1 수강신청',date:'02.05',bg:'#EEF3FB',fg:'#003C8F',href:'/v2/courses'}
       ]):apiSchedule,
-      seniors: apiSeniors || (liveApi&&getAuthToken()?[]:[
+      seniors: apiSeniors || (apiEnabled&&getAuthToken()?[]:[
         {name:'이도윤 선배',info:'웹공학 · 빅데이터 → 백엔드',fork:12,img:ic('char_male.png')},
         {name:'최지우 선배',info:'웹공학 · UX/UI → 프론트엔드',fork:8,img:ic('char_female.png')}
       ])

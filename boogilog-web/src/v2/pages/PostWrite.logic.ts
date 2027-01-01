@@ -51,7 +51,7 @@ export default class PostWriteLogic extends DCLogic {
         }
         this.setState({published:true,preview:true});
       }, published:s.published,publishError:s.publishError,publishing:!!s.publishing,
-      mockData:!apiMode,photoMock:apiMode,
+      mockData:!apiMode,localPreview:!liveApi,photoMock:apiMode,
       publishedObject:s.publishedObject||objName,
       title:s.title, setTitle:(e)=>this.setState({title:e.target.value}),
       seriesLabel: s.ser===1?'운전면허 따기 · 1편':(s.ser===2?'새 시리즈 · 1편':' '),

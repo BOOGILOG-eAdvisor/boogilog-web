@@ -1,3 +1,5 @@
+import MockNotice from "./MockNotice";
+import { unavailable } from "./api/client";
 import { useEffect, useState } from "react";
 import { Go } from "./Go";
 import { getAuthDisplayName, getAuthUserId, getAuthToken, clearAuthToken } from "../pages/auth/authApi";
@@ -11,7 +13,7 @@ const NAV = [
   { to: "/v2/posts", label: "게시글", login: false },
 ];
 
-// TODO: API 비활성/로그아웃 상태에서만 사용하는 알림 목업.
+// 브라우저에서만 읽음 상태를 보관하는 목업 알림.
 const NOTIFICATIONS = [
   { id: "program-1", kind: "비교과", text: "겨울 AI Vibe Coding 특강 마감 D-3", when: "10분 전", to: "https://hsportal.hansung.ac.kr", unread: true },
   { id: "question-1", kind: "질문함", text: "\"빅데이터 트랙 2학년 때 뭐부터 들었어?\"", when: "1시간 전", to: "/v2/home", unread: true },
@@ -32,41 +34,52 @@ const popup = {
   overflow: "hidden",
 };
 
-type Props = { variant?: "user" | "guest" | "bare"; active?: string };
+type Props = { mock?: boolean; offline?: boolean; variant?: "user" | "guest" | "bare"; active?: string };
 type NotificationItem = { id: string | number; kind: string; text: string; when: string; to: string; unread: boolean };
 
-export default function V2Header({ variant = "user", active = "" }: Props) {
+export default function V2Header({ variant = "user", mock, offline, active = "" }: Props) {
   const readNotificationsKey = `boogilog-v2-notification-read-ids:${getAuthUserId() ?? "mock"}`;
   const token=getAuthToken();
-  const notificationsMock=!liveApi||!token;
-  const [notifications, setNotifications] = useState<NotificationItem[]>(() => {
-    if(liveApi&&token)return [];
-    const readIds = new Set(sessionStorage.getItem(readNotificationsKey)?.split(",") ?? []);
-    return NOTIFICATIONS.map((notification) => ({
-      ...notification,
-      unread: notification.unread && !readIds.has(notification.id),
-    }));
-  });
+  const guestPreview=liveApi&&!token&&!offline;
+  const [fallback,setFallback]=useState(false);
+  const notificationsMock=!!mock||!liveApi||!token||fallback;
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [localIds,setLocalIds]=useState(()=>sessionStorage.getItem(readNotificationsKey)?.split(",") ?? []);
+  const visibleNotifications=notificationsMock
+    ? NOTIFICATIONS.map(n=>({...n,unread:n.unread&&!localIds.includes(n.id)}))
+    : notifications;
   const [apiUnreadCount,setApiUnreadCount]=useState<number|null>(null);
   const [notificationError,setNotificationError]=useState<string|null>(null);
-  const notificationLoading=liveApi&&!!token&&apiUnreadCount===null&&!notificationError;
+  const notificationLoading=!notificationsMock&&apiUnreadCount===null&&!notificationError;
   useEffect(()=>{
-    if(variant!=="user"||!liveApi||!token)return;
+    if(variant!=="user"||mock||!liveApi||!token)return;
+    let active=true;
     fetchNotifications()
       .then(({items,unreadCount})=>{
+        if(!active)return;
         setNotifications(items.map((notification)=>({
           id:notification.id,kind:notification.kindLabel,text:notification.content,
           when:new Date(notification.createdAt).toLocaleString("ko-KR"),to:notification.link||"#",unread:!notification.read
         })));
+        setFallback(false);
         setApiUnreadCount(unreadCount);
         setNotificationError(null);
       })
-      .catch((error)=>setNotificationError(error instanceof Error?error.message:"알림을 불러오지 못했습니다."))
-  },[variant,token]);
-  const unread = apiUnreadCount??notifications.filter((n) => n.unread).length;
-  const displayName = getAuthDisplayName() || "김한성";
+      .catch((error)=>{
+        if(!active)return;
+        if(unavailable(error))setFallback(true);
+        else setNotificationError(error instanceof Error?error.message:"알림을 불러오지 못했습니다.");
+      });
+    return ()=>{active=false;};
+  },[variant,token,mock]);
+  const unread = notificationsMock ? visibleNotifications.filter((n) => n.unread).length : apiUnreadCount ?? 0;
+  const displayName = token && liveApi ? getAuthDisplayName() || "사용자" : "김한성";
+  const saveLocalIds = (ids: string[]) => {
+    sessionStorage.setItem(readNotificationsKey, ids.join(","));
+    setLocalIds(ids);
+  };
   const markAllRead = () => {
-    if(liveApi&&token){
+    if(!notificationsMock){
       readAllNotifications()
         .then(()=>{
           setNotifications((current)=>current.map((notification)=>({...notification,unread:false})));
@@ -76,13 +89,11 @@ export default function V2Header({ variant = "user", active = "" }: Props) {
         .catch((error)=>setNotificationError(error instanceof Error?error.message:"알림을 읽음 처리하지 못했습니다."));
       return;
     }
-    const next = notifications.map((notification) => ({ ...notification, unread: false }));
-    sessionStorage.setItem(readNotificationsKey, next.map((notification) => notification.id).join(","));
-    setNotifications(next);
+    saveLocalIds(NOTIFICATIONS.map(n=>n.id));
   };
   const markRead = (id: string | number) => {
-    const current=notifications.find((notification)=>notification.id===id);
-    if(liveApi&&token&&typeof id==="number"){
+    const current=visibleNotifications.find((notification)=>notification.id===id);
+    if(!notificationsMock&&typeof id==="number"){
       readNotification(id)
         .then((updated)=>{
           setNotifications((items)=>items.map((notification)=>notification.id===id?{...notification,unread:!updated.read}:notification));
@@ -92,13 +103,10 @@ export default function V2Header({ variant = "user", active = "" }: Props) {
         .catch((error)=>setNotificationError(error instanceof Error?error.message:"알림을 읽음 처리하지 못했습니다."));
       return;
     }
-    const next = notifications.map((notification) =>
-      notification.id === id ? { ...notification, unread: false } : notification,
-    );
-    sessionStorage.setItem(readNotificationsKey, next.filter((notification) => !notification.unread).map((notification) => notification.id).join(","));
-    setNotifications(next);
+    saveLocalIds([...new Set([...localIds,String(id)])]);
   };
   return (
+    <>
     <header style={{ background: "#FFFFFF", borderBottom: "1px solid #E5E9F0" }}>
       <div style={{ maxWidth: 1240, margin: "0 auto", padding: "0 24px", height: 72, display: "flex", alignItems: "center", gap: 32, flexWrap: "wrap" }}>
         <Go href={variant === "user" ? "/v2" : "/v2/guest"} style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -139,16 +147,16 @@ export default function V2Header({ variant = "user", active = "" }: Props) {
               </summary>
               <div style={{ ...popup, top: 44, width: 340 }}>
                 <div style={{ display: "flex", alignItems: "center", padding: "12px 14px", borderBottom: "1px solid #E5E9F0" }}>
-                  <b style={{ fontSize: 14 }}>알림</b>
+                  <b style={{ fontSize: 14 }}>{notificationsMock ? "목업 알림" : "서버 알림"}</b>
                   <span style={{ flex: 1 }} />
                   <button type="button" onClick={markAllRead} disabled={unread === 0} style={{ border: 0, background: "none", padding: 0, fontSize: 12, color: unread ? "#003C8F" : "#9CA3AF", fontWeight: 700, cursor: unread ? "pointer" : "default" }}>모두 읽음</button>
                 </div>
                 <div style={{ maxHeight: 300, overflowY: "auto" }}>
-                  {notificationsMock && <p style={{ margin: 0, padding: "8px 14px", color: "#6B7280", fontSize: 11 }}>데모 알림입니다. (TODO: 로그인 후 API 데이터 표시)</p>}
+                  {notificationsMock && <MockNotice scope="알림" guest={guestPreview} />}
                   {notificationError && <p role="alert" style={{ margin: 0, padding: "10px 14px", color: "#B91C1C", fontSize: 12 }}>{notificationError}</p>}
                   {notificationLoading && <p style={{ margin: 0, padding: "10px 14px", color: "#6B7280", fontSize: 12 }}>알림 불러오는 중…</p>}
-                  {!notificationLoading && notifications.length === 0 && !notificationError && <p style={{ margin: 0, padding: "10px 14px", color: "#6B7280", fontSize: 12 }}>새 알림이 없습니다.</p>}
-                  {notifications.map((n) => (
+                  {!notificationLoading && visibleNotifications.length === 0 && !notificationError && <p style={{ margin: 0, padding: "10px 14px", color: "#6B7280", fontSize: 12 }}>새 알림이 없습니다.</p>}
+                  {visibleNotifications.map((n) => (
                     <Go key={n.id} href={n.to} onClick={() => markRead(n.id)} style={{ display: "flex", gap: 10, padding: "10px 14px", borderBottom: "1px solid #F0F2F5", background: n.unread ? "#F4F8FE" : "#FFFFFF" }}>
                       <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 700, padding: "2px 7px", borderRadius: 8, background: "#EEF3FB", color: "#003C8F", height: "fit-content" }}>{n.kind}</span>
                       <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2 }}>
@@ -168,7 +176,7 @@ export default function V2Header({ variant = "user", active = "" }: Props) {
                 <span style={{ fontSize: 10, color: "#9CA3AF" }}>▼</span>
               </summary>
               <div style={{ ...popup, top: 50, width: 180, borderRadius: 12, display: "flex", flexDirection: "column" }}>
-                <span style={{ padding: "12px 14px 8px", fontSize: 12, color: "#6B7280" }}>25학번 · 웹공학 · 빅데이터</span>
+                <span style={{ padding: "12px 14px 8px", fontSize: 12, color: "#6B7280" }}>{liveApi && token ? "" : "목업 · 25학번 · 웹공학 · 빅데이터"}</span>
                 <Go href="/v2/home" style={{ padding: "10px 14px", fontSize: 14, color: "#111827", borderTop: "1px solid #F0F2F5" }}>내 부기홈 보기</Go>
                 <Go href="/v2/home" style={{ padding: "10px 14px", fontSize: 14, color: "#111827", borderTop: "1px solid #F0F2F5" }}>설정</Go>
                 <Go href="/v2/login" onClick={clearAuthToken} style={{ padding: "10px 14px", fontSize: 14, color: "#B91C1C", borderTop: "1px solid #F0F2F5" }}>로그아웃</Go>
@@ -178,5 +186,8 @@ export default function V2Header({ variant = "user", active = "" }: Props) {
         )}
       </div>
     </header>
+    {mock === undefined ? <MockNotice todo scope="본문" /> : mock && <MockNotice guest={guestPreview} />}
+    {variant==="user" && fallback && !mock && <MockNotice scope="알림" guest={guestPreview} />}
+    </>
   );
 }

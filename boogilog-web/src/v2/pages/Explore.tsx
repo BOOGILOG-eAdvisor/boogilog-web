@@ -9,9 +9,8 @@ export default function ExplorePage() {
   const v: any = useLogic(ExploreLogic);
   return (
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>
-      <V2Header variant="user" active="부기홈 탐색" />
+      <V2Header mock={v.mockData} variant="user" active="부기홈 탐색" />
       <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "28px 24px 64px", display: "flex", flexDirection: "column", gap: "18px" }}>
-        {v.mockData && <p style={{ margin: 0, color: "#6B7280", fontSize: "12px" }}>목업 부기홈 목록입니다. (TODO: 로그인/API 연결 후 서버 목록 표시)</p>}
         {v.apiError && <p role="alert" style={{ margin: 0, color: "#B91C1C" }}>{v.apiError}</p>}
         <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
           <h1 style={{ margin: "0", fontSize: "26px", fontWeight: "900" }}>부기홈 탐색</h1>
@@ -36,7 +35,7 @@ export default function ExplorePage() {
           ))}
         </div>
         {v.apiLoading ? <p style={{ color: "#6B7280" }}>부기홈 불러오는 중…</p> : null}
-        {v.none && !v.apiLoading ? (<>
+        {v.none && !v.apiError && !v.apiLoading ? (<>
           <div style={{ background: "#FFFFFF", border: "1px dashed #C9D3E1", borderRadius: "16px", padding: "40px", textAlign: "center", fontSize: "14px", color: "#6B7280" }}>검색 결과 없음</div>
         </>) : null}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "16px" }}>

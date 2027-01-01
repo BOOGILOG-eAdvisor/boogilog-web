@@ -7,11 +7,16 @@ import BoogiHomeLogic from "./BoogiHome.logic";
 
 export default function BoogiHomePage() {
   const v: any = useLogic(BoogiHomeLogic);
+  if (v.apiLoading || v.apiError) return (
+    <>
+      <V2Header mock={false} />
+      <main style={{ padding: 24 }} role={v.apiError ? "alert" : "status"}>{v.apiError || "불러오는 중…"}</main>
+    </>
+  );
   return (
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#E7EBF1", minHeight: "100vh" }}>
-      <V2Header variant="user" active="부기홈 탐색" />
+      <V2Header mock={v.mockData} offline={v.offline} variant="user" active="부기홈 탐색" />
       <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "36px 24px 64px" }}>
-        {v.apiError && <p role="alert" style={{ color: "#B91C1C" }}>부기홈을 불러오지 못했습니다: {v.apiError}</p>}
         <div style={{ display: "flex", alignItems: "flex-start" }}>
           <div style={{ flex: "1", minWidth: "0", background: "#23304D", borderRadius: "28px", padding: "18px", display: "flex", gap: "0", flexWrap: "wrap", boxShadow: "0 10px 24px rgba(0,16,52,.22)" }}>
             <section aria-label="프로필" style={{ flex: "1 1 260px", background: "#FFFFFF", borderRadius: "14px", padding: "18px 20px", display: "flex", flexDirection: "column", gap: "14px" }}>
@@ -151,7 +156,7 @@ export default function BoogiHomePage() {
                         <span style={{ flexShrink: "0", fontSize: "10px", fontWeight: "700", padding: "2px 6px", borderRadius: "6px", background: "#EEF3FB", color: "#003C8F" }}>AI 요약</span>
                         <span style={{ fontSize: "12px", color: "#374151", lineHeight: "1.5" }}>{v.tip.sum}</span>
                         {v.tip.loading && <span style={{ fontSize: "11px", color: "#6B7280" }}>게시글 불러오는 중…</span>}
-                        {v.tip.error && <span role="alert" style={{ fontSize: "11px", color: "#B91C1C" }}>게시글을 불러오지 못했습니다.</span>}
+                        {v.tip.error && <span role="alert" style={{ fontSize: "11px", color: "#B91C1C" }}>{v.tip.error}</span>}
                       </span>
                       <Go href="/v2/posts" style={{ alignSelf: "flex-end", fontSize: "12px", fontWeight: "700", color: "#003C8F" }}>글 보기</Go>
                     </div>}
@@ -180,11 +185,11 @@ export default function BoogiHomePage() {
                     <div style={{ fontSize: "18px", fontWeight: "700", marginTop: "4px" }}>{v.profileTracks.join(" · ") || "트랙 미설정"}</div>
                   </div>
                   <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "16px" }}>
-                    <div style={{ fontSize: "12px", color: "#6B7280" }}>대표 활동</div>
+                    <div style={{ fontSize: "12px", color: "#6B7280" }}>대표 활동 (목업 · TODO: 대표 활동 연동)</div>
                     <div style={{ fontSize: "15px", fontWeight: "700", marginTop: "4px" }}>SW중심대학 경진대회 우수상</div>
                   </div>
                   <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "16px" }}>
-                    <div style={{ fontSize: "12px", color: "#6B7280" }}>졸업 후 5년</div>
+                    <div style={{ fontSize: "12px", color: "#6B7280" }}>졸업 후 5년 (목업 · TODO: 진로 계획 연동)</div>
                     <div style={{ fontSize: "15px", fontWeight: "700", marginTop: "4px" }}>인턴 → 백엔드 신입 → 클라우드 자격증</div>
                   </div>
                 </div>

@@ -1,4 +1,6 @@
-import { apiBaseUrl, getAuthToken, liveApi } from "../../pages/auth/authApi";
+import { call, headers } from "./client";
+export { V2ApiError } from "./client";
+export { liveApi } from "../../pages/auth/authApi";
 
 export type DashboardResponse = {
   me: {
@@ -247,36 +249,6 @@ export type PostCreateRequest = {
   resultUrl?: string;
   learned?: string;
 };
-
-export class V2ApiError extends Error {
-  status: number;
-  constructor(status: number, message: string) {
-    super(message);
-    this.status = status;
-  }
-}
-
-export { liveApi };
-
-function headers(json = false): HeadersInit {
-  const result: Record<string, string> = { Accept: "application/json" };
-  const token = getAuthToken();
-  if (token) result.Authorization = `Bearer ${token}`;
-  if (json) result["Content-Type"] = "application/json";
-  return result;
-}
-
-async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${apiBaseUrl}${path}`, { cache: "no-store", ...init });
-  if (!response.ok) {
-    const body = await response.json().catch(() => null);
-    throw new V2ApiError(
-      response.status,
-      typeof body?.message === "string" ? body.message : `요청 실패 (${response.status})`,
-    );
-  }
-  return (response.status === 204 ? undefined : await response.json()) as T;
-}
 
 export function fetchDashboard() {
   return call<DashboardResponse>("/me/dashboard", { headers: headers() });

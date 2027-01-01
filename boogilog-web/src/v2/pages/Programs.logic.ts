@@ -34,7 +34,7 @@ export default class ProgramsLogic extends DCLogic {
       modeF:['전체','온라인','오프라인','혼합'].map(k=>chip(k,k===s.mf,()=>this.setState({mf:k}))),
       rule:[on.join(' · ')||'분야 없음',s.pf==='전체'?'':s.pf,s.mf==='전체'?'':s.mf+'만'].filter(Boolean).join(' · '),
       views:['알림 분야','전체','관심 저장'].map(v=>chip(v,v===s.view,()=>this.setState({view:v}))),
-      list:list.map(p=>{const on=!!s.saved[p.id];const soon=p.d.startsWith('D-')&&parseInt(p.d.slice(2))<=7;return {...p,dBg:soon?'#FDE7DA':'#F3F4F6',dFg:soon?'#9A3412':'#374151',save:()=>this.setState({saved:{...s.saved,[p.id]:!on}}),sLabel:on?'저장됨':'관심 저장',sBg:on?'#EEF3FB':'#FFFFFF'};})
+      list:list.map(p=>{const on=!!s.saved[p.id];const soon=p.d.startsWith('D-')&&parseInt(p.d.slice(2))<=7;return {...p,dBg:soon?'#FDE7DA':'#F3F4F6',dFg:soon?'#9A3412':'#374151',save:()=>this.setState({saved:{...s.saved,[p.id]:!on}}),sLabel:on?'브라우저에만 반영':'관심 저장',sBg:on?'#EEF3FB':'#FFFFFF'};})
     };
   }
 }

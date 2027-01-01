@@ -60,7 +60,7 @@ export default class RoadmapLogic extends DCLogic {
       grad: 63+totalCr,
       webLeft: 6-new Set(allPlanned.filter(k=>C[k].web)).size, bigLeft: 5-new Set(allPlanned.filter(k=>C[k].big)).size,
       check: past?'이수 완료':credits>21?'21학점 넘음':(cur.length&&credits<12?'12학점보다 적음':names[sem]+' 문제없음'), checkBg: !past&&(credits>21||(cur.length&&credits<12))?'#FCD9C2':'#BFE8D6',
-      saveIt:()=>this.setState({saved:true}), saveLabel: s.saved?'저장됨':'저장'
+      saveIt:()=>this.setState({saved:true}), saveLabel: s.saved?'브라우저에만 반영':'저장'
     };
   }
 }
