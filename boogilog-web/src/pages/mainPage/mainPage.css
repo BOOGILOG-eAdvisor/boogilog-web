@@ -1145,6 +1145,20 @@
   font-size: 13px;
 }
 
+.course-heading-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.course-heading-right > strong {
+  color: var(--main-dark);
+  font-size: 16px;
+  font-weight: 800;
+}
+
 .course-list {
   display: flex;
   flex-direction: column;
