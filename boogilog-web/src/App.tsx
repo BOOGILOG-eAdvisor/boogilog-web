@@ -16,7 +16,7 @@ function App() {
     const navigate = useNavigate();
 
     useEffect(() => {
-        const handleExpired = () => navigate(window.location.pathname.startsWith('/v2') ? '/v2/login' : '/login', { replace: true });
+        const handleExpired = () => navigate('/login', { replace: true });
         window.addEventListener('boogilog-auth-expired', handleExpired);
         return () => window.removeEventListener('boogilog-auth-expired', handleExpired);
     }, [navigate]);
@@ -29,7 +29,7 @@ function App() {
 
     return (
         <Routes>
-            <Route path="/" element={<Navigate to="/v2/guest" replace />} />
+            <Route path="/" element={<LoginPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/main" element={<MainPage />} />
             <Route path="/mini-home" element={<MiniHomeP />} />

@@ -2,19 +2,15 @@
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
-import { Go } from "../Go";
 import PortfolioLogic from "./Portfolio.logic";
-import PortfolioLiveLogic from "./Portfolio.live";
-import { liveApi } from "../../pages/auth/authApi";
-import { ui } from "../ui";
 
 export default function PortfolioPage() {
-  const v: any = useLogic(liveApi ? PortfolioLiveLogic : PortfolioLogic);
+  const v: any = useLogic(PortfolioLogic);
   return (
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>
-      <div className="no-print"><V2Header variant="user" active="포트폴리오" /></div>
+      <V2Header variant="user" active="포트폴리오" />
       <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "28px 24px 64px", display: "flex", flexDirection: "column", gap: "18px" }}>
-        <div className="no-print" style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
           <h1 style={{ margin: "0", fontSize: "26px", fontWeight: "900" }}>포트폴리오</h1>
           <div style={{ display: "flex", gap: "6px" }}>
             {(v.modes ?? []).map((c: any, i_c: number) => (
@@ -24,21 +20,18 @@ export default function PortfolioPage() {
             ))}
           </div>
           <span style={{ flex: "1" }}></span>
-          <button disabled={v.copyOff} onClick={v.copyLink} style={{ border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#003C8F", fontSize: "14px", fontWeight: "700", padding: "10px 16px", borderRadius: "10px" }}>{v.copyLabel}</button>
+          <button onClick={v.copyLink} style={{ border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#003C8F", fontSize: "14px", fontWeight: "700", padding: "10px 16px", borderRadius: "10px" }}>{v.copyLabel}</button>
           <button onClick={v.savePdf} style={{ border: "none", background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "10px 16px", borderRadius: "10px" }}>{v.pdfLabel}</button>
         </div>
-        {v.loading && <div role="status" className="no-print" style={ui.empty}>내 기록을 불러오는 중</div>}
-        {(v.errors ?? []).map((e: string) => <div key={e} role="alert" className="no-print" style={ui.error}>{e} <button onClick={v.reload} style={ui.outline}>다시 불러오기</button></div>)}
-        {v.needProfile && <div className="no-print" style={ui.notice}>학적 정보를 입력하면 학과·트랙·졸업학점이 채워져요. <Go href="/v2/start" style={{ color: "#003C8F", fontWeight: "700" }}>학적 정보 입력</Go></div>}
         <div style={{ display: "flex", gap: "20px", flexWrap: "wrap", alignItems: "flex-start" }}>
-          <aside className="no-print" style={{ flex: "1 1 320px", background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "18px", padding: "18px", display: "flex", flexDirection: "column", gap: "12px" }}>
+          <aside style={{ flex: "1 1 320px", background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "18px", padding: "18px", display: "flex", flexDirection: "column", gap: "12px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               <b style={{ fontSize: "15px" }}>로드맵에서 가져오기</b>
               <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.pickedCount}개 선택</span>
             </div>
             <div style={{ border: "1px solid #C9D6EA", background: "#F4F8FE", borderRadius: "14px", padding: "12px", display: "flex", flexDirection: "column", gap: "10px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                <span style={{ background: "#00164F", color: "#FFFFFF", fontSize: "11px", fontWeight: "700", padding: "3px 8px", borderRadius: "10px" }}>{v.aiBadge}</span>
+                <span style={{ background: "#00164F", color: "#FFFFFF", fontSize: "11px", fontWeight: "700", padding: "3px 8px", borderRadius: "10px" }}>AI 추천</span>
                 <span style={{ fontSize: "12px", color: "#4B5563" }}>지원 직무</span>
               </div>
               <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
@@ -67,7 +60,6 @@ export default function PortfolioPage() {
             <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
               <button onClick={v.toggleGrade} style={{ border: "1px solid #E5E9F0", background: v.gBg, color: v.gFg, fontSize: "12px", fontWeight: "700", padding: "7px 11px", borderRadius: "12px" }}>{v.gLabel}</button>
             </div>
-            {v.noItems && <span style={ui.notice}>아직 가져올 기록이 없어요. 이수 입력이나 글쓰기에서 기록을 남겨 주세요.</span>}
             {(v.groups ?? []).map((g: any, i_g: number) => (
               <Fragment key={i_g}>
                 <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
@@ -90,17 +82,19 @@ export default function PortfolioPage() {
               <div style={{ background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "18px", overflow: "hidden" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 18px", background: "#F7F8FA", borderBottom: "1px solid #E5E9F0", fontSize: "12px", color: "#4B5563" }}>
                   <span style={{ width: "10px", height: "10px", borderRadius: "5px", background: "#D1D5DB" }}></span>
-                  <span>{v.address}</span>
+                  <span>boogilog.hsu.ac.kr/p/hanseong</span>
                   <span style={{ flex: "1" }}></span>
-                  <span style={{ fontWeight: "700", color: "#003C8F" }}>{v.verified}</span>
+                  <span style={{ fontWeight: "700", color: "#003C8F" }}>한성대 e-ADVISOR 인증</span>
                 </div>
                 <div style={{ padding: "40px 48px", display: "flex", flexDirection: "column", gap: "32px" }}>
                   <header style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                     <span style={{ fontSize: "13px", fontWeight: "700", color: "#2C82C9", letterSpacing: "1px" }}>{v.role}</span>
-                    <h2 style={{ margin: "0", fontSize: "34px", fontWeight: "900" }}>{v.name}</h2>
+                    <h2 style={{ margin: "0", fontSize: "34px", fontWeight: "900" }}>김한성</h2>
                     <p style={{ margin: "0", fontSize: "17px", color: "#374151", lineHeight: "1.6" }}>{v.intro}</p>
                     <div style={{ display: "flex", gap: "14px", fontSize: "13px", color: "#003C8F", fontWeight: "700" }}>
-                      {(v.links ?? []).map((l: string) => <span key={l}>{l}</span>)}
+                      <span>GitHub</span>
+                      <span>이메일</span>
+                      <span>부기홈</span>
                     </div>
                   </header>
                   <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -169,9 +163,9 @@ export default function PortfolioPage() {
                   <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                     <b style={{ fontSize: "13px", color: "#6B7280", letterSpacing: "1px" }}>EDUCATION</b>
                     <span style={{ fontSize: "14px" }}>
-                      <b>{v.school}</b> · {v.schoolMeta}
+                      <b>한성대학교 컴퓨터공학부</b> · 웹공학 / 빅데이터 트랙 · 2025.03 ~ 재학 (2학년)
                     </span>
-                    <span style={{ fontSize: "13px", color: "#4B5563" }}>{v.schoolSub}</span>
+                    <span style={{ fontSize: "13px", color: "#4B5563" }}>졸업학점 45/130 · 비교과 200P · 공인외국어 미응시</span>
                   </div>
                 </div>
               </div>
@@ -181,17 +175,17 @@ export default function PortfolioPage() {
                 <div style={{ display: "flex", alignItems: "baseline", gap: "12px", borderBottom: "2px solid #111827", paddingBottom: "12px" }}>
                   <h2 style={{ margin: "0", fontSize: "24px", fontWeight: "900" }}>진로 상담 기록지</h2>
                   <span style={{ flex: "1" }}></span>
-                  <span style={{ fontSize: "13px", color: "#4B5563" }}>{v.sheetTerm}</span>
+                  <span style={{ fontSize: "13px", color: "#4B5563" }}>2026-2학기 기준</span>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", border: "1px solid #D1D5DB", fontSize: "14px" }}>
                   <span style={{ padding: "8px 10px", background: "#F3F4F6", fontWeight: "700" }}>이름</span>
-                  <span style={{ padding: "8px 10px" }}>{v.name}</span>
+                  <span style={{ padding: "8px 10px" }}>김한성</span>
                   <span style={{ padding: "8px 10px", background: "#F3F4F6", fontWeight: "700" }}>학번</span>
-                  <span style={{ padding: "8px 10px" }}>{v.sid}</span>
+                  <span style={{ padding: "8px 10px" }}>DEMO20250001</span>
                   <span style={{ padding: "8px 10px", background: "#F3F4F6", fontWeight: "700", borderTop: "1px solid #D1D5DB" }}>트랙</span>
-                  <span style={{ padding: "8px 10px", borderTop: "1px solid #D1D5DB" }}>{v.tracks}</span>
+                  <span style={{ padding: "8px 10px", borderTop: "1px solid #D1D5DB" }}>웹공학 / 빅데이터</span>
                   <span style={{ padding: "8px 10px", background: "#F3F4F6", fontWeight: "700", borderTop: "1px solid #D1D5DB" }}>희망 진로</span>
-                  <span style={{ padding: "8px 10px", borderTop: "1px solid #D1D5DB" }}>{v.career}</span>
+                  <span style={{ padding: "8px 10px", borderTop: "1px solid #D1D5DB" }}>백엔드 개발자</span>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                   <b style={{ fontSize: "15px" }}>1. 지금 위치</b>

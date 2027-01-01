@@ -59,7 +59,7 @@ export default function RoadmapBoard({ plan, roadmapId, updatePlan, availableCou
     const group = !course.category ? "미정" : course.category.includes("교양") ? "교양" : "전공";
     return (category === "전체" || category === group) && (remote || course.name.toLowerCase().includes(termQuery) || course.code.toLowerCase().includes(termQuery));
   });
-  const graduation = graduationProgress(credits, completed, plan, summary ? { creditTarget: summary.requiredCredits ?? 130, pointTarget: summary.requiredExtracurricularPoints ?? 800, earnedPoints: summary.recognizedTotal, requiredCourses: summary.missingRequiredCourses.map(course => course.name) } : undefined);
+  const graduation = graduationProgress(credits, completed, plan, summary ? { creditTarget: summary.requiredCredits, pointTarget: summary.requiredExtracurricularPoints, earnedPoints: summary.recognizedTotal, requiredCourses: summary.missingRequiredCourses.map(course => course.name) } : undefined);
 
   const isDone = (course: PlanCourse) => course.status === "COMPLETED" || completed.includes(course.name);
   const blockLabel = (course: PlanCourse) => course.blockType === "EMPTY" ? "빈칸" : laneOf(course);
@@ -114,7 +114,7 @@ export default function RoadmapBoard({ plan, roadmapId, updatePlan, availableCou
           {[
             { title: "총 취득 학점", value: String(credits), unit: `/ ${graduation.creditTarget}학점`, subtitle: "졸업 기준 대비", ratio: Math.min(credits / graduation.creditTarget, 1) },
             { title: "이번 학기 신청", value: String(summary?.appliedCredits ?? mockStudent.appliedCredits), unit: "학점", subtitle: "현재 학기 기준" },
-            { title: "전체 평점", value: summary ? summary.gpa?.toFixed(2) ?? "—" : mockStudent.gpa.toFixed(2), unit: `/ ${(summary?.maxGpa ?? mockStudent.maxGpa).toFixed(2)}`, subtitle: "누적 평균 평점" },
+            { title: "전체 평점", value: (summary?.gpa ?? mockStudent.gpa).toFixed(2), unit: `/ ${(summary?.maxGpa ?? mockStudent.maxGpa).toFixed(2)}`, subtitle: "누적 평균 평점" },
             { title: "비교과 활동", value: String(graduation.earnedPoints), unit: `/ ${graduation.pointTarget}P`, subtitle: `${graduation.missingPoints}P 남음`, ratio: graduation.earnedPoints / graduation.pointTarget },
           ].map((stat, i) => (
             <div className="dashboard-card ap-stat" key={stat.title}>

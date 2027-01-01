@@ -4,12 +4,9 @@ import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
 import { Go } from "../Go";
 import FirstLoginLogic from "./FirstLogin.logic";
-import FirstLoginLiveLogic from "./FirstLogin.live";
-import { liveApi } from "../../pages/auth/authApi";
-import { ui } from "../ui";
 
 export default function FirstLoginPage() {
-  const v: any = useLogic(liveApi ? FirstLoginLiveLogic : FirstLoginLogic);
+  const v: any = useLogic(FirstLoginLogic);
   return (
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>
       <V2Header variant="bare" active="" />
@@ -29,8 +26,6 @@ export default function FirstLoginPage() {
           ))}
         </div>
         <section style={{ background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "20px", padding: "28px 32px", display: "flex", flexDirection: "column", gap: "18px", minHeight: "420px" }}>
-          {v.live && v.loading && <div role="status" style={ui.notice}>학적 정보를 불러오는 중</div>}
-          {v.error && <div role="alert" style={ui.error}>{v.error}</div>}
           {v.isInfo ? (<>
             <div style={{ display: "flex", gap: "32px", flexWrap: "wrap" }}>
               <div style={{ flex: "2 1 460px", display: "flex", flexDirection: "column", gap: "16px" }}>
@@ -44,16 +39,13 @@ export default function FirstLoginPage() {
                     ))}
                   </div>
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: `repeat(${v.live ? 3 : 2}, minmax(0, 1fr))`, gap: "12px" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px" }}>
                   <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", fontWeight: "700" }}>이름
-                    <input readOnly={v.live} value={v.name} onChange={v.setName} style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "11px 12px", fontFamily: "inherit", fontSize: "14px", fontWeight: "400" }} />
+                    <input value={v.name} onChange={v.setName} style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "11px 12px", fontFamily: "inherit", fontSize: "14px", fontWeight: "400" }} />
                   </label>
                   <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", fontWeight: "700" }}>학번
                     <input value={v.sid} onChange={v.setSid} style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "11px 12px", fontFamily: "inherit", fontSize: "14px", fontWeight: "400" }} />
                   </label>
-                  {v.live && <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", fontWeight: "700" }}>입학 연도
-                    <input type="number" min={2015} max={2030} value={v.admissionYear} onChange={v.setYear} style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "11px 12px", fontFamily: "inherit", fontSize: "14px", fontWeight: "400" }} />
-                  </label>}
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                   <b style={{ fontSize: "14px" }}>학부</b>
@@ -69,23 +61,23 @@ export default function FirstLoginPage() {
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px" }}>
                     <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                       <b style={{ fontSize: "14px" }}>1트랙</b>
-                      {v.live ? <select aria-label="1트랙" value={v.t1Id} onChange={v.setT1} style={ui.input}>{(v.t1Opts ?? []).map((o: any) => <option key={o.id} value={o.id}>{o.name}</option>)}</select> : <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                      <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                         {(v.t1s ?? []).map((c: any, i_c: number) => (
                           <Fragment key={i_c}>
                             <button onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
                           </Fragment>
                         ))}
-                      </div>}
+                      </div>
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                       <b style={{ fontSize: "14px" }}>2트랙</b>
-                      {v.live ? <select aria-label="2트랙" value={v.t2Id} onChange={v.setT2} style={ui.input}>{(v.t2Opts ?? []).map((o: any) => <option key={o.id} value={o.id}>{o.name}</option>)}</select> : <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                      <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                         {(v.t2s ?? []).map((c: any, i_c: number) => (
                           <Fragment key={i_c}>
                             <button onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
                           </Fragment>
                         ))}
-                      </div>}
+                      </div>
                     </div>
                   </div>
                 </>) : null}
@@ -129,8 +121,7 @@ export default function FirstLoginPage() {
                 ))}
               </div>
             </div>
-            {v.live && <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}><input aria-label="희망 진로 직접 입력" value={v.careerText} onChange={v.setCareerText} placeholder="희망 진로 직접 입력" style={{ ...ui.input, flex: "1 1 240px", maxWidth: "360px" }} /><button disabled={v.busy} onClick={v.suggest} style={ui.outline}>관심 분야로 진로 추천</button></div>}
-            {!v.live && <div style={{ display: "flex", flexDirection: "column", gap: "8px", background: "#F7F8FA", borderRadius: "12px", padding: "12px 14px" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px", background: "#F7F8FA", borderRadius: "12px", padding: "12px 14px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                 <b style={{ fontSize: "13px" }}>흥미유형</b>
                 <span style={{ fontSize: "12px", color: "#6B7280" }}>고용24 직업선호도검사 · 선택 · 2개까지</span>
@@ -144,12 +135,12 @@ export default function FirstLoginPage() {
                   </Fragment>
                 ))}
               </div>
-            </div>}
+            </div>
           </>) : null}
           {v.isRec ? (<>
             <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
               <b style={{ fontSize: "15px" }}>추천 트랙</b>
-              <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.live ? "서버 추천 결과" : "관심 분야 30 · 흥미유형 20 · 같은 진로 선배 30 · 들은 과목 20"}</span>
+              <span style={{ fontSize: "12px", color: "#6B7280" }}>관심 분야 30 · 흥미유형 20 · 같은 진로 선배 30 · 들은 과목 20</span>
               <span style={{ flex: "1" }}></span>
               <Go href="/v2/track" style={{ fontSize: "13px", color: "#003C8F", fontWeight: "700" }}>자세히 비교</Go>
             </div>
@@ -157,14 +148,14 @@ export default function FirstLoginPage() {
               {(v.recs ?? []).map((r: any, i_r: number) => (
                 <Fragment key={i_r}>
                   <button onClick={r.go} style={{ textAlign: "left", border: r.border, background: "#FFFFFF", borderRadius: "14px", padding: "14px 16px", display: "flex", flexDirection: "column", gap: "6px" }}>
-                    <span style={{ fontSize: "12px", fontWeight: "700", color: "#2C82C9" }}>{r.score == null ? "추천 조합" : r.rank+"위 · 일치 "+r.score+"%"}</span>
+                    <span style={{ fontSize: "12px", fontWeight: "700", color: "#2C82C9" }}>{r.rank}위 · 일치 {r.score}%</span>
                     <b style={{ fontSize: "16px" }}>{r.name}</b>
                     <span style={{ fontSize: "12px", color: "#6B7280" }}>{r.why}</span>
                   </button>
                 </Fragment>
               ))}
             </div>
-            <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.live?"선택한 트랙 조합으로 로드맵을 생성해요.":"트랙은 2학년 때 확정 · 지금은 관심 트랙으로 저장"}</span>
+            <span style={{ fontSize: "12px", color: "#6B7280" }}>트랙은 2학년 때 확정 · 지금은 관심 트랙으로 저장</span>
           </>) : null}
           {v.isCourses ? (<>
             <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
@@ -195,10 +186,10 @@ export default function FirstLoginPage() {
               ))}
             </div>
             <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-              {!v.live && <><b style={{ fontSize: "13px" }}>비교과 포인트</b>
+              <b style={{ fontSize: "13px" }}>비교과 포인트</b>
               <span style={{ fontSize: "12px", color: "#6B7280" }}>선택</span>
               <input value={v.pts} onChange={v.setPts} placeholder="0" style={{ width: "90px", border: "1px solid #D9DEE6", borderRadius: "10px", padding: "8px 10px", fontFamily: "inherit", fontSize: "14px" }} />
-              <span style={{ fontSize: "13px", color: "#374151" }}>P</span></>}
+              <span style={{ fontSize: "13px", color: "#374151" }}>P</span>
               <span style={{ flex: "1" }}></span>
               <span style={{ fontSize: "13px", color: "#003C8F", fontWeight: "700" }}>{v.doneCount}과목 · {v.doneCredit}학점</span>
             </div>
@@ -230,10 +221,6 @@ export default function FirstLoginPage() {
                   </Fragment>
                 ))}
               </div>
-              {v.live && <>
-                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}><input aria-label="희망 진로 직접 입력" value={v.careerText} onChange={v.setCareerText} placeholder="희망 진로 직접 입력" style={{ ...ui.input, flex: "1 1 240px", maxWidth: "360px" }} /><button disabled={v.busy} onClick={v.suggest} style={ui.outline}>키워드로 진로 추천</button></div>
-                <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>{(v.sugChips ?? []).map((c: any) => <button key={c.label} onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>)}</div>
-              </>}
             </div>
           </>) : null}
           {v.isDone ? (<>
@@ -274,11 +261,11 @@ export default function FirstLoginPage() {
         </section>
         <div style={{ display: "flex", gap: "10px" }}>
           {v.canBack ? (<>
-            <button disabled={v.busy} onClick={v.back} style={{ border: "1px solid #D9DEE6", background: "#FFFFFF", color: "#374151", fontSize: "15px", fontWeight: "700", padding: "12px 22px", borderRadius: "12px" }}>이전</button>
+            <button onClick={v.back} style={{ border: "1px solid #D9DEE6", background: "#FFFFFF", color: "#374151", fontSize: "15px", fontWeight: "700", padding: "12px 22px", borderRadius: "12px" }}>이전</button>
           </>) : null}
           <span style={{ flex: "1" }}></span>
           {v.canNext ? (<>
-            <button disabled={v.loading||v.busy} onClick={v.next} style={{ border: "none", background: "#003C8F", color: "#FFFFFF", fontSize: "15px", fontWeight: "700", padding: "12px 26px", borderRadius: "12px" }}>{v.nextLabel}</button>
+            <button onClick={v.next} style={{ border: "none", background: "#003C8F", color: "#FFFFFF", fontSize: "15px", fontWeight: "700", padding: "12px 26px", borderRadius: "12px" }}>{v.nextLabel}</button>
           </>) : null}
         </div>
       </main>

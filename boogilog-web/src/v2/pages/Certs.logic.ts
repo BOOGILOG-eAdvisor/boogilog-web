@@ -12,7 +12,6 @@ export default class CertsLogic extends DCLogic {
     const list=A.map((a,i)=>({...a,i})).filter(a=>s.f==='전체'||a.field===s.f);
     const picked=A.filter((a,i)=>s.on[i]).map(a=>a.name);
     return {
-      source:'취득 인원은 시연용 데이터 · 시험 일정은 각 기관 공지 확인',
       fs:["전체", "개발", "데이터", "클라우드"].map(f=>chip(f,f===s.f,()=>this.setState({f}))),
       list:list.map(a=>{const on=!!s.on[a.i];return {...a,add:()=>this.setState({on:{...s.on,[a.i]:!on}}),aLabel:on?'담김':'로드맵에 담기',aBg:on?'#EEF3FB':'#003C8F',aFg:on?'#003C8F':'#FFFFFF'};}),
       picked, count:picked.length, empty:picked.length===0
