@@ -4,6 +4,32 @@ import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
 import { Go } from "../Go";
 import BoogiHomeLogic from "./BoogiHome.logic";
+import Room3D from "../room3d/Room3D";
+
+// 선배 방 (시연용)
+const SENIOR_OWN = {
+  TROPHY: ["SW중심대학 경진대회 우수상"],
+  ENTRY_BADGE: ["교내 해커톤 24시간 후기"],
+  WORKBOOK: ["데이터베이스 기말 프로젝트"],
+  LAPTOP: ["개인 블로그 서버 구축"],
+  LICENSE_FRAME: ["정보처리기사 실기 합격"],
+};
+const SENIOR_ROOM = [
+  { id: "rug", type: "rug", x: 3, z: 4, rot: 0 },
+  { id: "shelf", type: "shelf", x: 0, z: 0, rot: 0 },
+  { id: "desk", type: "desk", x: 5, z: 0, rot: 0 },
+  { id: "sofa", type: "sofa", x: 3, z: 5, rot: 0 },
+  { id: "coffee", type: "coffee_table", x: 3, z: 3, rot: 0 },
+  { id: "lamp", type: "lamp", x: 7, z: 5, rot: 0 },
+  { id: "plant", type: "plant", x: 0, z: 7, rot: 0 },
+  { id: "boogi", type: "boogi", x: 6, z: 2, rot: 0 },
+  { id: "clock", deco: "clock", on: "back", u: 7, v: 3 },
+  { id: "LICENSE_FRAME-1", on: "back", u: 5, v: 2 },
+  { id: "TROPHY-1", on: "shelf", slot: 0 },
+  { id: "ENTRY_BADGE-1", on: "shelf", slot: 3 },
+  { id: "LAPTOP-1", on: "desk", slot: 0 },
+  { id: "WORKBOOK-1", on: "coffee", slot: 1 },
+];
 
 export default function BoogiHomePage() {
   const v: any = useLogic(BoogiHomeLogic);
@@ -119,37 +145,7 @@ export default function BoogiHomePage() {
                     <span style={{ fontSize: "14px", fontWeight: "700" }}>부기룸</span>
                     <span style={{ fontSize: "12px", color: "#6B7280" }}>물건 5</span>
                   </div>
-                  <div style={{ position: "relative", width: "760px", maxWidth: "100%", height: "420px", border: "1px solid #DDE2EA", borderRadius: "8px", overflow: "hidden", background: "#FAF7F4" }}>
-                    <svg width="760" height="420" viewBox="0 0 760 420" aria-hidden="true" style={{ position: "absolute", left: "0", top: "0" }}>
-                      <polygon points="0,0 380,0 380,170 0,276" fill="#F4F6FA" />
-                      <polygon points="380,0 760,0 760,276 380,170" fill="#EEF1F7" />
-                      <polygon points="0,276 380,170 760,276 760,420 0,420" fill="#FAF7F4" />
-                      <g stroke="#BEB9BE" strokeWidth="2">
-                        <line x1="380" y1="0" x2="380" y2="170" />
-                        <line x1="0" y1="276" x2="380" y2="170" />
-                        <line x1="380" y1="170" x2="760" y2="276" />
-                      </g>
-                    </svg>
-                    <img src="/v2/base_bookshelf.webp" alt="책장" style={{ position: "absolute", left: "120px", top: "8px", width: "165px" }} />
-                    <img src="/v2/base_desk.webp" alt="책상" style={{ position: "absolute", left: "420px", top: "70px", width: "320px" }} />
-                    {(v.objs ?? []).map((o: any, i_o: number) => (
-                      <Fragment key={i_o}>
-                        <button onClick={o.pick} aria-label={o.label} style={{ position: "absolute", left: o.x, top: o.y, width: o.w, padding: "0", border: "none", background: "none", outline: o.ring, outlineOffset: "3px", borderRadius: "6px" }}>
-                          <img src={o.img} alt="" style={{ display: "block", width: "100%", transform: o.flip }} />
-                        </button>
-                      </Fragment>
-                    ))}
-                    <img src="/v2/char_male.png" alt="선배 캐릭터" style={{ position: "absolute", left: "380px", top: "250px", width: "80px" }} />
-                    <div style={{ position: "absolute", left: v.tip.x, top: v.tip.y, width: "250px", background: "#FFFFFF", border: "1px solid #D9DEE6", borderRadius: "12px", padding: "12px 14px", boxShadow: "0 6px 18px rgba(0,22,79,.14)", display: "flex", flexDirection: "column", gap: "6px" }}>
-                      <span style={{ fontSize: "11px", color: "#6B7280" }}>{v.tip.cat} · {v.tip.date}</span>
-                      <span style={{ fontSize: "14px", fontWeight: "700", color: "#111827" }}>{v.tip.title}</span>
-                      <span style={{ display: "flex", gap: "6px", alignItems: "flex-start" }}>
-                        <span style={{ flexShrink: "0", fontSize: "10px", fontWeight: "700", padding: "2px 6px", borderRadius: "6px", background: "#EEF3FB", color: "#003C8F" }}>AI 요약</span>
-                        <span style={{ fontSize: "12px", color: "#374151", lineHeight: "1.5" }}>{v.tip.sum}</span>
-                      </span>
-                      <Go href="/v2/posts" style={{ alignSelf: "flex-end", fontSize: "12px", fontWeight: "700", color: "#003C8F" }}>글 보기</Go>
-                    </div>
-                  </div>
+                  <Room3D readOnly layout={SENIOR_ROOM} own={SENIOR_OWN} charSrc="/v2/char_male.png" charName="이도윤" />
                   <div style={{ display: "flex", flexDirection: "column" }}>
                     {(v.posts ?? []).map((p: any, i_p: number) => (
                       <Fragment key={i_p}>
