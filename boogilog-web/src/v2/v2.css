@@ -6,3 +6,10 @@
 .v2 button { font-family: inherit; cursor: pointer; }
 .v2 summary::-webkit-details-marker { display: none; }
 .v2 h1, .v2 h2, .v2 p { margin: 0; }
+
+/* 포트폴리오 "PDF로 저장"은 브라우저 인쇄를 써요. 인쇄할 때 메뉴와 고르는 칸을 숨겨요. */
+@media print {
+  .v2 .no-print { display: none !important; }
+  .v2 main { padding: 0 !important; max-width: none !important; }
+  .v2 { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
