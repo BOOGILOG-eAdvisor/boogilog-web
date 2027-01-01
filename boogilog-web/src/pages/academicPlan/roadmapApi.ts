@@ -9,9 +9,7 @@ export type SuggestedCourse = CourseOption & { track: string | null; reason: str
 export type CourseSuggestions = { remainingCredits: number | null; freeCredits: number | null; message: string; courses: SuggestedCourse[] };
 export type RoadmapDetail = { id: number; userId: number; title: string; isPrimary: boolean; postgradPlan?: string; shortfalls?: unknown; plan: RoadmapPlan };
 export type RoadmapCreationMode = "RECOMMENDED" | "EMPTY";
-export type CreditCategory = { name: string; earned: number; required: number | null; remaining: number | null };
-// 성적이 아직 없으면 gpa, 졸업요건 자료가 없으면 required 값이 null로 온다.
-export type AcademicSummary = { requiredCredits: number | null; earnedCredits: number; appliedCredits: number; gpa: number | null; maxGpa: number; recognizedTotal: number; requiredExtracurricularPoints: number | null; creditCategories?: CreditCategory[]; missingRequiredCourses: { name: string; courseCode: string; track: string }[] };
+export type AcademicSummary = { requiredCredits: number; earnedCredits: number; appliedCredits: number; gpa: number; maxGpa: number; recognizedTotal: number; requiredExtracurricularPoints: number; missingRequiredCourses: { name: string; courseCode: string; track: string }[] };
 export const liveRoadmap = liveApi;
 
 export async function request(path: string, options: RequestInit = {}): Promise<unknown> {
@@ -67,8 +65,7 @@ export function parseRoadmap(payload: unknown): RoadmapDetail {
       plan[index].push({ id: block.id, name: block.title, blockType: block.blockType,
         status: block.status, code: block.courseCode, category: block.category, credits: block.credits ?? null,
         trackLabel: typeof block.trackLabel === "string" ? block.trackLabel : null,
-        reason: block.reason, note: block.note,
-        programId: typeof block.programId === "string" ? block.programId : null, points: typeof block.points === "number" ? block.points : null });
+        reason: block.reason, note: block.note });
     }
   }
   return { id: payload.id, userId: payload.userId, title: payload.title, isPrimary: payload.isPrimary,
@@ -166,9 +163,8 @@ export async function fetchAcademicSummary(signal: AbortSignal): Promise<Academi
   const data = await request("/me/academic-summary", { signal });
   if (!data || typeof data !== "object") throw new Error("학업 현황 응답 형식이 올바르지 않아요.");
   const summary = data as AcademicSummary;
-  const isCount = (value: unknown) => typeof value === "number" && Number.isFinite(value) && value >= 0;
-  if (![summary.earnedCredits, summary.appliedCredits, summary.maxGpa, summary.recognizedTotal].every(isCount) ||
-    ![summary.requiredCredits, summary.gpa, summary.requiredExtracurricularPoints].every(value => value == null || isCount(value)) ||
+  if (![summary.requiredCredits, summary.earnedCredits, summary.appliedCredits, summary.gpa, summary.maxGpa,
+    summary.recognizedTotal, summary.requiredExtracurricularPoints].every(value => typeof value === "number" && Number.isFinite(value) && value >= 0) ||
     summary.requiredCredits === 0 || summary.maxGpa === 0 || summary.requiredExtracurricularPoints === 0 ||
     !Array.isArray(summary.missingRequiredCourses) || !summary.missingRequiredCourses.every(course => course && typeof course.name === "string")) throw new Error("학업 현황 응답 형식이 올바르지 않아요.");
   return summary;

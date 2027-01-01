@@ -4,12 +4,9 @@ import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
 import { Go } from "../Go";
 import CertsLogic from "./Certs.logic";
-import CertsLiveLogic from "./Certs.live";
-import { liveApi } from "../../pages/auth/authApi";
-import PickTarget from "../PickTarget";
 
 export default function CertsPage() {
-  const v: any = useLogic(liveApi ? CertsLiveLogic : CertsLogic);
+  const v: any = useLogic(CertsLogic);
   return (
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>
       <V2Header variant="user" active="교과·비교과 탐색" />
@@ -31,7 +28,7 @@ export default function CertsPage() {
             </Fragment>
           ))}
           <span style={{ flex: "1" }}></span>
-          <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.source}</span>
+          <span style={{ fontSize: "12px", color: "#6B7280" }}>취득 인원은 시연용 데이터 · 시험 일정은 각 기관 공지 확인</span>
         </div>
         <div style={{ display: "flex", gap: "20px", flexWrap: "wrap", alignItems: "flex-start" }}>
           <section style={{ flex: "999 1 640px", minWidth: "0", display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -47,14 +44,13 @@ export default function CertsPage() {
                     <b style={{ fontSize: "15px" }}>{a.name}</b>
                     <span style={{ fontSize: "12px", color: "#4B5563" }}>{a.when}</span>
                   </span>
-                  <button onClick={a.add} disabled={a.aOff} style={{ border: "none", background: a.aBg, color: a.aFg, fontSize: "13px", fontWeight: "700", padding: "9px 14px", borderRadius: "10px" }}>{a.aLabel}</button>
+                  <button onClick={a.add} style={{ border: "none", background: a.aBg, color: a.aFg, fontSize: "13px", fontWeight: "700", padding: "9px 14px", borderRadius: "10px" }}>{a.aLabel}</button>
                 </div>
               </Fragment>
             ))}
           </section>
           <aside style={{ flex: "1 1 300px", background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "18px", padding: "18px", display: "flex", flexDirection: "column", gap: "10px" }}>
             <b style={{ fontSize: "15px" }}>내 로드맵에 담은 것 {v.count}</b>
-            <PickTarget v={v} />
             {v.empty ? (<>
               <span style={{ fontSize: "13px", color: "#6B7280" }}>아직 없음</span>
             </>) : null}

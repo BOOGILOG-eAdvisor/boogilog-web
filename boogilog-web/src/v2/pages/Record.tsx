@@ -4,11 +4,8 @@ import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
 import { Go } from "../Go";
 import RecordLogic from "./Record.logic";
-import RecordLivePage from "./Record.live";
-import { liveApi } from "../../pages/auth/authApi";
 
-export default function RecordPage() { return liveApi ? <RecordLivePage /> : <MockRecordPage />; }
-function MockRecordPage() {
+export default function RecordPage() {
   const v: any = useLogic(RecordLogic);
   return (
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>

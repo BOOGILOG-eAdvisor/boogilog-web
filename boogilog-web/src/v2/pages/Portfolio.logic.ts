@@ -32,9 +32,6 @@ export default class PortfolioLogic extends DCLogic {
     };
     const tg=TG[s.target];
     return {
-      aiBadge:'AI 추천', name:'김한성', links:['GitHub','이메일','부기홈'], address:'boogilog.hsu.ac.kr/p/hanseong', verified:'한성대 e-ADVISOR 인증',
-      school:'한성대학교 컴퓨터공학부', schoolMeta:'웹공학 / 빅데이터 트랙 · 2025.03 ~ 재학 (2학년)', schoolSub:'졸업학점 45/130 · 비교과 200P · 공인외국어 미응시',
-      sheetTerm:'2026-2학기 기준', sid:'DEMO20250001', tracks:'웹공학 / 빅데이터', career:'백엔드 개발자',
       targets:Object.keys(TG).map(k=>chip(k,k===s.target,()=>this.setState({target:k,ai:false,applied:false}))),
       runAi:()=>this.setState({ai:true,applied:false}), aiLabel:s.ai?'다시 추천':'AI 추천 받기', aiOn:s.ai,
       aiList:[...Object.keys(tg.pick).map(id=>({verb:'담기',fg:'#003C8F',title:I.find(i=>i.id===id).title,why:tg.pick[id]})),...Object.keys(tg.drop).map(id=>({verb:'빼기',fg:'#9CA3AF',title:I.find(i=>i.id===id).title,why:tg.drop[id]}))],

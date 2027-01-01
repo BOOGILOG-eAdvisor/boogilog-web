@@ -49,8 +49,6 @@ export interface PlanCourse {
   code?: string;
   category?: string | null;
   trackLabel?: string | null;
-  programId?: string | null;
-  points?: number | null;
 }
 
 export function isRoadmapId(value: unknown): value is number {

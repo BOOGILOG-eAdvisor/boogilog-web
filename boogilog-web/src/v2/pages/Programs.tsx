@@ -4,12 +4,9 @@ import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
 import { Go } from "../Go";
 import ProgramsLogic from "./Programs.logic";
-import ProgramsLiveLogic from "./Programs.live";
-import { liveApi } from "../../pages/auth/authApi";
-import { ui } from "../ui";
 
 export default function ProgramsPage() {
-  const v: any = useLogic(liveApi ? ProgramsLiveLogic : ProgramsLogic);
+  const v: any = useLogic(ProgramsLogic);
   return (
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>
       <V2Header variant="user" active="교과·비교과 탐색" />
@@ -42,16 +39,16 @@ export default function ProgramsPage() {
               </Fragment>
             ))}
           </div>
-          {!v.live && <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
+          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
             <b style={{ fontSize: "13px", width: "56px" }}>방식</b>
             {(v.modeF ?? []).map((c: any, i_c: number) => (
               <Fragment key={i_c}>
                 <button onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "7px 13px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
               </Fragment>
             ))}
-          </div>}
+          </div>
           <span style={{ fontSize: "13px", color: "#003C8F", fontWeight: "700" }}>알림 조건 · {v.rule}</span>
-          <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.source}</span>
+          <span style={{ fontSize: "12px", color: "#6B7280" }}>모집 일정·방식은 시연용 가짜 데이터 · 프로그램명은 2026 비교과 가이드북</span>
         </section>
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
           <span style={{ fontSize: "13px", fontWeight: "700", color: "#6B7280" }}>보기</span>
@@ -61,9 +58,6 @@ export default function ProgramsPage() {
             </Fragment>
           ))}
         </div>
-        {v.loading && <div role="status" style={ui.empty}>비교과 불러오는 중</div>}
-        {v.error && <div role="alert" style={ui.error}>{v.error} <button onClick={v.reload} style={ui.outline}>다시 불러오기</button></div>}
-        {v.none && <div style={ui.empty}>조건에 맞는 비교과 없음</div>}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "14px" }}>
           {(v.list ?? []).map((p: any, i_p: number) => (
             <Fragment key={i_p}>
@@ -77,14 +71,11 @@ export default function ProgramsPage() {
                   </>) : null}
                 </div>
                 <Go href="https://hsportal.hansung.ac.kr" style={{ fontSize: "15px", fontWeight: "700", lineHeight: "1.4", color: "#111827" }}>{p.name}</Go>
-                <span style={{ fontSize: "12px", color: "#4B5563" }}>{p.meta}</span>
-                {!v.live && <>
+                <span style={{ fontSize: "12px", color: "#4B5563" }}>{p.mode} · {p.type} · {p.pts}P · 모집 {p.period}</span>
                 <div style={{ height: "6px", background: "#EEF1F5", borderRadius: "3px", overflow: "hidden" }}>
                   <div style={{ height: "6px", width: p.fill, background: "#2C82C9" }}></div>
                 </div>
                 <span style={{ fontSize: "12px", color: "#6B7280" }}>신청 {p.seat}</span>
-                </>}
-                <span style={{ flex: "1" }}></span>
                 <div style={{ display: "flex", gap: "6px" }}>
                   <button onClick={p.save} style={{ flex: "1", border: "1px solid #C9D6EA", background: p.sBg, color: "#003C8F", fontSize: "13px", fontWeight: "700", padding: "9px", borderRadius: "10px" }}>{p.sLabel}</button>
                   <Go href="https://hsportal.hansung.ac.kr" style={{ flex: "1", textAlign: "center", background: "#003C8F", color: "#FFFFFF", fontSize: "13px", fontWeight: "700", padding: "9px", borderRadius: "10px" }}>신청하기</Go>
@@ -93,7 +84,6 @@ export default function ProgramsPage() {
             </Fragment>
           ))}
         </div>
-        {v.more && <button onClick={v.more} style={{ ...ui.outline, alignSelf: "center" }}>더 보기 ({v.list.length} / {v.total})</button>}
       </main>
     </div>
   );

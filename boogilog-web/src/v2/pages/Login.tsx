@@ -1,14 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Fragment } from "react";
-import { useNavigate } from "react-router-dom";
 import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
 import { Go } from "../Go";
 import LoginLogic from "./Login.logic";
 
 export default function LoginPage() {
-  const navigate = useNavigate();
-  const v: any = useLogic(LoginLogic, { navigate });
+  const v: any = useLogic(LoginLogic);
   return (
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>
       <V2Header variant="bare" active="" />
@@ -26,23 +24,26 @@ export default function LoginPage() {
             </div>
           </div>
           <div style={{ flex: "1 1 380px", padding: "44px 40px", display: "flex", flexDirection: "column", gap: "14px" }}>
-            <h2 style={{ margin: "0 0 6px", fontSize: "22px", fontWeight: "900" }}>{v.register?"회원가입":"로그인"}</h2>{v.register && <><label htmlFor="lname">닉네임</label><input id="lname" style={{border:"1px solid #D9DEE6",borderRadius:10,padding:"13px 14px"}} value={v.name} onChange={v.setName} maxLength={80}/></>}
+            <h2 style={{ margin: "0 0 6px", fontSize: "22px", fontWeight: "900" }}>로그인</h2>
             <label htmlFor="lid" style={{ fontSize: "13px", fontWeight: "700", color: "#374151" }}>이메일</label>
             <input id="lid" value={v.email} onChange={v.setEmail} placeholder="학교 이메일" style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "13px 14px", fontFamily: "inherit", fontSize: "15px" }} />
             <label htmlFor="lpw" style={{ fontSize: "13px", fontWeight: "700", color: "#374151" }}>비밀번호</label>
             <input id="lpw" type="password" value={v.pw} onChange={v.setPw} placeholder="비밀번호" style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "13px 14px", fontFamily: "inherit", fontSize: "15px" }} />
             {v.err ? (<>
-              <span style={{ fontSize: "13px", color: "#B91C1C" }}>{v.err}</span>
+              <span style={{ fontSize: "13px", color: "#B91C1C" }}>이메일 또는 비밀번호를 확인해 주세요.</span>
             </>) : null}
-            <button type="button" onClick={v.tryLogin} disabled={v.busy} style={{ border: "none", textAlign: "center", background: "#003C8F", color: "#FFFFFF", fontSize: "16px", fontWeight: "700", padding: "14px", borderRadius: "12px" }}>{v.busy ? "처리 중…" : v.register ? "회원가입" : "로그인"}</button>
+            <button onClick={v.toggleKeep} style={{ alignSelf: "flex-start", display: "flex", gap: "8px", alignItems: "center", border: "none", background: "none", fontSize: "13px", color: "#374151", padding: "0" }}>
+              <span style={{ width: "16px", height: "16px", borderRadius: "4px", border: "1px solid #9CA3AF", background: v.keepBg, color: "#FFFFFF", fontSize: "11px", display: "flex", alignItems: "center", justifyContent: "center" }}>{v.keepMark}</span>로그인 유지
+            </button>
+            <Go href={v.goHref} onClick={v.tryLogin} style={{ textAlign: "center", background: "#003C8F", color: "#FFFFFF", fontSize: "16px", fontWeight: "700", padding: "14px", borderRadius: "12px" }}>로그인</Go>
             <div style={{ display: "flex", gap: "14px", justifyContent: "center", fontSize: "13px", color: "#4B5563" }}>
-              {v.live && <button disabled={v.busy} style={{border:"none",background:"none",color:"#003C8F"}} onClick={v.toggleRegister}>{v.register?"로그인으로":"회원가입"}</button>}
+              <Go href="First/v2/login">회원가입</Go>
               <span style={{ color: "#D1D5DB" }}>|</span>
               <span>아이디 찾기</span>
               <span style={{ color: "#D1D5DB" }}>|</span>
               <span>비밀번호 찾기</span>
             </div>
-            {!v.live && <div style={{ borderTop: "1px solid #EEF1F5", marginTop: "8px", paddingTop: "14px", display: "flex", flexDirection: "column", gap: "8px" }}>
+            <div style={{ borderTop: "1px solid #EEF1F5", marginTop: "8px", paddingTop: "14px", display: "flex", flexDirection: "column", gap: "8px" }}>
               <span style={{ fontSize: "12px", fontWeight: "700", color: "#6B7280" }}>시연 계정</span>
               <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                 {(v.demos ?? []).map((d: any, i_d: number) => (
@@ -51,7 +52,7 @@ export default function LoginPage() {
                   </Fragment>
                 ))}
               </div>
-            </div>}
+            </div>
             <Go href="/v2/guest" style={{ fontSize: "13px", color: "#6B7280", textAlign: "center" }}>로그인 없이 둘러보기</Go>
           </div>
         </div>
