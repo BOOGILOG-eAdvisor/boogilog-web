@@ -30,7 +30,7 @@ Claude 디자인 캔버스 시안을 그대로 옮긴 화면이에요. 기존 �
 ## 구조
 
 - `pages/X.tsx`: 화면 모양. `v.xxx`로 값을 꺼내 써요.
-- `pages/X.logic.ts`: 화면 상태와 가짜 데이터. `renderVals()`가 돌려주는 객체가 화면의 `v`예요.
+- `pages/X.logic.ts`: 화면 상태와 API/목업 데이터. `renderVals()`가 돌려주는 객체가 화면의 `v`예요.
 - `runtime.ts`: `useLogic()` 훅. 로직 클래스의 `this.setState()`로 화면이 다시 그려져요.
 - `V2Header.tsx`: 공통 헤더 (알림 목록, 내 부기홈·로그아웃 메뉴). `variant`는 `user` / `guest` / `bare`.
 - `Go.tsx`: 링크. `/v2/...`는 라우터 이동, `http...`는 새 탭.
@@ -62,10 +62,17 @@ didMount() {
 - 선배 부기홈: `GET /users/{userId}/minihome`
 - 게시글 목록: `GET /users/{userId}/posts`
 - 게시글 등록: `POST /posts`
+- 현재 글쓰기 UI는 제목·본문·카테고리·달성 여부를 API로 보냅니다. 사진 업로드와 시리즈 저장은 연결되어 있지 않아 글쓰기 화면에 TODO로 표시합니다.
 - 부기홈 좋아요: `POST /users/{userId}/like`, 취소는 `DELETE /users/{userId}/like`
-- 헤더 알림(`/me/notifications`), 메인 배너(`/me/banners`), 학사일정(`/academic-calendar`) API는 준비됐지만 v2 화면에는 아직 연결하지 않아 목업으로 표시합니다. 알림 읽음 상태도 현재 사용자별 `sessionStorage`에만 저장됩니다.
-- 목표, 소개글·BGM, 공개 설정, 질문함, 게시글 좋아요·정렬 API도 백엔드에 있지만 v2 화면은 아직 목업입니다.
-- 내 부기홈과 선배 부기홈에서 게시물이 연결된 오브젝트를 hover 또는 클릭하면 게시물 미리보기가 나옵니다.
+- 헤더 알림: `GET /me/notifications`, 단건 읽음 `PATCH /me/notifications/{id}/read`, 전체 읽음 `PATCH /me/notifications/read-all`
+- 메인 추천 배너: `GET /me/banners`; 학사일정 캘린더: `GET /academic-calendar?from=YYYY-MM-DD&to=YYYY-MM-DD`
+- 내 부기홈 목표: `GET /users/{userId}/goals`, `POST /me/goals`, `PATCH /goals/{id}`, `DELETE /goals/{id}`
+- 소개글·별명·BGM: `GET/PUT /me/intro`; 공개 설정: `GET/PUT /me/privacy`
+- 질문: `GET/POST /users/{userId}/questions`, 답변/숨기기는 `PATCH /questions/{id}/answer`, `PATCH /questions/{id}/hide`
+- 게시글 좋아요와 정렬: `POST/DELETE /posts/{id}/like`, `PUT /me/post-order`
+- 부기룸은 API에 있는 오브젝트의 위치와 게시글 연결만 저장합니다. 오브젝트 추가·삭제·게시글 연결 해제 API는 없어 UI에서 저장할 수 없습니다.
+- 알림·배너·학사일정·부기홈 API가 실패하면 오류를 표시합니다. API 비활성 또는 로그아웃 상태의 예시 데이터에는 목업 안내를 표시합니다.
+- 로드맵 미리보기·교차신청 정보 등 API에 데이터가 없는 기능은 목업/TODO로 표시합니다. 선배 부기홈의 질문 등록은 API에 저장되며, 오브젝트 게시물 미리보기는 hover(키보드 포커스 포함)에서 표시됩니다. 클릭만으로 말풍선을 열지는 않습니다.
 
 로컬에서 실행하려면 프론트 루트에 다음 환경변수를 설정합니다.
 

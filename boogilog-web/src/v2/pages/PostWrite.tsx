@@ -11,17 +11,20 @@ export default function PostWritePage() {
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>
       <V2Header variant="user" active="게시글" />
       <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "28px 24px 64px", display: "flex", flexDirection: "column", gap: "18px" }}>
+        {v.mockData && <p style={{ margin: 0, color: "#6B7280", fontSize: "12px" }}>목업 글쓰기 예시입니다. (TODO: 로그인/API 연결 후 서버 저장)</p>}
         <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
           <Go href="/v2/posts" style={{ fontSize: "14px", color: "#4B5563" }}>← 게시글</Go>
           <h1 style={{ margin: "0", fontSize: "22px", fontWeight: "900" }}>글쓰기</h1>
           <span style={{ flex: "1" }}></span>
           <button onClick={v.togglePreview} style={{ border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#003C8F", fontSize: "14px", fontWeight: "700", padding: "10px 16px", borderRadius: "10px" }}>{v.previewLabel}</button>
-          <button onClick={v.publish} style={{ border: "none", background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "10px 18px", borderRadius: "10px" }}>발행</button>
+          <button onClick={v.publish} disabled={v.publishing} style={{ border: "none", background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "10px 18px", borderRadius: "10px", opacity: v.publishing ? 0.6 : 1 }}>{v.publishing ? "발행 중..." : "발행"}</button>
         </div>
+        {v.publishError && <p role="alert" style={{ margin: 0, color: "#B91C1C", fontSize: "13px" }}>{v.publishError}</p>}
+        {v.photoMock && <p style={{ margin: 0, color: "#6B7280", fontSize: "12px" }}>사진 업로드 API가 없어 실제 파일은 저장되지 않고, 사진 설명만 글 본문에 포함됩니다. (TODO)</p>}
         {v.published ? (<>
           <div style={{ background: "#E3F4EE", border: "1px solid #BFE8D6", borderRadius: "14px", padding: "14px 18px", display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
             <img src={v.objImg} alt="" style={{ width: "44px", height: "38px", objectFit: "contain" }} />
-            <b style={{ fontSize: "14px", color: "#0F5B4F" }}>발행 완료 · {v.objName}을(를) 받았어요</b>
+            <b style={{ fontSize: "14px", color: "#0F5B4F" }}>발행 완료 · {v.publishedObject}을(를) 받았어요</b>
             <span style={{ flex: "1" }}></span>
             <Go href="/v2/home" style={{ fontSize: "13px", fontWeight: "700", color: "#003C8F", background: "#FFFFFF", border: "1px solid #C9D6EA", padding: "8px 12px", borderRadius: "10px" }}>방에 놓기</Go>
             <Go href="/v2/posts" style={{ fontSize: "13px", fontWeight: "700", color: "#003C8F" }}>글 목록</Go>
@@ -121,10 +124,11 @@ export default function PostWritePage() {
                 ))}
               </div>
               <b style={{ fontSize: "14px", marginTop: "4px" }}>시리즈</b>
+              {v.series.some((series: any) => series.disabled) && <span style={{ fontSize: "11px", color: "#6B7280" }}>시리즈 저장 API가 없어 미리보기용입니다. (TODO)</span>}
               <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                 {(v.series ?? []).map((c: any, i_c: number) => (
                   <Fragment key={i_c}>
-                    <button onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
+                    <button onClick={c.go} disabled={c.disabled} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg, opacity: c.disabled ? 0.6 : 1 }}>{c.label}</button>
                   </Fragment>
                 ))}
               </div>

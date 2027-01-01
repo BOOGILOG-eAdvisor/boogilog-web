@@ -45,6 +45,42 @@ export type DashboardResponse = {
   notes: string[];
 };
 
+export type NotificationResponse = {
+  id: number;
+  kind: string;
+  kindLabel: string;
+  content: string;
+  link: string | null;
+  read: boolean;
+  createdAt: string;
+};
+
+export type NotificationListResponse = {
+  unreadCount: number;
+  items: NotificationResponse[];
+};
+
+export type CalendarResponse = {
+  id: number;
+  title: string;
+  startsOn: string;
+  endsOn: string | null;
+  kind: string;
+  link: string | null;
+  note: string | null;
+  dDay: number;
+};
+
+export type BannerResponse = {
+  kind: string;
+  title: string;
+  why: string;
+  cta: string;
+  href: string;
+  dday: string;
+  basis: string[];
+};
+
 export type MinihomeCard = {
   userId: number;
   displayName: string;
@@ -138,6 +174,68 @@ export type PostCreateResponse = {
   grantedObject: RoomObjectResponse;
 };
 
+export type PostListSort = "new" | "like" | "manual";
+
+export type QuestionResponse = {
+  id: number;
+  content: string;
+  anonymous: boolean;
+  authorName: string;
+  authorUserId: number | null;
+  answer: string | null;
+  answered: boolean;
+  mine: boolean;
+  answeredAt: string | null;
+  createdAt: string;
+};
+
+export type QuestionListResponse = {
+  openCount: number;
+  items: QuestionResponse[];
+};
+
+export type GoalRequest = {
+  title: string;
+  dueDate?: string | null;
+  progress?: number;
+};
+
+export type GoalUpdateRequest = {
+  title?: string;
+  dueDate?: string;
+  clearDueDate?: boolean;
+  progress?: number;
+};
+
+export type HomeIntroResponse = {
+  intro: string | null;
+  bgmTitle: string | null;
+  bgmUrl: string | null;
+  nickname: string | null;
+};
+
+export type HomeIntroRequest = Partial<HomeIntroResponse>;
+
+export type FieldScope = "ALL" | "TRACK" | "ME";
+export type PrivacyVisibility = "PRIVATE" | "HOMEPAGE" | "FORK";
+
+export type PrivacyRequest = {
+  visibility: PrivacyVisibility;
+  showStudentNumber: boolean;
+  showCourseCompletions: boolean;
+  showProgramPoints: boolean;
+  displayNameMode: "REAL" | "NICK" | "ANON";
+  fieldVisibility: Record<string, FieldScope>;
+  smallGroupGuard: boolean;
+};
+
+export type PrivacyResponse = PrivacyRequest;
+
+export type PostLikeResponse = {
+  likeCount: number;
+  likedByMe: boolean;
+};
+
 export type PostCreateRequest = {
   category: "CLASS" | "HACKATHON" | "CONTEST" | "CERTIFICATE" | "EXTRACURRICULAR" | "PROJECT";
   title: string;
@@ -184,6 +282,30 @@ export function fetchDashboard() {
   return call<DashboardResponse>("/me/dashboard", { headers: headers() });
 }
 
+export function fetchNotifications() {
+  return call<NotificationListResponse>("/me/notifications", { headers: headers() });
+}
+
+export function readNotification(notificationId: number) {
+  return call<NotificationResponse>(`/me/notifications/${notificationId}/read`, {
+    method: "PATCH",
+    headers: headers(),
+  });
+}
+
+export function readAllNotifications() {
+  return call<void>("/me/notifications/read-all", { method: "PATCH", headers: headers() });
+}
+
+export function fetchAcademicCalendar(from: string, to: string) {
+  const params = new URLSearchParams({ from, to });
+  return call<CalendarResponse[]>(`/academic-calendar?${params}`, { headers: headers() });
+}
+
+export function fetchBanners() {
+  return call<BannerResponse[]>("/me/banners", { headers: headers() });
+}
+
 export function fetchMinihomes(unitId?: string, sort: "likes" | "recent" = "likes") {
   const params = new URLSearchParams({ sort });
   if (unitId) params.set("unitId", unitId);
@@ -194,9 +316,10 @@ export function fetchMinihome(userId: number) {
   return call<MinihomeResponse>(`/users/${userId}/minihome`, { headers: headers() });
 }
 
-export function fetchUserPosts(userId: number, category?: string) {
-  const params = category ? `?category=${encodeURIComponent(category)}` : "";
-  return call<PostResponse[]>(`/users/${userId}/posts${params}`, { headers: headers() });
+export function fetchUserPosts(userId: number, category?: string, sort: PostListSort = "new") {
+  const params = new URLSearchParams({ sort });
+  if (category) params.set("category", category);
+  return call<PostResponse[]>(`/users/${userId}/posts?${params}`, { headers: headers() });
 }
 
 export function fetchPost(postId: number) {
@@ -222,5 +345,110 @@ export function createPost(request: PostCreateRequest) {
     method: "POST",
     headers: headers(true),
     body: JSON.stringify(request),
+  });
+}
+
+export function likePost(postId: number) {
+  return call<PostLikeResponse>(`/posts/${postId}/like`, { method: "POST", headers: headers() });
+}
+
+export function unlikePost(postId: number) {
+  return call<PostLikeResponse>(`/posts/${postId}/like`, { method: "DELETE", headers: headers() });
+}
+
+export function setPostOrder(postIds: number[]) {
+  return call<PostResponse[]>("/me/post-order", {
+    method: "PUT",
+    headers: headers(true),
+    body: JSON.stringify(postIds),
+  });
+}
+
+export function fetchQuestions(userId: number, status?: "OPEN" | "ANSWERED") {
+  const params = status ? `?status=${status}` : "";
+  return call<QuestionListResponse>(`/users/${userId}/questions${params}`, { headers: headers() });
+}
+
+export function createQuestion(userId: number, content: string, anonymous: boolean) {
+  return call<QuestionResponse>(`/users/${userId}/questions`, {
+    method: "POST",
+    headers: headers(true),
+    body: JSON.stringify({ content, anonymous }),
+  });
+}
+
+export function answerQuestion(questionId: number, answer: string) {
+  return call<QuestionResponse>(`/questions/${questionId}/answer`, {
+    method: "PATCH",
+    headers: headers(true),
+    body: JSON.stringify({ answer }),
+  });
+}
+
+export function hideQuestion(questionId: number) {
+  return call<void>(`/questions/${questionId}/hide`, { method: "PATCH", headers: headers() });
+}
+
+export function fetchGoals(userId: number) {
+  return call<GoalResponse[]>(`/users/${userId}/goals`, { headers: headers() });
+}
+
+export function createGoal(request: GoalRequest) {
+  return call<GoalResponse>("/me/goals", {
+    method: "POST",
+    headers: headers(true),
+    body: JSON.stringify(request),
+  });
+}
+
+export function updateGoal(goalId: number, request: GoalUpdateRequest) {
+  return call<GoalResponse>(`/goals/${goalId}`, {
+    method: "PATCH",
+    headers: headers(true),
+    body: JSON.stringify(request),
+  });
+}
+
+export function deleteGoal(goalId: number) {
+  return call<void>(`/goals/${goalId}`, { method: "DELETE", headers: headers() });
+}
+
+export function fetchHomeIntro() {
+  return call<HomeIntroResponse>("/me/intro", { headers: headers() });
+}
+
+export function saveHomeIntro(request: HomeIntroRequest) {
+  return call<HomeIntroResponse>("/me/intro", {
+    method: "PUT",
+    headers: headers(true),
+    body: JSON.stringify(request),
+  });
+}
+
+export function fetchPrivacy() {
+  return call<PrivacyResponse>("/me/privacy", { headers: headers() });
+}
+
+export function savePrivacy(request: PrivacyRequest) {
+  return call<PrivacyResponse>("/me/privacy", {
+    method: "PUT",
+    headers: headers(true),
+    body: JSON.stringify(request),
+  });
+}
+
+export function linkRoomObjectPost(objectId: number, postId: number) {
+  return call<RoomObjectResponse>(`/objects/${objectId}/post`, {
+    method: "PATCH",
+    headers: headers(true),
+    body: JSON.stringify({ postId }),
+  });
+}
+
+export function moveRoomObject(objectId: number, x: number, y: number) {
+  return call<RoomObjectResponse>(`/objects/${objectId}/position`, {
+    method: "PATCH",
+    headers: headers(true),
+    body: JSON.stringify({ x, y }),
   });
 }

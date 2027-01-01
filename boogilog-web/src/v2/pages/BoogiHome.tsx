@@ -11,27 +11,27 @@ export default function BoogiHomePage() {
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#E7EBF1", minHeight: "100vh" }}>
       <V2Header variant="user" active="부기홈 탐색" />
       <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "36px 24px 64px" }}>
+        {v.apiError && <p role="alert" style={{ color: "#B91C1C" }}>부기홈을 불러오지 못했습니다: {v.apiError}</p>}
         <div style={{ display: "flex", alignItems: "flex-start" }}>
           <div style={{ flex: "1", minWidth: "0", background: "#23304D", borderRadius: "28px", padding: "18px", display: "flex", gap: "0", flexWrap: "wrap", boxShadow: "0 10px 24px rgba(0,16,52,.22)" }}>
             <section aria-label="프로필" style={{ flex: "1 1 260px", background: "#FFFFFF", borderRadius: "14px", padding: "18px 20px", display: "flex", flexDirection: "column", gap: "14px" }}>
               <div style={{ display: "flex", gap: "6px", alignItems: "center", fontSize: "11px", fontWeight: "700", color: "#6B7280" }}>오늘 
-                <span style={{ color: "#C2410C" }}>63</span>
+                <span style={{ color: "#C2410C" }}>{v.visits.today}</span>
                 <span style={{ color: "#CBD2DC" }}>|</span>전체 
-                <span style={{ color: "#374151" }}>1,280</span>
+                <span style={{ color: "#374151" }}>{v.visits.total}</span>
               </div>
               <div style={{ background: "#EEF3FB", borderRadius: "12px", height: "230px", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <img src="/v2/char_male.png" alt="이도윤 선배 캐릭터" style={{ width: "108px", height: "206px", objectFit: "contain" }} />
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <span style={{ fontSize: "19px", fontWeight: "900" }}>이도윤 선배</span>
-                <span style={{ fontSize: "11px", fontWeight: "700", padding: "3px 9px", borderRadius: "10px", background: "#EEF3FB", color: "#003C8F" }}>23학번</span>
+                <span style={{ fontSize: "19px", fontWeight: "900" }}>{v.displayName}</span>
+                <span style={{ fontSize: "11px", fontWeight: "700", padding: "3px 9px", borderRadius: "10px", background: "#EEF3FB", color: "#003C8F" }}>{v.classOf}</span>
               </div>
               <span style={{ alignSelf: "flex-start", fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: "#FFF4D6", color: "#92400E", border: "1px solid #F5D98E" }}>우수 졸업생 추천 로드맵</span>
               <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
-                <span style={{ fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: "#EEF3FB", color: "#003C8F" }}>웹공학</span>
-                <span style={{ fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: "#F1ECFA", color: "#6D3FC0" }}>빅데이터</span>
+                {(v.profileTracks ?? []).map((track: string, index: number) => <span key={track} style={{ fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: index === 0 ? "#EEF3FB" : "#F1ECFA", color: index === 0 ? "#003C8F" : "#6D3FC0" }}>{track}</span>)}
                 <span style={{ color: "#9CA3AF" }}>→</span>
-                <span style={{ fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: "#FFF4D6", color: "#92400E" }}>백엔드 개발자</span>
+                <span style={{ fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: "#FFF4D6", color: "#92400E" }}>{v.profileCareer}</span>
               </div>
               <div style={{ borderTop: "1px solid #EEF1F5", paddingTop: "12px", display: "flex", flexDirection: "column", gap: "6px" }}>
                 <div style={{ display: "flex", alignItems: "center" }}>
@@ -111,14 +111,14 @@ export default function BoogiHomePage() {
             </div>
             <section style={{ flex: "999 1 640px", minWidth: "0", background: "#FFFFFF", borderRadius: "14px", padding: "18px 22px", display: "flex", flexDirection: "column", gap: "12px" }}>
               <div style={{ display: "flex", alignItems: "baseline", gap: "10px", borderBottom: "1px solid #E5E9F0", paddingBottom: "10px" }}>
-                <span style={{ fontSize: "16px", fontWeight: "700" }}>이도윤의 부기홈</span>
+                <span style={{ fontSize: "16px", fontWeight: "700" }}>{v.displayName}의 부기홈</span>
                 <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.tabTitle}</span>
               </div>
               {v.isHome ? (<>
                 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <span style={{ fontSize: "14px", fontWeight: "700" }}>부기룸</span>
-                    <span style={{ fontSize: "12px", color: "#6B7280" }}>물건 5</span>
+                    <span style={{ fontSize: "12px", color: "#6B7280" }}>물건 {v.objs.length}</span>
                     <span style={{ fontSize: "12px", color: "#6B7280" }}>· 오브젝트를 올리거나 눌러 글 미리보기</span>
                   </div>
                   <div data-boogi-room style={{ position: "relative", width: "760px", maxWidth: "100%", height: "420px", overflow: "visible" }}>
@@ -137,7 +137,7 @@ export default function BoogiHomePage() {
                     <img src="/v2/base_desk.webp" alt="책상" style={{ position: "absolute", left: "420px", top: "70px", width: "320px" }} />
                     {(v.objs ?? []).map((o: any, i_o: number) => (
                       <Fragment key={i_o}>
-                        <button onClick={o.pick} onMouseEnter={o.hover} onMouseLeave={o.leave} onFocus={o.hover} onBlur={o.leave} aria-label={`${o.label} 미리보기`} title={`${o.label} 미리보기`} style={{ position: "absolute", left: o.x, top: o.y, width: o.w, padding: "0", border: "none", background: "none", cursor: "pointer", filter: o.active ? "drop-shadow(0 0 5px rgba(44,130,201,.8))" : "none", outline: o.ring, outlineOffset: "3px", borderRadius: "6px" }}>
+                        <button onMouseEnter={o.hover} onMouseLeave={o.leave} onFocus={o.hover} onBlur={o.leave} aria-label={`${o.label} 미리보기`} title={`${o.label} 미리보기`} style={{ position: "absolute", left: o.x, top: o.y, width: o.w, padding: "0", border: "none", background: "none", cursor: o.cursor, filter: o.active ? "drop-shadow(0 0 5px rgba(44,130,201,.8))" : "none", outline: o.ring, outlineOffset: "3px", borderRadius: "6px" }}>
                           <img src={o.img} alt="" style={{ display: "block", width: "100%", transform: o.flip }} />
                         </button>
                       </Fragment>
@@ -150,6 +150,8 @@ export default function BoogiHomePage() {
                       <span style={{ display: "flex", gap: "6px", alignItems: "flex-start" }}>
                         <span style={{ flexShrink: "0", fontSize: "10px", fontWeight: "700", padding: "2px 6px", borderRadius: "6px", background: "#EEF3FB", color: "#003C8F" }}>AI 요약</span>
                         <span style={{ fontSize: "12px", color: "#374151", lineHeight: "1.5" }}>{v.tip.sum}</span>
+                        {v.tip.loading && <span style={{ fontSize: "11px", color: "#6B7280" }}>게시글 불러오는 중…</span>}
+                        {v.tip.error && <span role="alert" style={{ fontSize: "11px", color: "#B91C1C" }}>게시글을 불러오지 못했습니다.</span>}
                       </span>
                       <Go href="/v2/posts" style={{ alignSelf: "flex-end", fontSize: "12px", fontWeight: "700", color: "#003C8F" }}>글 보기</Go>
                     </div>}
@@ -171,11 +173,11 @@ export default function BoogiHomePage() {
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px" }}>
                   <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "16px" }}>
                     <div style={{ fontSize: "12px", color: "#6B7280" }}>희망 진로</div>
-                    <div style={{ fontSize: "18px", fontWeight: "700", marginTop: "4px" }}>백엔드 개발자</div>
+                    <div style={{ fontSize: "18px", fontWeight: "700", marginTop: "4px" }}>{v.profileCareer}</div>
                   </div>
                   <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "16px" }}>
                     <div style={{ fontSize: "12px", color: "#6B7280" }}>트랙</div>
-                    <div style={{ fontSize: "18px", fontWeight: "700", marginTop: "4px" }}>웹공학 · 빅데이터</div>
+                    <div style={{ fontSize: "18px", fontWeight: "700", marginTop: "4px" }}>{v.profileTracks.join(" · ") || "트랙 미설정"}</div>
                   </div>
                   <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "16px" }}>
                     <div style={{ fontSize: "12px", color: "#6B7280" }}>대표 활동</div>
@@ -189,6 +191,7 @@ export default function BoogiHomePage() {
               </>) : null}
               {v.isRoadmap ? (<>
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                  <p style={{ margin: 0, fontSize: "12px", color: "#6B7280" }}>로드맵 목록 API가 아직 없어 아래는 예시 목업입니다. (TODO: 로드맵 조회/가져오기 API 연결)</p>
                   {(v.sems ?? []).map((s: any, i_s: number) => (
                     <Fragment key={i_s}>
                       <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "12px 14px", display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -231,6 +234,7 @@ export default function BoogiHomePage() {
               </>) : null}
               {v.isGuest ? (<>
                 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                  {v.questionError && <p role="alert" style={{ margin: 0, fontSize: "12px", color: "#B91C1C" }}>{v.questionError}</p>}
                   <div style={{ border: "1px solid #D9DEE6", borderRadius: "12px", padding: "12px", display: "flex", flexDirection: "column", gap: "8px" }}>
                     <label htmlFor="qa" style={{ position: "absolute", left: "-9999px" }}>질문 남기기</label>
                     <textarea id="qa" value={v.draft} onChange={v.setDraft} rows={2} placeholder="선배에게 궁금한 것" style={{ border: "none", outline: "none", fontFamily: "inherit", fontSize: "14px", resize: "none" }}></textarea>

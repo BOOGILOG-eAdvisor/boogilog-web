@@ -11,8 +11,11 @@ export default function MainPage() {
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>
       <V2Header variant="user" active="" />
       <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "28px 24px 64px", display: "flex", flexDirection: "column", gap: "24px" }}>
+        {v.mockData && <p style={{ margin: 0, color: "#6B7280", fontSize: "12px" }}>목업 데이터입니다. (TODO: 로그인 후 API 데이터 표시)</p>}
+        {v.dashboardError && <p role="alert" style={{ margin: 0, color: "#B91C1C" }}>학업 현황을 불러오지 못했습니다: {v.dashboardError}</p>}
+        {v.bannerError && <p role="alert" style={{ margin: 0, color: "#B91C1C" }}>추천 배너를 불러오지 못했습니다: {v.bannerError}</p>}
         <section aria-label="부기 알림" style={{ background: v.slide.bg, borderRadius: "20px", padding: "36px 64px 28px 40px", display: "flex", gap: "24px", alignItems: "center", flexWrap: "wrap", position: "relative" }}>
-          <button onClick={v.next} aria-label="다음 추천" style={{ position: "absolute", right: "14px", top: "50%", transform: "translateY(-50%)", width: "40px", height: "40px", borderRadius: "20px", border: "1px solid #C9D6EA", background: "rgba(255,255,255,.9)", color: "#003C8F", fontSize: "22px", fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 0 3px 2px" }}>›</button>
+          {v.rank !== "1 / 1" && <button onClick={v.next} aria-label="다음 추천" style={{ position: "absolute", right: "14px", top: "50%", transform: "translateY(-50%)", width: "40px", height: "40px", borderRadius: "20px", border: "1px solid #C9D6EA", background: "rgba(255,255,255,.9)", color: "#003C8F", fontSize: "22px", fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 0 3px 2px" }}>›</button>}
           <div style={{ flex: "999 1 520px", minWidth: "0", display: "flex", flexDirection: "column", gap: "14px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               <span style={{ background: "#00164F", color: "#FFFFFF", fontSize: "12px", fontWeight: "700", padding: "5px 10px", borderRadius: "12px" }}>AI 추천 {v.rank}</span>
@@ -21,7 +24,7 @@ export default function MainPage() {
             <h1 style={{ margin: "0", fontSize: "38px", lineHeight: "1.25", fontWeight: "900", color: "#00164F", whiteSpace: "pre-line" }}>{v.slide.title}</h1>
             <p style={{ margin: "0", fontSize: "15px", color: "#374151" }}>{v.slide.why}</p>
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "6px" }}>
-              <Go href={v.slide.href} style={{ background: "#003C8F", color: "#FFFFFF", fontWeight: "700", fontSize: "15px", padding: "13px 22px", borderRadius: "12px" }}>{v.slide.cta}</Go>
+              {v.slide.cta && <Go href={v.slide.href} style={{ background: "#003C8F", color: "#FFFFFF", fontWeight: "700", fontSize: "15px", padding: "13px 22px", borderRadius: "12px" }}>{v.slide.cta}</Go>}
             </div>
           </div>
           <div style={{ flex: "1 1 260px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
@@ -177,15 +180,31 @@ export default function MainPage() {
             <span style={{ flex: "1" }}></span>
             <Go href="https://www.hansung.ac.kr" style={{ fontSize: "13px", color: "#003C8F", fontWeight: "700" }}>학교 학사일정</Go>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap", padding: "14px 16px", borderRadius: "14px", background: "#FFF7E6", border: "1px solid #F3D28B" }}>
+          {v.calendarError && <p role="alert" style={{ margin: 0, fontSize: "12px", color: "#B91C1C" }}>학사일정을 불러오지 못했습니다: {v.calendarError}</p>}
+          {v.crossApply ? <div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap", padding: "14px 16px", borderRadius: "14px", background: "#FFF7E6", border: "1px solid #F3D28B" }}>
             <span style={{ fontSize: "12px", fontWeight: "800", color: "#92400E", background: "#FDE7DA", padding: "5px 9px", borderRadius: "9px" }}>신청 마감 안내</span>
             <span style={{ flex: "1", minWidth: "180px", display: "flex", flexDirection: "column", gap: "3px" }}>
               <b style={{ fontSize: "14px", color: "#78350F" }}>{v.crossApply.title}</b>
               <span style={{ fontSize: "12px", color: "#92400E" }}>{v.crossApply.deadline} · 신청 전 트랙을 비교해 보세요.</span>
             </span>
             <Go href={v.crossApply.href} style={{ background: "#92400E", color: "#FFFFFF", fontSize: "13px", fontWeight: "700", padding: "9px 13px", borderRadius: "9px" }}>트랙 비교하기</Go>
-          </div>
-          {/* TODO(API): 학사일정 API가 준비되면 1·2월 고정 날짜를 응답 데이터로 대체하기. */}
+          </div> : v.calendarLive && <p style={{ margin: 0, fontSize: "12px", color: "#6B7280" }}>교차신청 일정 API 데이터가 없습니다. (TODO: 일정 등록 시 배너 자동 표시)</p>}
+          {v.calendarLive ? <div style={{ display: "flex", gap: "28px", flexWrap: "wrap" }}>
+            {(v.calendarMonths ?? []).map((month: any) => (
+              <div key={month.title} style={{ flex: "1 1 420px", display: "flex", flexDirection: "column", gap: "8px" }}>
+                <b style={{ fontSize: "14px" }}>{month.title}</b>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: "4px" }}>
+                  {["일", "월", "화", "수", "목", "금", "토"].map((day) => <span key={day} style={{ fontSize: "11px", color: "#6B7280", textAlign: "center" }}>{day}</span>)}
+                  {month.cells.map((cell: any, index: number) => cell ? (
+                    <div key={cell.day} style={{ minHeight: "58px", borderRadius: "8px", padding: "4px 6px", display: "flex", flexDirection: "column", gap: "2px", background: cell.events.length ? "#F4F8FE" : "transparent" }}>
+                      <span style={{ fontSize: "12px", color: "#374151" }}>{cell.day}</span>
+                      {cell.events.map((event: any) => <Go key={event.id} href={event.link || "/v2"} title={event.title} style={{ fontSize: "10px", color: "#003C8F", fontWeight: "700", lineHeight: "1.2", overflow: "hidden" }}>{event.title}</Go>)}
+                    </div>
+                  ) : <span key={`empty-${month.title}-${index}`} />)}
+                </div>
+              </div>
+            ))}
+          </div> : <>
           <div style={{ display: "flex", gap: "28px", flexWrap: "wrap" }}>
             <div style={{ flex: "1 1 420px", display: "flex", flexDirection: "column", gap: "8px" }}>
               <b style={{ fontSize: "14px" }}>2027.01</b>
@@ -414,6 +433,7 @@ export default function MainPage() {
               </div>
             </div>
           </div>
+          </>}
         </section>
       </main>
       <footer style={{ borderTop: "1px solid #E5E9F0", background: "#FFFFFF" }}>

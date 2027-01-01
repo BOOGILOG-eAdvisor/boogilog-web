@@ -6,12 +6,12 @@ import { fetchMinihomes, liveApi } from "../api/v2Api";
 import { getAuthToken } from "../../pages/auth/authApi";
 
 export default class ExploreLogic extends DCLogic {
-  constructor(p){ super(p); this.state = { tr: '전체', sort: 'likes', q: '' }; }
+  constructor(p){ super(p); this.state = { tr: '전체', sort: 'likes', q: '', apiLoading:liveApi&&!!getAuthToken() }; }
   didMount(){
     if (liveApi && getAuthToken()) {
       fetchMinihomes(undefined, "likes")
-        .then((cards) => this.setState({ apiHomes: cards }))
-        .catch(() => this.setState({ apiError: true }));
+        .then((cards) => this.setState({ apiHomes: cards,apiLoading:false }))
+        .catch((error) => this.setState({ apiError: error instanceof Error?error.message:'부기홈 목록을 불러오지 못했습니다.',apiLoading:false }));
     }
   }
   renderVals() {
@@ -40,7 +40,8 @@ export default class ExploreLogic extends DCLogic {
         badge:'',hasBadge:false
       };
     });
-    const source=apiHomes ?? H;
+    const hasLiveApi=liveApi&&!!getAuthToken();
+    const source=hasLiveApi?(apiHomes??[]):H;
     let list=source.filter(h=>(s.tr==='전체'||h.tags.includes(s.tr))&&(!q||h.name.includes(q)||String(h.career||'').includes(q)||String(h.bio||'').includes(q)||h.track.includes(q)));
     list=list.slice().sort((a,b)=>s.sort==='likes'?(b.likes??b.fork)-(a.likes??a.fork):b.visit-a.visit);
     const chip=(label,on,go)=>({label,go,bg:on?'#111827':'#FFFFFF',fg:on?'#FFFFFF':'#4B5563',border:on?'1px solid #111827':'1px solid #E5E9F0'});
@@ -49,7 +50,7 @@ export default class ExploreLogic extends DCLogic {
       tracks:['전체','웹공학','빅데이터','모바일','AI','UX/UI'].map(t=>chip(t,t===s.tr,()=>this.setState({tr:t}))),
       sorts:[['likes','좋아요 많은 순'],['visit','방문 많은 순']].map(([k,l])=>chip(l,k===s.sort,()=>this.setState({sort:k}))),
       homes:list.map(h=>({...h,same:h.tags.includes('웹공학')&&h.tags.includes('빅데이터')})),
-      none:list.length===0
+      none:list.length===0,apiLoading:!!s.apiLoading,apiError:s.apiError,mockData:!hasLiveApi
     };
   }
 }

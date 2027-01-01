@@ -11,26 +11,28 @@ export default function MyRoomPage() {
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#E7EBF1", minHeight: "100vh" }}>
       <V2Header variant="user" active="" />
       <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "36px 24px 64px" }}>
+        {v.mockData && <p style={{ margin: "0 0 16px", color: "#6B7280", fontSize: "12px" }}>목업 데이터입니다. 로그인/API 연결 시 서버 데이터로 표시됩니다. (TODO: API 미연동 기능 확인)</p>}
+        {v.apiError && <p role="alert" style={{ color: "#B91C1C" }}>부기홈을 불러오지 못했습니다: {v.apiError}</p>}
+        {v.postsError && <p role="alert" style={{ color: "#B91C1C" }}>게시글을 불러오지 못했습니다: {v.postsError}</p>}
         <div style={{ display: "flex", alignItems: "flex-start" }}>
           <div style={{ flex: "1", minWidth: "0", background: "#23304D", borderRadius: "28px", padding: "18px", display: "flex", flexWrap: "wrap", boxShadow: "0 10px 24px rgba(0,16,52,.22)" }}>
             <section aria-label="프로필" style={{ flex: "1 1 260px", background: "#FFFFFF", borderRadius: "14px", padding: "18px 20px", display: "flex", flexDirection: "column", gap: "14px" }}>
               <div style={{ display: "flex", gap: "6px", alignItems: "center", fontSize: "11px", fontWeight: "700", color: "#6B7280" }}>오늘 
-                <span style={{ color: "#C2410C" }}>4</span>
+                <span style={{ color: "#C2410C" }}>{v.visits.today}</span>
                 <span style={{ color: "#CBD2DC" }}>|</span>전체 
-                <span style={{ color: "#374151" }}>87</span>
+                <span style={{ color: "#374151" }}>{v.visits.total}</span>
               </div>
               <div style={{ background: "#EEF3FB", borderRadius: "12px", height: "230px", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <img src="/v2/char_female.png" alt="김한성 캐릭터" style={{ width: "106px", height: "206px", objectFit: "contain" }} />
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <span style={{ fontSize: "19px", fontWeight: "900" }}>김한성</span>
-                <span style={{ fontSize: "11px", fontWeight: "700", padding: "3px 9px", borderRadius: "10px", background: "#EEF3FB", color: "#003C8F" }}>25학번</span>
+                <span style={{ fontSize: "19px", fontWeight: "900" }}>{v.displayName}</span>
+                <span style={{ fontSize: "11px", fontWeight: "700", padding: "3px 9px", borderRadius: "10px", background: "#EEF3FB", color: "#003C8F" }}>{v.classOf}</span>
               </div>
               <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
-                <span style={{ fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: "#EEF3FB", color: "#003C8F" }}>웹공학</span>
-                <span style={{ fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: "#F1ECFA", color: "#6D3FC0" }}>빅데이터</span>
+                {(v.profileTracks ?? []).map((track: string, index: number) => <span key={track} style={{ fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: index === 0 ? "#EEF3FB" : "#F1ECFA", color: index === 0 ? "#003C8F" : "#6D3FC0" }}>{track}</span>)}
                 <span style={{ color: "#9CA3AF" }}>→</span>
-                <span style={{ fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: "#FFF4D6", color: "#92400E" }}>백엔드 개발자</span>
+                <span style={{ fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: "#FFF4D6", color: "#92400E" }}>{v.profileCareer}</span>
               </div>
               <div style={{ borderTop: "1px solid #EEF1F5", paddingTop: "12px", display: "flex", flexDirection: "column", gap: "6px" }}>
                 <div style={{ display: "flex", alignItems: "center" }}>
@@ -48,8 +50,10 @@ export default function MyRoomPage() {
                   </div>
                 </>) : null}
                 {v.readmeEdit ? (<>
+                  <input value={v.nickname} onChange={v.setNickname} placeholder="부기홈 별명" aria-label="부기홈 별명" style={{ border: "1px solid #D9DEE6", borderRadius: "8px", padding: "8px", fontFamily: "inherit", fontSize: "13px" }} />
                   <textarea value={v.readmeText} onChange={v.setReadme} rows={6} style={{ border: "1px solid #D9DEE6", borderRadius: "8px", padding: "8px", fontFamily: "inherit", fontSize: "13px", resize: "vertical" }}></textarea>
                 </>) : null}
+                {v.introError && <span role="alert" style={{ fontSize: "12px", color: "#B91C1C" }}>{v.introError}</span>}
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "10px", background: "#111827", borderRadius: "12px", padding: "9px 12px" }}>
                 <button onClick={v.togglePlay} aria-label={v.playLabel} style={{ width: "30px", height: "30px", borderRadius: "15px", border: "none", background: "#1ED760", color: "#111827", fontSize: "12px", fontWeight: "900", padding: "0" }}>{v.playIcon}</button>
@@ -59,6 +63,13 @@ export default function MyRoomPage() {
                 </span>
                 <span style={{ fontSize: "10px", color: "#9CA3AF" }}>BGM</span>
               </div>
+              <button onClick={v.editBgm} style={{ alignSelf: "flex-start", border: "none", background: "none", color: "#003C8F", fontSize: "12px", fontWeight: "700", padding: "0" }}>BGM 설정</button>
+              {v.bgmEditing && <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                <input value={v.bgmTitle} onChange={v.setBgmTitle} placeholder="곡/플레이리스트 제목" style={{ border: "1px solid #D9DEE6", borderRadius: "8px", padding: "7px 9px", fontFamily: "inherit", fontSize: "12px" }} />
+                <input value={v.bgmUrl} onChange={v.setBgmUrl} placeholder="https://..." style={{ border: "1px solid #D9DEE6", borderRadius: "8px", padding: "7px 9px", fontFamily: "inherit", fontSize: "12px" }} />
+                <button onClick={v.saveBgm} style={{ border: "none", background: "#003C8F", color: "#FFFFFF", fontSize: "12px", fontWeight: "700", padding: "7px", borderRadius: "8px" }}>저장</button>
+              </div>}
+              {v.introError && <span role="alert" style={{ fontSize: "12px", color: "#B91C1C" }}>{v.introError}</span>}
               <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                 <div style={{ display: "flex", alignItems: "center" }}>
                   <b style={{ fontSize: "12px", color: "#6B7280" }}>목표</b>
@@ -71,6 +82,8 @@ export default function MyRoomPage() {
                       <div style={{ display: "flex", gap: "6px", alignItems: "center", fontSize: "13px" }}>
                         <span style={{ flex: "1", fontWeight: "700" }}>{g.t}</span>
                         <span style={{ fontSize: "11px", fontWeight: "700", padding: "2px 7px", borderRadius: "8px", background: g.dBg, color: g.dFg }}>{g.d}</span>
+                        {g.increase && <button onClick={g.increase} aria-label={`${g.t} 진행률 10% 올리기`} style={{ border: "1px solid #D9DEE6", background: "#FFFFFF", borderRadius: "6px", fontSize: "11px" }}>+10%</button>}
+                        {g.remove && <button onClick={g.remove} aria-label={`${g.t} 삭제`} style={{ border: "none", background: "none", color: "#B91C1C", fontSize: "11px" }}>삭제</button>}
                       </div>
                       <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
                         <div style={{ flex: "1", height: "5px", background: "#EEF1F5", borderRadius: "3px", overflow: "hidden" }}>
@@ -88,6 +101,7 @@ export default function MyRoomPage() {
                     <button onClick={v.addGoal} style={{ border: "none", background: "#003C8F", color: "#FFFFFF", fontSize: "12px", fontWeight: "700", padding: "7px", borderRadius: "8px" }}>추가</button>
                   </div>
                 </>) : null}
+                {v.goalError && <span role="alert" style={{ fontSize: "12px", color: "#B91C1C" }}>{v.goalError}</span>}
               </div>
               <div style={{ flex: "1" }}></div>
               <Go href="/v2/roadmap" style={{ textAlign: "center", border: "1px solid #003C8F", color: "#003C8F", fontSize: "14px", fontWeight: "700", padding: "11px", borderRadius: "10px" }}>내 로드맵</Go>
@@ -104,7 +118,7 @@ export default function MyRoomPage() {
             </div>
             <section style={{ flex: "999 1 640px", minWidth: "0", background: "#FFFFFF", borderRadius: "14px", padding: "18px 22px", display: "flex", flexDirection: "column", gap: "12px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "10px", borderBottom: "1px solid #E5E9F0", paddingBottom: "10px" }}>
-                <span style={{ fontSize: "16px", fontWeight: "700" }}>김한성의 부기홈</span>
+                <span style={{ fontSize: "16px", fontWeight: "700" }}>{v.displayName}의 부기홈</span>
                 <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.modeLabel}</span>
                 <span style={{ flex: "1" }}></span>
                 {v.showEditBtn ? (<>
@@ -165,10 +179,12 @@ export default function MyRoomPage() {
                             </button>
                           </Fragment>
                         ))}
-                        <button onClick={v.removeSel} style={{ alignSelf: "flex-start", border: "none", background: "#FEF2F2", color: "#B91C1C", fontSize: "11px", fontWeight: "700", padding: "6px 10px", borderRadius: "8px" }}>방에서 빼기</button>
+                        <button onClick={v.removeSel} disabled={v.removeDisabled} style={{ alignSelf: "flex-start", border: "none", background: "#FEF2F2", color: "#B91C1C", fontSize: "11px", fontWeight: "700", padding: "6px 10px", borderRadius: "8px", opacity: v.removeDisabled ? 0.5 : 1, cursor: v.removeDisabled ? "not-allowed" : "pointer" }}>방에서 빼기</button>
+                        {v.removeDisabled && <span style={{ fontSize: "11px", color: "#6B7280" }}>오브젝트 제거 API가 없어 이 작업은 저장되지 않습니다.</span>}
                       </div>
                     </>) : null}
                   </div>
+                  {v.roomError && <span role="alert" style={{ fontSize: "12px", color: "#B91C1C" }}>{v.roomError}</span>}
                   {v.tip && <div onMouseEnter={v.tip.keep} onMouseLeave={v.tip.leave} style={{ position: "absolute", left: v.tip.position?.left, top: v.tip.position?.top, width: v.tip.position?.width || "250px", maxHeight: v.tip.position?.maxHeight || "190px", overflowY: "auto", zIndex: 20, background: "#FFFFFF", border: "1px solid #D9DEE6", borderRadius: "12px", padding: "12px 14px", boxShadow: "0 6px 18px rgba(0,22,79,.14)", display: "flex", flexDirection: "column", gap: "6px" }}>
                     <span style={{ fontSize: "11px", color: "#6B7280" }}>{v.tip.category}{v.tip.date ? ` · ${v.tip.date}` : ""}</span>
                     <b style={{ fontSize: "14px", color: "#111827" }}>{v.tip.title}</b>
@@ -181,6 +197,7 @@ export default function MyRoomPage() {
                       <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                         <b style={{ fontSize: "14px" }}>내 물건</b>
                         <span style={{ fontSize: "12px", color: "#6B7280" }}>3 / 18</span>
+                        {v.trayNote && <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.trayNote}</span>}
                         <span style={{ flex: "1" }}></span>
                         {(v.tcats ?? []).map((c: any, i_c: number) => (
                           <Fragment key={i_c}>
@@ -294,6 +311,7 @@ export default function MyRoomPage() {
               </>) : null}
               {v.isGuest ? (<>
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                  {v.questionsError && <p role="alert" style={{ margin: 0, fontSize: "12px", color: "#B91C1C" }}>{v.questionsError}</p>}
                   <div style={{ display: "flex", gap: "6px" }}>
                     {(v.qtabs ?? []).map((o: any, i_o: number) => (
                       <Fragment key={i_o}>
@@ -332,6 +350,7 @@ export default function MyRoomPage() {
               </>) : null}
               {v.isSet ? (<>
                 <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                {v.privacyError && <p role="alert" style={{ margin: 0, fontSize: "12px", color: "#B91C1C" }}>{v.privacyError}</p>}
                   <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                     <b style={{ fontSize: "14px" }}>부기홈 공개</b>
                     <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
@@ -375,7 +394,7 @@ export default function MyRoomPage() {
                     <b style={{ fontSize: "14px" }}>자동 보호</b>
                     {(v.guards ?? []).map((g: any, i_g: number) => (
                       <Fragment key={i_g}>
-                        <button onClick={g.go} style={{ display: "flex", gap: "10px", alignItems: "center", border: "1px solid #E5E9F0", background: "#FFFFFF", borderRadius: "10px", padding: "9px 12px", textAlign: "left" }}>
+                        <button onClick={g.go} disabled={g.disabled} style={{ display: "flex", gap: "10px", alignItems: "center", border: "1px solid #E5E9F0", background: "#FFFFFF", borderRadius: "10px", padding: "9px 12px", textAlign: "left", opacity: g.disabled ? 0.65 : 1 }}>
                           <span style={{ width: "34px", height: "20px", borderRadius: "10px", background: g.track, position: "relative", flexShrink: "0" }}>
                             <span style={{ position: "absolute", top: "2px", left: g.knob, width: "16px", height: "16px", borderRadius: "8px", background: "#FFFFFF" }}></span>
                           </span>

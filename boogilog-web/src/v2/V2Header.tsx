@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Go } from "./Go";
-import { getAuthDisplayName, getAuthUserId, clearAuthToken } from "../pages/auth/authApi";
+import { getAuthDisplayName, getAuthUserId, getAuthToken, clearAuthToken } from "../pages/auth/authApi";
+import { fetchNotifications, liveApi, readAllNotifications, readNotification } from "./api/v2Api";
 
 const NAV = [
   { to: "/v2/roadmap", label: "로드맵", login: true },
@@ -10,7 +11,7 @@ const NAV = [
   { to: "/v2/posts", label: "게시글", login: false },
 ];
 
-// TODO(API): GET /me/notifications와 단건·전체 읽음 처리 API가 생기면 이 목업 상태를 서버 데이터로 교체하기.
+// TODO: API 비활성/로그아웃 상태에서만 사용하는 알림 목업.
 const NOTIFICATIONS = [
   { id: "program-1", kind: "비교과", text: "겨울 AI Vibe Coding 특강 마감 D-3", when: "10분 전", to: "https://hsportal.hansung.ac.kr", unread: true },
   { id: "question-1", kind: "질문함", text: "\"빅데이터 트랙 2학년 때 뭐부터 들었어?\"", when: "1시간 전", to: "/v2/home", unread: true },
@@ -32,24 +33,65 @@ const popup = {
 };
 
 type Props = { variant?: "user" | "guest" | "bare"; active?: string };
+type NotificationItem = { id: string | number; kind: string; text: string; when: string; to: string; unread: boolean };
 
 export default function V2Header({ variant = "user", active = "" }: Props) {
   const readNotificationsKey = `boogilog-v2-notification-read-ids:${getAuthUserId() ?? "mock"}`;
-  const [notifications, setNotifications] = useState(() => {
+  const token=getAuthToken();
+  const notificationsMock=!liveApi||!token;
+  const [notifications, setNotifications] = useState<NotificationItem[]>(() => {
+    if(liveApi&&token)return [];
     const readIds = new Set(sessionStorage.getItem(readNotificationsKey)?.split(",") ?? []);
     return NOTIFICATIONS.map((notification) => ({
       ...notification,
       unread: notification.unread && !readIds.has(notification.id),
     }));
   });
-  const unread = notifications.filter((n) => n.unread).length;
+  const [apiUnreadCount,setApiUnreadCount]=useState<number|null>(null);
+  const [notificationError,setNotificationError]=useState<string|null>(null);
+  const notificationLoading=liveApi&&!!token&&apiUnreadCount===null&&!notificationError;
+  useEffect(()=>{
+    if(variant!=="user"||!liveApi||!token)return;
+    fetchNotifications()
+      .then(({items,unreadCount})=>{
+        setNotifications(items.map((notification)=>({
+          id:notification.id,kind:notification.kindLabel,text:notification.content,
+          when:new Date(notification.createdAt).toLocaleString("ko-KR"),to:notification.link||"#",unread:!notification.read
+        })));
+        setApiUnreadCount(unreadCount);
+        setNotificationError(null);
+      })
+      .catch((error)=>setNotificationError(error instanceof Error?error.message:"알림을 불러오지 못했습니다."))
+  },[variant,token]);
+  const unread = apiUnreadCount??notifications.filter((n) => n.unread).length;
   const displayName = getAuthDisplayName() || "김한성";
   const markAllRead = () => {
+    if(liveApi&&token){
+      readAllNotifications()
+        .then(()=>{
+          setNotifications((current)=>current.map((notification)=>({...notification,unread:false})));
+          setApiUnreadCount(0);
+          setNotificationError(null);
+        })
+        .catch((error)=>setNotificationError(error instanceof Error?error.message:"알림을 읽음 처리하지 못했습니다."));
+      return;
+    }
     const next = notifications.map((notification) => ({ ...notification, unread: false }));
     sessionStorage.setItem(readNotificationsKey, next.map((notification) => notification.id).join(","));
     setNotifications(next);
   };
-  const markRead = (id: string) => {
+  const markRead = (id: string | number) => {
+    const current=notifications.find((notification)=>notification.id===id);
+    if(liveApi&&token&&typeof id==="number"){
+      readNotification(id)
+        .then((updated)=>{
+          setNotifications((items)=>items.map((notification)=>notification.id===id?{...notification,unread:!updated.read}:notification));
+          if(current?.unread&&updated.read)setApiUnreadCount((count)=>count==null?count:Math.max(0,count-1));
+          setNotificationError(null);
+        })
+        .catch((error)=>setNotificationError(error instanceof Error?error.message:"알림을 읽음 처리하지 못했습니다."));
+      return;
+    }
     const next = notifications.map((notification) =>
       notification.id === id ? { ...notification, unread: false } : notification,
     );
@@ -102,6 +144,10 @@ export default function V2Header({ variant = "user", active = "" }: Props) {
                   <button type="button" onClick={markAllRead} disabled={unread === 0} style={{ border: 0, background: "none", padding: 0, fontSize: 12, color: unread ? "#003C8F" : "#9CA3AF", fontWeight: 700, cursor: unread ? "pointer" : "default" }}>모두 읽음</button>
                 </div>
                 <div style={{ maxHeight: 300, overflowY: "auto" }}>
+                  {notificationsMock && <p style={{ margin: 0, padding: "8px 14px", color: "#6B7280", fontSize: 11 }}>데모 알림입니다. (TODO: 로그인 후 API 데이터 표시)</p>}
+                  {notificationError && <p role="alert" style={{ margin: 0, padding: "10px 14px", color: "#B91C1C", fontSize: 12 }}>{notificationError}</p>}
+                  {notificationLoading && <p style={{ margin: 0, padding: "10px 14px", color: "#6B7280", fontSize: 12 }}>알림 불러오는 중…</p>}
+                  {!notificationLoading && notifications.length === 0 && !notificationError && <p style={{ margin: 0, padding: "10px 14px", color: "#6B7280", fontSize: 12 }}>새 알림이 없습니다.</p>}
                   {notifications.map((n) => (
                     <Go key={n.id} href={n.to} onClick={() => markRead(n.id)} style={{ display: "flex", gap: 10, padding: "10px 14px", borderBottom: "1px solid #F0F2F5", background: n.unread ? "#F4F8FE" : "#FFFFFF" }}>
                       <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 700, padding: "2px 7px", borderRadius: 8, background: "#EEF3FB", color: "#003C8F", height: "fit-content" }}>{n.kind}</span>
