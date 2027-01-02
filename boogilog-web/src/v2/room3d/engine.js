@@ -411,7 +411,6 @@ function load() { if (opts.readOnly) return null; if (Array.isArray(opts.saved) 
 let shotTimer = 0;
 function snapImage() {
   renderer.render(scene, camera);
-  placeBubbles();
   r2.clear();
   scene.overrideMaterial = depthOnly; r2.render(scene, camera); scene.overrideMaterial = null;
   camera.layers.set(1); r2.render(scene, camera); camera.layers.set(0);
@@ -704,6 +703,7 @@ function tick() {
     p.x += (it.tx - p.x) * k; p.z += (it.tz - p.z) * k; p.y += (it.ty - p.y) * k;
   }
   renderer.render(scene, camera);
+  placeBubbles();
   r2.clear();
   scene.overrideMaterial = depthOnly; r2.render(scene, camera); scene.overrideMaterial = null;
   camera.layers.set(1); r2.render(scene, camera); camera.layers.set(0);
