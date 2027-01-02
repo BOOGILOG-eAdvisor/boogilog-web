@@ -691,7 +691,13 @@ function placeBubbles() {
     const hidden = bv.z > 1;
     pair.spark.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
     pair.spark.style.display = hidden || sel === it ? 'none' : '';
-    pair.el.style.transform = `translate(${x}px, ${y - 6}px) translate(-50%, -100%)`;
+    // 방 위쪽·옆으로 잘리면 물건 아래로 내리고 좌우는 방 안에 맞춘다
+    const h = pair.el.offsetHeight || 150, w = pair.el.offsetWidth || 240;
+    const below = y - 6 - h < 4;
+    const cx = Math.max(w / 2 + 6, Math.min(rect.width - w / 2 - 6, x));
+    pair.el.classList.toggle('below', below);
+    pair.el.style.setProperty('--arrow', `${Math.round(x - cx + w / 2)}px`);
+    pair.el.style.transform = below ? `translate(${cx}px, ${y + 16}px) translate(-50%, 0)` : `translate(${cx}px, ${y - 6}px) translate(-50%, -100%)`;
     const open = !hidden && sel === it;
     if (open && pair.shown !== it.post) { fillCard(pair.el, it.post); pair.shown = it.post; }
     if (!open) pair.shown = null;
