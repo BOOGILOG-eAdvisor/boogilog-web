@@ -31,7 +31,7 @@ export const savePrivacy = (privacy:Privacy) => request("/me/privacy",{method:"P
 // ---- 비교과·게시글·로드맵 블록 (비교과/공모전/자격증/포트폴리오 화면) ----
 export type Program = { programId: string; name: string; category: string; activityType: string | null; period: string | null; points: string | null; minPoints: number | null; maxPoints: number | null; note: string | null };
 export type ProgramCompletion = { id: number; programId: string | null; name: string; academicYear: number; semester: number; points: number; completionDate: string | null };
-export type Post = { id: number; category: "CLASS" | "HACKATHON" | "CONTEST" | "CERTIFICATE" | "EXTRACURRICULAR" | "PROJECT"; categoryLabel: string; title: string; content: string | null; achieved: boolean; myRole: string | null; resultUrl: string | null; learned: string | null; aiSummary: string | null; createdAt: string };
+export type Post = { id: number; category: "CLASS" | "HACKATHON" | "CONTEST" | "CERTIFICATE" | "EXTRACURRICULAR" | "PROJECT" | "ETC"; categoryLabel: string; title: string; content: string | null; achieved: boolean; myRole: string | null; resultUrl: string | null; learned: string | null; aiSummary: string | null; createdAt: string };
 export type NewBlock = { blockType: "EXTRACURRICULAR" | "ACADEMIC_SYSTEM"; title: string; programId?: string; points?: number | null; note?: string };
 
 const programPageSize = 100; // 서버 최댓값

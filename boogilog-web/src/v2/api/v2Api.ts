@@ -245,7 +245,7 @@ export type PostLikeResponse = {
 };
 
 export type PostCreateRequest = {
-  category: "CLASS" | "HACKATHON" | "CONTEST" | "CERTIFICATE" | "EXTRACURRICULAR" | "PROJECT";
+  category: "CLASS" | "HACKATHON" | "CONTEST" | "CERTIFICATE" | "EXTRACURRICULAR" | "PROJECT" | "ETC";
   title: string;
   content: string;
   achieved?: boolean;

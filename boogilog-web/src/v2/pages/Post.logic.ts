@@ -31,7 +31,7 @@ export default class PostLogic extends ReadLogic {
     const apiEnabled=liveApi&&!this.state.fallback;
     const B='/v2/', F=B+'char_female.png', M=B+'char_male.png';
     const st=this.state;
-    const col={수업:['#E3F4EE','#0F7B6C'],해커톤:['#EEF3FB','#003C8F'],공모전:['#FFF4D6','#92400E'],비교과:['#F1ECFA','#6D3FC0'],프로젝트:['#F3F4F6','#374151'],자격증:['#FCEDE2','#9A3412']};
+    const col={수업:['#E3F4EE','#0F7B6C'],해커톤:['#EEF3FB','#003C8F'],공모전:['#FFF4D6','#92400E'],비교과:['#F1ECFA','#6D3FC0'],프로젝트:['#F3F4F6','#374151'],자격증:['#FCEDE2','#9A3412'],기타:['#EEF1F5','#4B5563']};
     const mockPosts=[
       {cat:'자격증',title:'운전면허시험 후기 1편 · 필기',who:'예시 학생',track:'웹공학 · 빅데이터',char:F,date:'2026.12.27',obj:B+'obj_LICENSE_FRAME.png',objName:'자격증 액자',room:'/v2/home',sum:['방학 동안 운전면허 도전, 첫 단계 학과 시험','앱 문제은행 3일 풀이 후 92점 합격','다음 편은 기능 시험 후기'],tags:['운전면허','시리즈 1편'],body:'',blocks:[{type:'text',text:'방학 동안 운전면허를 따기로 했다. 첫 단계는 학과(필기) 시험. 앱으로 문제은행을 3일 동안 풀었다.'},{type:'photo',n:1,cap:'시험장 가는 길'},{type:'text',text:'문제는 생각보다 쉬웠지만 표지판 문제가 헷갈렸다. 결과는 92점으로 합격!'},{type:'photo',n:2,cap:'합격 문자 · 문제집'},{type:'quote',text:'다음 편: 기능 시험 (T자 코스에서 멈춘 이야기)'}]},
       {cat:'프로젝트',title:'학식 메뉴 알림 웹 프로젝트',who:'예시 학생',track:'웹공학 · 빅데이터',char:F,date:'2026.12.18',obj:B+'obj_PROJECT_BOARD.png',objName:'프로젝트 보드',room:'/v2/home',sum:['학교 식단 페이지를 크롤링해 매일 아침 메뉴를 알려주는 웹 서비스','React 화면과 Spring Boot API를 혼자 연결해 첫 배포 경험','다음 목표: 알림 구독 기능과 DB 설계 보강'],tags:['React','Spring Boot','크롤링'],body:'점심마다 학식 메뉴를 찾아보는 게 귀찮아서 직접 만들었다. 처음엔 크롤링이 자꾸 깨져서 고생했지만, 서버를 직접 띄워보면서 API 구조를 이해하게 됐다. 친구 열 명 정도가 매일 쓰고 있다.'},
@@ -59,7 +59,7 @@ export default class PostLogic extends ReadLogic {
     const BASE=[12,21,6,11,34,21,18];
     const LK=(i,p)=>{const on=p?.api?p.likedByMe:!!st.liked[i];return {liked:on,likeN:p?.api?p.likeCount:(BASE[i-st.mine.length]||0)+(on?1:0),heart:on?'♥':'♡',likeFg:on?'#E0457B':'#6B7280',likeBd:on?'#E0457B':'#D9DEE6'};};
     const ci=P[this.state.id]?this.state.id:0;
-    const cur={...cur0,hasPost:P.length>0,bg:col[cur0.cat][0],fg:col[cur0.cat][1],blocks,plain:!cur0.blocks,...LK(ci,cur0),like:()=>{
+    const cur={...cur0,hasPost:P.length>0,bg:(col[cur0.cat]||col.기타)[0],fg:(col[cur0.cat]||col.기타)[1],blocks,plain:!cur0.blocks,...LK(ci,cur0),like:()=>{
       if(cur0.api&&apiEnabled&&getAuthToken()){
         this.setState({likeError:null});
         const update=cur0.likedByMe?unlikePost(cur0.id):likePost(cur0.id);
@@ -99,7 +99,7 @@ export default class PostLogic extends ReadLogic {
         this.setState({writing:false,wt:'',wb:'',ach:false,id:0,cat:'전체'});
       },
       cats: cats.map(c=>{const on=c===this.state.cat;return {label:c,bg:on?'#111827':'#FFFFFF',fg:on?'#FFFFFF':'#4B5563',border:on?'1px solid #111827':'1px solid #E5E9F0',go:()=>this.setState({cat:c})};}),
-      list: list.map(p=>({...p,...LK(p.i,p),bg:col[p.cat][0],fg:col[p.cat][1],border:p.i===this.state.id?'2px solid #2C82C9':'1px solid #E5E9F0',pick:()=>this.setState({id:p.i})})),
+      list: list.map(p=>({...p,...LK(p.i,p),bg:(col[p.cat]||col.기타)[0],fg:(col[p.cat]||col.기타)[1],border:p.i===this.state.id?'2px solid #2C82C9':'1px solid #E5E9F0',pick:()=>this.setState({id:p.i})})),
       apiError:st.apiError,likeError:st.likeError,submitError:st.submitError,submitting:!!st.submitting,
       apiLoading:!!st.apiLoading,mockData:!apiEnabled,empty:!P.length,
       scopes:apiEnabled&&getAuthToken()?[['all','모두의 글'],['mine','내 글']].map(([k,l])=>{const on=(st.scope||'all')===k;return {label:l,bg:on?'#003C8F':'#FFFFFF',fg:on?'#FFFFFF':'#374151',border:'1px solid #C9D6EA',go:()=>{this.setState({scope:k,id:0});this.loadPosts(k).then((posts)=>this.setState({apiPosts:posts,apiError:null})).catch((e)=>this.setState({apiError:e instanceof Error?e.message:'게시글을 불러오지 못했어요.'}));}};}):[],
