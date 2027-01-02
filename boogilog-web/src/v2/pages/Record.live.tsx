@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import V2Header, { liveMock } from "../V2Header";
+import V2Header from "../V2Header";
+import { liveMock } from "../ui";
 import { Go } from "../Go";
 import { kindStyle, ui } from "../ui";
 import { addCompletion, deleteCompletion, errorMessage, getCompletions, listRoadmaps, updateBlockStatus } from "../api/studentApi";

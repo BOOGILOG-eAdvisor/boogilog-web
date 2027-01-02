@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
-import V2Header, { liveMock } from "../V2Header";
+import V2Header from "../V2Header";
+import { liveMock } from "../ui";
 import { Go } from "../Go";
 import CoursesLogic from "./Courses.logic";
 import CoursesLiveLogic from "./Courses.live";

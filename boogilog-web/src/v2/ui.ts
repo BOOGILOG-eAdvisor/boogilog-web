@@ -1,3 +1,4 @@
+import { getAuthToken, liveApi } from "../pages/auth/authApi";
 import type { CSSProperties } from "react";
 
 /** 서버 모드에서 추가로 필요한 입력칸·버튼을 시안 모양으로 맞추는 공용 스타일. */
@@ -40,3 +41,6 @@ export const localStore = {
     try { localStorage.setItem(`boogilog:v2:${key}:${userId ?? "guest"}`, JSON.stringify(value)); } catch { /* 저장소를 못 쓰면 이번 화면에서만 유지 */ }
   },
 };
+
+/** 서버에 연결돼 있고 로그인했으면 false (헤더 목업 안내 끄기). */
+export const liveMock = () => !liveApi || !getAuthToken();

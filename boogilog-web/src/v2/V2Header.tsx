@@ -34,9 +34,6 @@ const popup = {
   overflow: "hidden",
 };
 
-/** 서버에 연결돼 있고 로그인했으면 false. 예령 API 연결 화면용 */
-export const liveMock = () => !liveApi || !getAuthToken();
-
 type Props = { mock?: boolean; offline?: boolean; variant?: "user" | "guest" | "bare"; active?: string };
 type NotificationItem = { id: string | number; kind: string; text: string; when: string; to: string; unread: boolean };
 
