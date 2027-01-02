@@ -1,4 +1,6 @@
 import { DCLogic } from "../runtime";
+import { getGeneralEducation } from "../api/geApi";
+import type { GeStatus } from "../api/geApi";
 import { capstoneMessages, fetchAcademicSummary, fetchCourseSuggestions, fetchCourses, fetchRoadmapCheck, fetchRoadmapDetail, persistRoadmapEdit, savePostgradPlan } from "../../pages/academicPlan/roadmapApi";
 import type { AcademicSummary, CourseOption, RoadmapDetail, RoadmapEdit, RoadmapCreationMode, SuggestedCourse } from "../../pages/academicPlan/roadmapApi";
 import type { PlanCourse } from "../../pages/academicPlan/planData";
@@ -28,7 +30,7 @@ export default class RoadmapLiveLogic extends DCLogic {
   searchController?: AbortController;
   constructor(p: Record<string, unknown>) {
     super(p);
-    this.state = { details: [] as RoadmapDetail[], selected: null as number | null, sem: 0, query: "", page: 0, filter: "suggested", results: [] as (CourseOption | SuggestedCourse)[], loading: true, busy: false, error: "", searchError: "", check: null, summary: null as AcademicSummary | null, cmp: false, y5: ["","","","",""], dirty: false, saved: false, creating: false, me: null as Me | null, programs: null as Program[] | null, allChecks: false, activityType: "ACADEMIC_SYSTEM", activityName: "", title: "나의 4년 로드맵", mode: "RECOMMENDED", goal: "18", dragged: null as PlanCourse | null };
+    this.state = { details: [] as RoadmapDetail[], selected: null as number | null, sem: 0, query: "", page: 0, filter: "suggested", results: [] as (CourseOption | SuggestedCourse)[], loading: true, busy: false, error: "", searchError: "", check: null, summary: null as AcademicSummary | null, cmp: false, y5: ["","","","",""], dirty: false, saved: false, creating: false, me: null as Me | null, programs: null as Program[] | null, allChecks: false, activityType: "ACADEMIC_SYSTEM", activityName: "", title: "나의 4년 로드맵", mode: "RECOMMENDED", goal: "18", dragged: null as PlanCourse | null, ge: null as GeStatus | null, geError: "" };
   }
   didMount() {
     this.lifecycle = new AbortController();
@@ -55,6 +57,8 @@ export default class RoadmapLiveLogic extends DCLogic {
     const signal = this.lifecycle?.signal;
     this.setState({ check: null, checkError: "" });
     void this.search();
+    getGeneralEducation(id).then(ge => { if (!signal?.aborted && this.state.selected === id) this.setState({ ge, geError: "" }); })
+      .catch(e => { if (!signal?.aborted && this.state.selected === id) this.setState({ geError: errorMessage(e) }); });
     try { const check = await fetchRoadmapCheck(id, signal); if (!signal?.aborted && this.state.selected === id) this.setState({ check }); }
     catch (e) { if (!signal?.aborted && this.state.selected === id) this.setState({ checkError: errorMessage(e) }); }
   }

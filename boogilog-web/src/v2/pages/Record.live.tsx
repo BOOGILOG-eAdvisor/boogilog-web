@@ -6,6 +6,9 @@ import { Go } from "../Go";
 import { kindStyle, ui } from "../ui";
 import { addCompletion, deleteCompletion, errorMessage, getCompletions, listRoadmaps, updateBlockStatus } from "../api/studentApi";
 import type { Completion, CompletionInput } from "../api/studentApi";
+import GePanel from "../GePanel";
+import { getGeneralEducation } from "../api/geApi";
+import type { GeStatus } from "../api/geApi";
 import { fetchAcademicSummary, fetchCourses, fetchRoadmapDetail } from "../../pages/academicPlan/roadmapApi";
 import type { CourseOption } from "../../pages/academicPlan/roadmapApi";
 
@@ -46,6 +49,13 @@ export default function RecordLivePage() {
   const [query, setQuery] = useState(""), [options, setOptions] = useState<CourseOption[]>([]), [code, setCode] = useState("");
   const [year, setYear] = useState(String(thisTerm().academicYear)), [semester, setSemester] = useState(String(thisTerm().semester)), [newGrade, setNewGrade] = useState("");
 
+  const [ge, setGe] = useState<GeStatus | null>(null), [geError, setGeError] = useState("");
+  useEffect(() => {
+    if (loading) return;
+    let active = true;
+    getGeneralEducation().then(g => { if (active) { setGe(g); setGeError(""); } }).catch(e => { if (active) setGeError(errorMessage(e)); });
+    return () => { active = false; };
+  }, [rows, loading]);
   useEffect(() => {
     let active = true;
     getCompletions().then(list => {
@@ -144,6 +154,7 @@ export default function RecordLivePage() {
           <select aria-label="성적" value={newGrade} onChange={e => setNewGrade(e.target.value)} style={ui.input}><option value="">수강 중</option>{[...MAIN_GRADES, ...MORE_GRADES].map(g => <option key={g}>{g}</option>)}</select>
           <button disabled={busy || !code} style={ui.primary}>추가</button>
         </form>
+        <GePanel status={ge} error={geError} />
       </main>
     </div>
   );

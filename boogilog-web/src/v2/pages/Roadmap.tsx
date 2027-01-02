@@ -2,6 +2,7 @@
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
+import GePanel from "../GePanel";
 import { liveMock } from "../ui";
 import { Go } from "../Go";
 import RoadmapLogic from "./Roadmap.logic";
@@ -202,6 +203,7 @@ export default function RoadmapPage() {
             </aside>
           </div>
         </>) : null}
+        {v.live && v.hasDetail && <GePanel status={v.ge} plan error={v.geError} />}
         {v.live && v.hasDetail && (v.checkError || v.checkTotal > 0) && <section style={{ background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "18px", padding: "16px 18px", display: "flex", flexDirection: "column", gap: "8px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             <b style={{ fontSize: "15px" }}>로드맵 검사</b>

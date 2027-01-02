@@ -4,6 +4,8 @@ import type { Unit, CurriculumCourse, TrackResults, PopularCareer } from "../../
 import { getMe, getProfile, getTracks, getCompletions, addCompletion, saveProfile, saveTracks, listRoadmaps, createV2Roadmap, getPrivacy, savePrivacy, errorMessage } from "../api/studentApi";
 import { chip, kindStyle } from "../ui";
 import type { Completion, Profile, Privacy } from "../api/studentApi";
+import { fetchGeCourses, requiredCodes, geTab, GE_TABS } from "../api/geApi";
+import type { GeCourse } from "../api/geApi";
 
 /** 1~2월은 아직 지난 학년도 (1월에 새로 가입한 1학년의 입학 연도 기본값) */
 const thisSchoolYear = () => { const d = new Date(); return d.getMonth() < 2 ? d.getFullYear() - 1 : d.getFullYear(); };
@@ -19,7 +21,7 @@ export default class FirstLoginLiveLogic extends DCLogic {
   controller?: AbortController;
   constructor(p: Record<string, unknown>) {
     super(p);
-    this.state = { g:1,step:0,name:"",sid:"",admissionYear:String(thisSchoolYear()),dept:"",t1:"",t2:"",ch:0,ints:[] as string[],car:"",sem:0,took:{} as Record<string,CurriculumCourse>,units:[] as Unit[],catalog:[] as CurriculumCourse[],savedCourses:[] as Completion[],careers:[] as string[],popular:[] as PopularCareer[],suggestions:[] as string[],choices:[] as Choice[],pick:0,loading:true,busy:false,error:"",profile:null as Profile|null,privacy:null as Privacy|null };
+    this.state = { g:1,step:0,name:"",sid:"",admissionYear:String(thisSchoolYear()),dept:"",t1:"",t2:"",ch:0,ints:[] as string[],car:"",sem:0,took:{} as Record<string,CurriculumCourse>,units:[] as Unit[],catalog:[] as CurriculumCourse[],savedCourses:[] as Completion[],careers:[] as string[],popular:[] as PopularCareer[],suggestions:[] as string[],choices:[] as Choice[],pick:0,loading:true,busy:false,error:"",profile:null as Profile|null,privacy:null as Privacy|null,geAll:[] as GeCourse[],geTab:"REQUIRED",geKw:"",geErr:"" };
   }
   didMount() {
     this.controller=new AbortController();
@@ -32,6 +34,7 @@ export default class FirstLoginLiveLogic extends DCLogic {
       const [me,units,tracks,savedCourses,privacy]=await Promise.all([getMe(),fetchUnits(signal),getTracks(),getCompletions(),getPrivacy()]);
       const profile=me.profileCompleted?await getProfile():null;
       if(signal.aborted)return;
+      void fetchGeCourses().then(geAll=>{if(!signal.aborted)this.setState({geAll});}).catch(e=>{if(!signal.aborted)this.setState({geErr:errorMessage(e)});});
       this.setState({units,savedCourses,profile,privacy,name:me.displayName??"학생",sid:profile?.studentNumber??"",admissionYear:String(profile?.admissionYear??thisSchoolYear()),g:Math.min(4,profile?.currentGrade??1),dept:profile?.admissionUnitId??"",t1:tracks.track1??"",t2:tracks.track2??"",ch:profile?.avatarKey==="FEMALE"?1:0,ints:profile?.interests??[],car:profile?.desiredCareer??"",loading:false});
     }catch(e){if(!signal.aborted)this.setState({error:errorMessage(e),loading:false});}
   }
@@ -107,6 +110,29 @@ export default class FirstLoginLiveLogic extends DCLogic {
       this.setState({step:s.step+1});
     });
   }
+  /** 들은 과목 단계의 교양 고르기 (교필 체크 + 선필교 영역별 + 일반교양 검색). 고른 과목은 took 에 같이 넣어 저장 */
+  geVals(term:number,maxTerm:number,deptName:string){
+    const s=this.state, all=s.geAll as GeCourse[];
+    const yearOf=Number(s.admissionYear)+Math.floor(term/2), semOf=term%2+1;
+    const savedCodes=new Set((s.savedCourses as Completion[]).map(c=>c.courseCode));
+    const pickedElsewhere=new Set(Object.keys(s.took).filter(k=>!k.startsWith(term+"|")).map(k=>k.split("|")[1]));
+    const req=requiredCodes(Number(s.admissionYear),deptName);
+    const kw=(s.geKw as string).replace(/\s/g,"").toLowerCase();
+    let rows:GeCourse[];
+    if(s.geTab==="REQUIRED") rows=req.map(code=>all.find(c=>c.code===code)).filter((c):c is GeCourse=>!!c);
+    else rows=all.filter(c=>geTab(c)===s.geTab&&(kw===""||c.name.replace(/\s/g,"").toLowerCase().includes(kw)));
+    rows=rows.filter(c=>!pickedElsewhere.has(c.code)).slice(0,s.geTab==="REQUIRED"?20:60);
+    const toggle=(c:GeCourse)=>{const key=term+"|"+c.code;const next={...s.took};if(next[key])delete next[key];else next[key]={code:c.code,name:c.name,credits:c.credits,category:"교양",year:Math.floor(term/2)+1,semester:semOf} as CurriculumCourse;this.setState({took:next});};
+    const chosen=Object.entries(s.took as Record<string,CurriculumCourse>).filter(([k,c])=>k.startsWith(term+"|")&&c.category==="교양").map(([,c])=>c);
+    return {
+      geShow:term<=maxTerm, geErr:s.geErr, geLoading:!s.geErr&&all.length===0, geTerm:`${yearOf}-${semOf}`,
+      geTabs:GE_TABS.map(x=>chip(x.label,x.code===s.geTab,()=>this.setState({geTab:x.code,geKw:""}))),
+      geSearch:s.geTab!=="REQUIRED", geKw:s.geKw, setGeKw:(e:React.ChangeEvent<HTMLInputElement>)=>this.setState({geKw:e.target.value}),
+      geRows:rows.map(c=>{const on=!!s.took[term+"|"+c.code], done=savedCodes.has(c.code);return {name:c.name,meta:`${c.category}${c.areaName?" · "+c.areaName.replace(" 상상력",""):c.category==="선필교"?" · 영역 확인 필요":""} · ${c.credits}학점${done?" · 저장됨":""}`,on:on||done,bg:on||done?"#F4F8FE":"#FFFFFF",fill:on||done?"#003C8F":"#FFFFFF",mark:on||done?"✓":"",go:()=>{if(!done)toggle(c);}};}),
+      geChosen:chosen.map(c=>({name:c.name,remove:()=>{const next={...s.took};delete next[term+"|"+c.code];this.setState({took:next});}})),
+      geEmpty:rows.length===0,
+    };
+  }
   renderVals(){
     const s=this.state,upper=s.g>1,labels=upper?["학적 정보","들은 과목","희망 진로","완료"]:["학적 정보","들은 과목","관심·진로","트랙 추천","완료"];
     const kind=(upper?["info","courses","career","done"]:["info","courses","interest","rec","done"])[s.step];
@@ -137,6 +163,7 @@ export default class FirstLoginLiveLogic extends DCLogic {
       sems:terms.slice(0,maxTerm+1).map((name,i)=>chip(name,i===term,()=>this.setState({sem:i}))),
       courseRows:(term<=maxTerm?courseRows:[]).map(c=>{const key=term+"|"+c.code,on=!!s.took[key]||saved(c);return {name:c.name,kind:kindStyle(c.category).kind+(saved(c)?" · 저장됨":""),bg:on?"#F4F8FE":"#FFFFFF",box:"1px solid #CBD2DC",fill:on?"#003C8F":"#FFFFFF",mark:on?"✓":"",go:()=>{if(saved(c))return;const next={...s.took};if(next[key])delete next[key];else next[key]=c;this.setState({took:next});}};}),
       checkAll:()=>{if(term>maxTerm)return;const next={...s.took};const picked=new Set([...Object.keys(next).filter(k=>!k.startsWith(term+"|")).map(k=>k.split("|")[1]),...(s.savedCourses as Completion[]).map(c=>c.courseCode)]);courseRows.filter(c=>!saved(c)&&!picked.has(c.code)).forEach(c=>next[term+"|"+c.code]=c);this.setState({took:next});},
+      ...this.geVals(term,maxTerm,unitName(s.dept)),
       isFresh:!upper,none:()=>void this.next(),doneCount:s.savedCourses.length+Object.keys(s.took).length,doneCredit:(s.savedCourses as Completion[]).reduce((n,c)=>n+c.credits,0)+(Object.values(s.took) as CurriculumCourse[]).reduce((n,c)=>n+(c.credits??0),0),
       trackPair:[unitName(s.t1),unitName(s.t2)].filter(Boolean).join(" · "),summary:[{k:"트랙",v:upper?[unitName(s.t1),unitName(s.t2)].filter(Boolean).join(" · "):selected?.name??"—"},{k:"희망 진로",v:s.car},{k:"학년",v:s.g+"학년"}],
       visOpts:s.privacy?([["나만","PRIVATE"],["부기홈 공개","HOMEPAGE"],["로드맵도 공개","FORK"]] as const).map(([label,visibility])=>chip(label,s.privacy.visibility===visibility,()=>void this.run(async()=>{const privacy={...s.privacy,visibility};await savePrivacy(privacy);this.setState({privacy});}))):[],canBack:s.step>0&&kind!=="done",back:()=>this.setState({step:s.step-1}),canNext:kind!=="done",nextLabel:s.busy?"저장 중":s.step===labels.length-2?"로드맵 만들기":"다음",next:()=>void this.next(),

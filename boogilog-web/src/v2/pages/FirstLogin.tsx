@@ -195,6 +195,38 @@ export default function FirstLoginPage() {
                 </Fragment>
               ))}
             </div>
+            {v.live && v.geShow && <div style={{ display: "flex", flexDirection: "column", gap: "10px", background: "#F7F8FA", borderRadius: "12px", padding: "12px 14px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                <b style={{ fontSize: "14px" }}>교양 · {v.geTerm}</b>
+                <span style={{ fontSize: "12px", color: "#6B7280" }}>교필 · 선필교 영역 · 일반교양</span>
+              </div>
+              <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                {(v.geTabs ?? []).map((c: any, i_c: number) => (
+                  <button key={i_c} onClick={c.go} style={{ border: c.border, fontSize: "12px", fontWeight: "700", padding: "6px 12px", borderRadius: "14px", background: c.bg, color: c.fg }}>{c.label}</button>
+                ))}
+              </div>
+              {v.geSearch && <input aria-label="교양 과목 검색" value={v.geKw} onChange={v.setGeKw} placeholder="과목명 검색" style={{ ...ui.input, maxWidth: "320px" }} />}
+              {v.geErr && <span role="alert" style={{ fontSize: "12px", color: "#B91C1C" }}>{v.geErr}</span>}
+              {v.geLoading && <span style={{ fontSize: "12px", color: "#6B7280" }}>교양 과목 불러오는 중…</span>}
+              {!v.geLoading && v.geEmpty && <span style={{ fontSize: "12px", color: "#6B7280" }}>검색 결과 없음</span>}
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "8px", maxHeight: "300px", overflowY: "auto" }}>
+                {(v.geRows ?? []).map((c: any, i_c: number) => (
+                  <button key={i_c} onClick={c.go} style={{ display: "flex", gap: "10px", alignItems: "center", textAlign: "left", border: "1px solid #E5E9F0", background: c.bg, borderRadius: "10px", padding: "9px 12px" }}>
+                    <span style={{ width: "18px", height: "18px", borderRadius: "5px", border: "1px solid #CBD2DC", background: c.fill, color: "#FFFFFF", fontSize: "12px", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{c.mark}</span>
+                    <span style={{ flex: "1", display: "flex", flexDirection: "column", gap: "2px" }}>
+                      <span style={{ fontSize: "13px" }}>{c.name}</span>
+                      <span style={{ fontSize: "11px", color: "#6B7280" }}>{c.meta}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {(v.geChosen ?? []).length > 0 && <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
+                <span style={{ fontSize: "12px", color: "#374151", fontWeight: 700 }}>이 학기 교양</span>
+                {(v.geChosen ?? []).map((c: any, i_c: number) => (
+                  <button key={i_c} onClick={c.remove} aria-label={`${c.name} 빼기`} style={{ border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#003C8F", fontSize: "12px", fontWeight: 700, padding: "4px 10px", borderRadius: "12px" }}>{c.name} ×</button>
+                ))}
+              </div>}
+            </div>}
             <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
               {!v.live && <><b style={{ fontSize: "13px" }}>비교과 포인트</b>
               <span style={{ fontSize: "12px", color: "#6B7280" }}>선택</span>
