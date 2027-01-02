@@ -22,6 +22,10 @@ export interface RoomOptions {
   saved?: unknown[];
   /** 배치가 바뀔 때마다 (서버 저장용) */
   onSave?: (layout: unknown[]) => void;
+  /** 배치가 바뀌고 잠시 뒤 방 그림 (data URL, 탐색 카드용) */
+  onShot?: (dataUrl: string) => void;
+  /** 처음 열 때도 한 번 찍기 */
+  shotOnLoad?: boolean;
   maxHeight?: number;
   onPost?: (post: string) => void;
 }

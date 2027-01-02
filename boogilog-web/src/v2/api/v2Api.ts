@@ -1,4 +1,5 @@
 import { call, headers } from "./client";
+import { uploadImage } from "../postImages";
 export { V2ApiError } from "./client";
 export { liveApi } from "../../pages/auth/authApi";
 
@@ -459,4 +460,16 @@ export function fetchAiAdvice(refresh = false) {
 export type AiPortfolio = { source: "AI" | "RULE"; intro: string; strengths: string[] };
 export function fetchAiPortfolio(target: string, items: string[]) {
   return call<AiPortfolio>("/me/ai/portfolio", { method: "POST", headers: headers(true), body: JSON.stringify({ target, items }), signal: AbortSignal.timeout(40000) });
+}
+
+/** 탐색 카드용 방 그림 주소. userId 없으면 내 것 */
+export async function fetchRoomThumb(userId?: number): Promise<string | null> {
+  const path = userId == null ? "/me/prefs/room3d-thumb" : `/users/${userId}/prefs/room3d-thumb`;
+  const data = await call<{ url?: string }>(path, { headers: headers() }).catch(() => null);
+  return typeof data?.url === "string" ? data.url : null;
+}
+export async function saveRoomThumb(dataUrl: string) {
+  const blob = await (await fetch(dataUrl)).blob();
+  const url = await uploadImage(new File([blob], "room.jpg", { type: "image/jpeg" }));
+  await call<void>("/me/prefs/room3d-thumb", { method: "PUT", headers: headers(true), body: JSON.stringify({ url }) });
 }

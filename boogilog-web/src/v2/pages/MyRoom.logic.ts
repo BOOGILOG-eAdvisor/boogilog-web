@@ -22,6 +22,8 @@ import {
   fetchRoomLayout,
   saveRoomLayout,
   roomOwn,
+  fetchRoomThumb,
+  saveRoomThumb,
   savePrivacy as savePrivacyApi,
   setPostOrder,
   updateGoal,
@@ -41,8 +43,8 @@ export default class MyRoomLogic extends ReadLogic {
     if(!liveApi || !getAuthToken())return;
     return this.loadScreen(async()=>{
       if(!userId)throw new Error('사용자 정보를 확인할 수 없습니다.');
-      const [apiMini,apiPosts,apiQuestions,introData,privacyData,roomSaved,units]=await readTogether([
-        fetchMinihome(userId),fetchUserPosts(userId).catch(()=>[]),fetchQuestions(userId).catch(()=>({openCount:0,items:[]})),fetchHomeIntro().catch(()=>({intro:'',bgmTitle:'',bgmUrl:'',nickname:''})),fetchPrivacy(),fetchRoomLayout(),fetchUnits(new AbortController().signal).catch(()=>[])
+      const [apiMini,apiPosts,apiQuestions,introData,privacyData,roomSaved,roomThumb,units]=await readTogether([
+        fetchMinihome(userId),fetchUserPosts(userId).catch(()=>[]),fetchQuestions(userId).catch(()=>({openCount:0,items:[]})),fetchHomeIntro().catch(()=>({intro:'',bgmTitle:'',bgmUrl:'',nickname:''})),fetchPrivacy(),fetchRoomLayout(),fetchRoomThumb(),fetchUnits(new AbortController().signal).catch(()=>[])
       ]);
       const placed=Object.fromEntries(apiMini.objects.map((object)=>[
         object.type,
@@ -51,7 +53,7 @@ export default class MyRoomLogic extends ReadLogic {
       const scopeIndex=(scope)=>scope==='ALL'?0:scope==='TRACK'?1:2;
       const scopes=privacyData.fieldVisibility;
       return {
-        apiMini,placed,savedPlaced:placed,roomSaved,roomReady:true,unitNames:Object.fromEntries(units.map(u=>[u.unitId,u.name])),apiPosts,apiQuestions,introData,privacyData,
+        apiMini,placed,savedPlaced:placed,roomSaved,roomThumb,roomReady:true,unitNames:Object.fromEntries(units.map(u=>[u.unitId,u.name])),apiPosts,apiQuestions,introData,privacyData,
         readme:introData.intro||'',nickname:introData.nickname||'',bgmTitle:introData.bgmTitle||'',bgmUrl:introData.bgmUrl||'',
         vis:privacyData.visibility==='PRIVATE'?2:scopes.home==='TRACK'?1:0,
         fork:privacyData.visibility==='FORK',
@@ -223,7 +225,7 @@ export default class MyRoomLogic extends ReadLogic {
         })
         .filter((q)=>s.qf==='open'?q.open:q.answered),
       displayName:m?.owner?.displayName||(m?'이름 미설정':'김한성'),
-      room3d:m?{ready:!!this.state.roomReady,key:'boogi-room3d-v4-'+(m.owner?.userId??'me'),saved:this.state.roomSaved||undefined,own:roomOwn(m.objects||[]),charSrc:charSrc(m.owner?.avatarKey),charName:m.owner?.displayName||'내 캐릭터',onSave:saveRoomLayout}:{ready:!this.state.apiLoading,key:'boogi-room3d-v4',charSrc:'/v2/char_female.png',charName:'김한성'},
+      room3d:m?{ready:!!this.state.roomReady,key:'boogi-room3d-v4-'+(m.owner?.userId??'me'),saved:this.state.roomSaved||undefined,own:roomOwn(m.objects||[]),charSrc:charSrc(m.owner?.avatarKey),charName:m.owner?.displayName||'내 캐릭터',onSave:saveRoomLayout,onShot:(url)=>void saveRoomThumb(url).catch(()=>undefined),shotOnLoad:!this.state.roomThumb}:{ready:!this.state.apiLoading,key:'boogi-room3d-v4',charSrc:'/v2/char_female.png',charName:'김한성'},
       classOf:m?.owner?.classOf||(m?'':'25학번'),
       visits:m?.visits||(m?{today:0,total:0}:{today:4,total:87}),
       profileTracks:[m?.owner?.track1,m?.owner?.track2].filter(Boolean).map(id=>this.state.unitNames?.[id]||id),

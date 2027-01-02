@@ -2,7 +2,8 @@
 // @ts-nocheck
 // 시안 화면 로직 (가짜 데이터). API 연결 시 renderVals 안의 데이터를 API 응답으로 바꾸면 돼요.
 import { ReadLogic } from "../api/ReadLogic";
-import { fetchMinihomes, fetchRoomLayout, liveApi } from "../api/v2Api";
+import { fetchMinihomes, fetchRoomLayout, fetchRoomThumb, liveApi } from "../api/v2Api";
+import { imageSrc } from "../postImages";
 import { shootRoom } from "../room3d/roomShots";
 import { getAuthToken } from "../../pages/auth/authApi";
 import { getMe } from "./../api/studentApi";
@@ -15,7 +16,6 @@ export default class ExploreLogic extends ReadLogic {
       return this.loadScreen(async()=>{
         const [apiHomes,me]=await Promise.all([fetchMinihomes(undefined, "likes"),getAuthToken()?getMe().catch(()=>null):Promise.resolve(null)]);
         const mine=apiHomes.find(h=>me&&h.userId===me.userId);
-        void this.shoot(apiHomes);
         return {apiHomes,myTags:mine?[mine.track1Name,mine.track2Name].filter(Boolean).map(n=>String(n).replace(/트랙$/,'')):[]};
       });
     }
@@ -24,9 +24,15 @@ export default class ExploreLogic extends ReadLogic {
   async shoot(homes){
     for(const h of homes){
       if(this.gone)return;
-      const layout=await fetchRoomLayout(h.userId);
-      const own={};(h.objectTypes||[]).forEach(t=>{own[t]=['게시글'];});
-      const url=await shootRoom({key:'home-'+h.userId+'-'+(layout?JSON.stringify(layout).length:0),layout:layout||undefined,own,charSrc:charSrc(h.avatarKey),charName:h.displayName});
+      if((this.state.shots||{})[h.userId]||this.busy?.has(h.userId))continue;
+      (this.busy??=new Set()).add(h.userId);
+      const thumb=await fetchRoomThumb(h.userId);
+      let url=thumb?imageSrc(thumb):null;
+      if(!url){
+        const layout=await fetchRoomLayout(h.userId);
+        const own={};(h.objectTypes||[]).forEach(t=>{own[t]=['게시글'];});
+        url=await shootRoom({key:'home-'+h.userId+'-'+(layout?JSON.stringify(layout).length:0),layout:layout||undefined,own,charSrc:charSrc(h.avatarKey),charName:h.displayName});
+      }
       if(url&&!this.gone)this.setState({shots:{...(this.state.shots||{}),[h.userId]:url}});
     }
   }
@@ -67,12 +73,19 @@ export default class ExploreLogic extends ReadLogic {
     list=list.slice().sort((a,b)=>s.sort==='likes'?(b.likes??b.fork)-(a.likes??a.fork):b.visit-a.visit);
     const freq={};(hasLiveApi?(apiHomes??[]):[]).forEach(h=>h.tags.forEach(t=>{freq[t]=(freq[t]||0)+1;}));
     const topTags=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([t])=>t);
+    const PER=6;
+    if(hasLiveApi){
+      const pg=Math.min(s.page||0,Math.max(0,Math.ceil(list.length/PER)-1));
+      const need=list.slice(pg*PER,pg*PER+PER).filter(h=>!(s.shots||{})[h.userId]&&!this.busy?.has(h.userId)).map(h=>s.apiHomes.find(a=>a.userId===h.userId)).filter(Boolean);
+      if(need.length)queueMicrotask(()=>void this.shoot(need));
+    }
     const chip=(label,on,go)=>({label,go,bg:on?'#111827':'#FFFFFF',fg:on?'#FFFFFF':'#4B5563',border:on?'1px solid #111827':'1px solid #E5E9F0'});
     return {
-      q:s.q, setQ:(e)=>this.setState({q:e.target.value}),
-      tracks:['전체',...(hasLiveApi?topTags:['웹공학','빅데이터','모바일','AI','UX/UI'])].map(t=>chip(t,t===s.tr,()=>this.setState({tr:t}))),
-      sorts:[['likes','좋아요 많은 순'],['visit','방문 많은 순']].map(([k,l])=>chip(l,k===s.sort,()=>this.setState({sort:k}))),
-      homes:list.map(h=>({...h,same:hasLiveApi?h.tags.some(t=>myTags.includes(t)):h.tags.includes('웹공학')&&h.tags.includes('빅데이터')})),
+      q:s.q, setQ:(e)=>this.setState({q:e.target.value,page:0}),
+      tracks:['전체',...(hasLiveApi?topTags:['웹공학','빅데이터','모바일','AI','UX/UI'])].map(t=>chip(t,t===s.tr,()=>this.setState({tr:t,page:0}))),
+      sorts:[['likes','좋아요 많은 순'],['visit','방문 많은 순']].map(([k,l])=>chip(l,k===s.sort,()=>this.setState({sort:k,page:0}))),
+      ...(()=>{const pages=Math.max(1,Math.ceil(list.length/PER)),pg=Math.min(s.page||0,pages-1);return {page:pg+1,pages,prev:pg>0?()=>this.setState({page:pg-1}):null,next:pg<pages-1?()=>this.setState({page:pg+1}):null};})(),
+      homes:list.slice(Math.min(s.page||0,Math.max(0,Math.ceil(list.length/PER)-1))*PER).slice(0,PER).map(h=>({...h,same:hasLiveApi?h.tags.some(t=>myTags.includes(t)):h.tags.includes('웹공학')&&h.tags.includes('빅데이터')})),
       none:list.length===0,apiLoading:!!s.apiLoading,apiError:s.apiError,mockData:!hasLiveApi
     };
   }

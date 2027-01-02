@@ -386,11 +386,22 @@ function build(list) {
   }
 }
 function load() { if (opts.readOnly) return null; if (Array.isArray(opts.saved) && opts.saved.some(s => s.type === 'boogi')) return opts.saved; try { const l = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(l) && l.some(s => s.type === 'boogi') ? l : null; } catch { return null; } }
+let shotTimer = 0;
+function snapImage() {
+  renderer.render(scene, camera);
+  r2.clear();
+  scene.overrideMaterial = depthOnly; r2.render(scene, camera); scene.overrideMaterial = null;
+  camera.layers.set(1); r2.render(scene, camera); camera.layers.set(0);
+  const out = document.createElement('canvas'); out.width = canvas.width; out.height = canvas.height;
+  const g = out.getContext('2d'); g.drawImage(canvas, 0, 0); g.drawImage($('over'), 0, 0, out.width, out.height);
+  return out.toDataURL('image/jpeg', 0.85);
+}
 function save() {
   if (!opts.readOnly) {
     const data = items.map(({ id, type, deco, kind, on, x, z, rot, slot, u, v }) => ({ id, type: type || undefined, deco: deco ? kind : undefined, on: on ?? null, x, z, rot, slot, u, v }));
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {}
     if (opts.onSave) try { opts.onSave(data); } catch {}
+    if (opts.onShot) { clearTimeout(shotTimer); shotTimer = setTimeout(() => { if (!destroyed) try { opts.onShot(snapImage()); } catch {} }, 1500); }
   }
   renderTray();
 }
@@ -644,20 +655,13 @@ function tick() {
 }
 $('load').remove();
 tick();
+if (opts.onShot && opts.shotOnLoad) shotTimer = setTimeout(() => { if (!destroyed) try { opts.onShot(snapImage()); } catch {} }, 2000);
 select(null);
 return {
   setEditable(on) { editable = !!on; root.classList.toggle('r3-view', !editable); if (!editable) { drag = null; select(null); } },
   snapshot() { return JSON.stringify(items.map(({ id, type, deco, kind, on, x, z, rot, slot, u, v }) => ({ id, type: type || undefined, deco: deco ? kind : undefined, on: on ?? null, x, z, rot, slot, u, v }))); },
   /** 지금 모습을 그림으로 (탐색 카드용) */
-  image() {
-    renderer.render(scene, camera);
-    r2.clear();
-    scene.overrideMaterial = depthOnly; r2.render(scene, camera); scene.overrideMaterial = null;
-    camera.layers.set(1); r2.render(scene, camera); camera.layers.set(0);
-    const out = document.createElement('canvas'); out.width = canvas.width; out.height = canvas.height;
-    const g = out.getContext('2d'); g.drawImage(canvas, 0, 0); g.drawImage($('over'), 0, 0, out.width, out.height);
-    return out.toDataURL('image/webp', 0.85);
-  },
+  image() { return snapImage(); },
   restore(json) { try { build(JSON.parse(json)); save(); select(null); } catch { /* 무시 */ } },
   destroy() { destroyed = true; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', onKey); renderer.dispose(); r2.dispose(); tr.dispose(); root.innerHTML = ''; root.classList.remove('r3', 'r3-view'); },
 };

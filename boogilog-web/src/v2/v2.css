@@ -13,3 +13,7 @@
   .v2 main { padding: 0 !important; max-width: none !important; }
   .v2 { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+.v2-spin { animation: v2spin 0.9s linear infinite; }
+@keyframes v2spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .v2-spin { animation: none; } }
