@@ -12,6 +12,10 @@ export default class LoginLogic extends DCLogic {
     if (s.busy) return;
     if (s.register && (!s.name.trim() || !s.nick.trim() || s.pw.length<8)) { this.setState({err:"이름, 별명, 8자 이상 비밀번호를 입력하세요."});return; }
     if (!s.email.trim() || !s.pw) { this.setState({ err: "이메일과 비밀번호를 입력해 주세요." }); return; }
+    const mail = s.email.trim().toLowerCase();
+    const school = /^[^\s@]+@hansung\.ac\.kr$/.test(mail);
+    const demo = /^demo\d+@example\.com$/.test(mail);
+    if (!school && !(demo && !s.register)) { this.setState({ err: "이메일 형식을 확인해 주세요 (ex. hansung.ac.kr)" }); return; }
     if (!liveApi) {
       if (s.email.trim() === "demo1@example.com" && s.pw === "demo1234") this.props.navigate("/v2");
       else this.setState({ err: "이메일 또는 비밀번호를 확인해 주세요." });

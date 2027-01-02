@@ -17,7 +17,7 @@ export default class FirstLoginLogic extends DCLogic {
     const took=s.took, key=(c)=>sem+'|'+c;
     const doneCount=Object.keys(took).filter(x=>took[x]).length;
     const hk=Object.keys(s.hol).sort().join('');
-    const recs=hk==='AI'?[{name:'웹공학 × UX/UI디자인',score:63,why:'웹·디자인 · 탐구·예술형'},{name:'디지털콘텐츠·가상현실 × UX/UI',score:58,why:'예술형 · 게임'},{name:'웹공학 × 빅데이터',score:52,why:'탐구형 · 선배 백엔드'}]:[{name:'웹공학 × 빅데이터',score:60,why:'관심 분야 · 선배 진로'},{name:'웹공학 × UX/UI디자인',score:55,why:'웹 · 디자인'},{name:'빅데이터 × 비즈니스애널리틱스',score:47,why:'데이터 · 통계'}];
+    const recs=hk==='AI'?[{name:'웹공학 × UX/UI디자인',score:63,why:'웹·디자인 · 탐구·예술형'},{name:'디지털콘텐츠·가상현실 × UX/UI',score:58,why:'예술형 · 게임'},{name:'웹공학 × 빅데이터',score:52,why:'탐구형 · 학우 백엔드'}]:[{name:'웹공학 × 빅데이터',score:60,why:'관심 분야 · 학우 진로'},{name:'웹공학 × UX/UI디자인',score:55,why:'웹 · 디자인'},{name:'빅데이터 × 비즈니스애널리틱스',score:47,why:'데이터 · 통계'}];
     const charImg=s.ch?'/v2/char_female.png':'/v2/char_male.png';
     return {
       gradeLabel:s.g+'학년', stepNo:s.step+1, stepTotal:names.length,

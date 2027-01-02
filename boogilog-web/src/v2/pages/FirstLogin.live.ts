@@ -6,7 +6,8 @@ import type { CourseOption } from "../../pages/academicPlan/roadmapApi";
 import { getMe, getProfile, getTracks, getCompletions, addCompletion, saveProfile, saveTracks, listRoadmaps, createV2Roadmap, getPrivacy, savePrivacy, errorMessage } from "../api/studentApi";
 import { chip, kindStyle } from "../ui";
 import { takePendingNickname } from "../../pages/auth/authApi";
-import { saveHomeIntro } from "../api/v2Api";
+import { saveHomeIntro, fetchEnrollment, saveEnrollment } from "../api/v2Api";
+import type { Enrollment } from "../api/v2Api";
 import type { Completion, Profile, Privacy } from "../api/studentApi";
 import { fetchGeCourses, requiredCodes, geTab, GE_TABS } from "../api/geApi";
 import type { GeCourse } from "../api/geApi";
@@ -30,7 +31,7 @@ export default class FirstLoginLiveLogic extends DCLogic {
   controller?: AbortController;
   constructor(p: Record<string, unknown>) {
     super(p);
-    this.state = { g:1,step:0,name:"",sid:"",admissionYear:String(thisSchoolYear()),dept:"",t1:"",t2:"",ch:0,ints:[] as string[],car:"",sem:0,took:{} as Record<string,CurriculumCourse>,units:[] as Unit[],catalog:[] as CurriculumCourse[],savedCourses:[] as Completion[],careers:[] as string[],popular:[] as PopularCareer[],suggestions:[] as string[],choices:[] as Choice[],pick:0,loading:true,busy:false,error:"",profile:null as Profile|null,privacy:null as Privacy|null,geAll:[] as GeCourse[],geTab:"REQUIRED",geKw:"",geErr:"",hol:[] as string[],moreCareers:false,otherKw:"",otherRows:[] as CourseOption[],otherBusy:false,otherErr:"",customName:"",customCr:"3" };
+    this.state = { g:1,step:0,name:"",sid:"",admissionYear:String(thisSchoolYear()),dept:"",t1:"",t2:"",ch:0,ints:[] as string[],car:"",sem:0,took:{} as Record<string,CurriculumCourse>,units:[] as Unit[],catalog:[] as CurriculumCourse[],savedCourses:[] as Completion[],careers:[] as string[],popular:[] as PopularCareer[],suggestions:[] as string[],choices:[] as Choice[],pick:0,loading:true,busy:false,error:"",profile:null as Profile|null,privacy:null as Privacy|null,geAll:[] as GeCourse[],geTab:"REQUIRED",geKw:"",geErr:"",hol:[] as string[],moreCareers:false,otherKw:"",otherRows:[] as CourseOption[],otherBusy:false,otherErr:"",customName:"",customCr:"3",enroll:"ENROLLED" as Enrollment };
   }
   didMount() {
     this.controller=new AbortController();
@@ -41,12 +42,16 @@ export default class FirstLoginLiveLogic extends DCLogic {
     const signal=this.controller!.signal;
     try {
       const [me,units,tracks,savedCourses,privacy]=await Promise.all([getMe(),fetchUnits(signal),getTracks(),getCompletions(),getPrivacy()]);
-      const profile=me.profileCompleted?await getProfile():null;
+      const [profile,enrollment]=await Promise.all([me.profileCompleted?getProfile():Promise.resolve(null),fetchEnrollment().catch(()=>null)]);
       if(signal.aborted)return;
       void fetchGeCourses().then(geAll=>{if(!signal.aborted)this.setState({geAll});}).catch(e=>{if(!signal.aborted)this.setState({geErr:errorMessage(e)});});
-      this.setState({units,savedCourses,profile,privacy,name:me.displayName??"학생",sid:profile?.studentNumber??"",admissionYear:String(profile?.admissionYear??thisSchoolYear()),g:Math.min(4,profile?.currentGrade??1),dept:profile?.admissionUnitId??"",t1:tracks.track1??"",t2:tracks.track2??"",ch:profile?.avatarKey==="FEMALE"?1:0,ints:profile?.interests??[],car:profile?.desiredCareer??"",loading:false});
+      this.setState({units,savedCourses,profile,privacy,name:me.displayName??"학생",sid:profile?.studentNumber??"",admissionYear:String(profile?.admissionYear??thisSchoolYear()),g:Math.min(4,profile?.currentGrade??1),dept:profile?.admissionUnitId??"",t1:tracks.track1??"",t2:tracks.track2??"",ch:profile?.avatarKey==="FEMALE"?1:0,ints:profile?.interests??[],car:profile?.desiredCareer??"",enroll:enrollment?.status??"ENROLLED",loading:false});
+      this.restoreDraft();
     }catch(e){if(!signal.aborted)this.setState({error:errorMessage(e),loading:false});}
   }
+  static DRAFT="boogi-firstlogin-draft";
+  saveDraft(){const s=this.state;try{sessionStorage.setItem(FirstLoginLiveLogic.DRAFT,JSON.stringify({step:s.step,g:s.g,sid:s.sid,admissionYear:s.admissionYear,dept:s.dept,t1:s.t1,t2:s.t2,ch:s.ch,ints:s.ints,car:s.car,sem:s.sem,took:s.took,hol:s.hol,choices:s.choices,pick:s.pick,catalog:s.catalog,careers:s.careers,popular:s.popular,suggestions:s.suggestions,enroll:s.enroll}));}catch{/* 저장 못 해도 진행 */}}
+  restoreDraft(){try{const raw=sessionStorage.getItem(FirstLoginLiveLogic.DRAFT);if(!raw)return;sessionStorage.removeItem(FirstLoginLiveLogic.DRAFT);this.setState(JSON.parse(raw));}catch{/* 무시 */}}
   get input(){const s=this.state;return {admissionUnitId:s.dept,trackUnitId:s.t1,career:s.car,keywords:s.ints,topJobs:[] as string[],hollandCode:s.hol.slice().sort().join("")||undefined};}
   async run(work:()=>Promise<void>){
     if(this.state.busy||this.state.loading)return;
@@ -75,14 +80,18 @@ export default class FirstLoginLiveLogic extends DCLogic {
     // Existing completions are never deleted implicitly during onboarding.
     const saved=await getCompletions();
     const done=new Set(saved.map(c=>c.courseCode)); // 같은 과목을 두 학기에 중복 저장하지 않기
+    await saveEnrollment({status:s.enroll}).catch(()=>undefined);
+    const jobs:(()=>Promise<unknown>)[]=[];
     for(const [key,course] of (Object.entries(s.took) as [string,CurriculumCourse][]).sort((a,b)=>Number(a[0].split("|")[0])-Number(b[0].split("|")[0]))){
       const term=Number(key.split("|")[0]);
       const year=admissionYear+Math.floor(term/2),semester=term%2+1;
       if(year>academicYear||(year===academicYear&&semester>academicSemester))continue;
       if(done.has(course.code))continue;
       done.add(course.code);
-      await addCompletion({courseCode:course.code,courseName:course.name,academicYear:year,semester,category:course.category,credits:course.credits,status:year===academicYear&&semester===academicSemester?"IN_PROGRESS":"COMPLETED"});
+      const now=year===academicYear&&semester===academicSemester&&s.enroll==="ENROLLED";
+      jobs.push(()=>addCompletion({courseCode:course.code,courseName:course.name,academicYear:year,semester,category:course.category,credits:course.credits,status:now?"IN_PROGRESS":"COMPLETED"}));
     }
+    for(let i=0;i<jobs.length;i+=6)await Promise.all(jobs.slice(i,i+6).map(j=>j())); // 여러 과목을 한 번에 6개씩 저장
     this.setState({savedCourses:await getCompletions(),took:{}});
   }
   async recomm(){
@@ -143,7 +152,7 @@ export default class FirstLoginLiveLogic extends DCLogic {
     return {
       otherShow:term<=maxTerm, otherKw:s.otherKw, setOtherKw:(e:React.ChangeEvent<HTMLInputElement>)=>this.searchOther(e.target.value),
       otherBusy:s.otherBusy, otherErr:s.otherErr, otherNone:!s.otherBusy&&s.otherKw.trim().length>=2&&s.otherRows.length===0,
-      otherRows:(s.otherRows as CourseOption[]).filter(c=>!pickedElsewhere.has(c.code)).slice(0,30).map(c=>{const on=!!s.took[term+"|"+c.code], done=savedCodes.has(c.code);return {name:c.name,meta:`${c.code} · ${c.credits??3}학점${c.category?" · "+c.category:""}${done?" · 저장됨":""}`,bg:on||done?"#F4F8FE":"#FFFFFF",fill:on||done?"#003C8F":"#FFFFFF",mark:on||done?"✓":"",go:()=>{if(!done)toggle(c);}};}),
+      otherRows:(s.otherRows as CourseOption[]).filter(c=>!pickedElsewhere.has(c.code)).slice(0,30).map(c=>{const on=!!s.took[term+"|"+c.code], done=savedCodes.has(c.code);return {name:c.name,meta:`${c.credits??3}학점${c.category?" · "+c.category:""}${done?" · 저장됨":""}`,bg:on||done?"#F4F8FE":"#FFFFFF",fill:on||done?"#003C8F":"#FFFFFF",mark:on||done?"✓":"",go:()=>{if(!done)toggle(c);}};}),
       customName:s.customName,setCustomName:(e:React.ChangeEvent<HTMLInputElement>)=>this.setState({customName:e.target.value}),customCr:s.customCr,setCustomCr:(e:React.ChangeEvent<HTMLSelectElement>)=>this.setState({customCr:e.target.value}),
       addCustom:()=>{const name=s.customName.trim();if(!name)return;const code="ETC"+Math.abs([...name].reduce((h,ch)=>(h*31+ch.charCodeAt(0))|0,7)).toString(36).toUpperCase().slice(0,8);const next={...s.took,[term+"|"+code]:{code,name,credits:Number(s.customCr),category:"일선",year:Math.floor(term/2)+1,semester:semOf,other:true} as CurriculumCourse};this.setState({took:next,customName:""});},
       otherChosen:chosen.map(c=>({name:c.name,cat:c.category,setCat:(e:React.ChangeEvent<HTMLSelectElement>)=>{const key=term+"|"+c.code;this.setState({took:{...this.state.took,[key]:{...this.state.took[key],category:e.target.value}}});},remove:()=>{const next={...s.took};delete next[term+"|"+c.code];this.setState({took:next});}})),
@@ -177,9 +186,11 @@ export default class FirstLoginLiveLogic extends DCLogic {
     const units=s.units as Unit[], tracks=units.filter(isTrack), departments=units.filter(u=>!isTrack(u)&&u.college!=="상상력교양대학");
     const unitName=(id:string)=>units.find(u=>u.unitId===id)?.name??id;
     const trackOptions=tracks.map(u=>({id:u.unitId,name:u.department?`${u.name} (${u.department})`:u.name})).sort((a,b)=>Number(b.name.includes(unitName(s.dept)))-Number(a.name.includes(unitName(s.dept))));
-    const term=s.sem,maxTerm=Math.min(s.g*2-1,Math.max(-1,(academicYear-Number(s.admissionYear))*2+academicSemester-1)),courseRows=(s.catalog as CurriculumCourse[]).filter(c=>c.year===Math.floor(term/2)+1&&c.semester===term%2+1);
+    const term=s.sem,maxTerm=s.enroll==="GRADUATED"?7:Math.min(s.g*2-1,Math.max(-1,(academicYear-Number(s.admissionYear))*2+academicSemester-1-(s.enroll==="LEAVE"?1:0))),courseRows=[...new Map((s.catalog as CurriculumCourse[]).filter(c=>c.year===Math.floor(term/2)+1&&c.semester===term%2+1).map(c=>[c.name.replace(/\s/g,""),c] as const).reverse()).values()].reverse();
     const saved=(c:CurriculumCourse)=> (s.savedCourses as Completion[]).some(x=>x.courseCode===c.code&&x.academicYear===Number(s.admissionYear)+Math.floor(term/2)&&x.semester===term%2+1);
     const selected=s.choices[s.pick] as Choice|undefined;
+    const termCredit=(t:number)=>(Object.entries(s.took) as [string,CurriculumCourse][]).filter(([k])=>k.startsWith(t+"|")).reduce((a,[,c])=>a+(c.credits??3),0)+(s.savedCourses as Completion[]).filter(x=>x.academicYear===Number(s.admissionYear)+Math.floor(t/2)&&x.semester===t%2+1).reduce((a,c)=>a+c.credits,0);
+    const termCount=(t:number)=>(Object.keys(s.took)).filter(k=>k.startsWith(t+"|")).length+(s.savedCourses as Completion[]).filter(x=>x.academicYear===Number(s.admissionYear)+Math.floor(t/2)&&x.semester===t%2+1).length;
     const careerNames=[...new Set([...(s.careers as string[]),...(s.suggestions as string[])])];
     const popular=s.popular as PopularCareer[], total=popular.reduce((sum,p)=>sum+p.count,0);
     const toggle=(word:string)=>this.setState({ints:s.ints.includes(word)?s.ints.filter((x:string)=>x!==word):[...s.ints,word]});
@@ -192,16 +203,21 @@ export default class FirstLoginLiveLogic extends DCLogic {
       deptGroups:COLLEGES.concat([...new Set(departments.map(u=>u.college??"기타"))].filter(c=>!COLLEGES.includes(c))).map(college=>({college,chips:departments.filter(u=>(u.college??"기타")===college).sort((a,b)=>deptLabel(a).localeCompare(deptLabel(b),"ko")).map(u=>chip(deptLabel(u),s.dept===u.unitId,()=>this.setState({dept:u.unitId,took:{}})))})).filter(g=>g.chips.length>0),
       t1Id:s.t1,t1Opts:[{id:"",name:"선택"},...trackOptions],setT1:(e:React.ChangeEvent<HTMLSelectElement>)=>this.setState({t1:e.target.value,t2:s.t2===e.target.value?"":s.t2,took:{}}),
       t2Id:s.t2,t2Opts:[{id:"",name:"미선택"},...trackOptions.filter(o=>o.id!==s.t1)],setT2:(e:React.ChangeEvent<HTMLSelectElement>)=>this.setState({t2:e.target.value,took:{}}),
-      sugChips:(s.suggestions as string[]).map(c=>chip(c,s.car===c,()=>this.setState({car:c}))),
+      sugChips:(s.suggestions as string[]).map(c=>chip(c,s.car===c,()=>this.setState({car:s.car===c?"":c}))),
       genders:["남","여"].map((label,i)=>chip(label,s.ch===i,()=>this.setState({ch:i}))),charImg:s.ch?"/v2/char_female.png":"/v2/char_male.png",
       ints:keywords.map(k=>chip(k,s.ints.includes(k),()=>toggle(k))),kw:keywords.map(k=>chip(k,s.ints.includes(k),()=>toggle(k))),
-      careers:(()=>{const kw=s.car.trim().replace(/\s/g,"");const top=new Set(popular.map(p=>p.career));const list=kw&&!careerNames.includes(s.car)?careerNames.filter(c=>c.replace(/\s/g,"").includes(kw)):careerNames.slice().sort((a,b)=>Number(top.has(b))-Number(top.has(a)));return (s.moreCareers?list:list.slice(0,40)).map(c=>chip(c,s.car===c,()=>this.setState({car:c})));})(),
+      careers:(()=>{const kw=s.car.trim().replace(/\s/g,"");const top=new Set(popular.map(p=>p.career));const list=kw&&!careerNames.includes(s.car)?careerNames.filter(c=>c.replace(/\s/g,"").includes(kw)):careerNames.slice().sort((a,b)=>Number(top.has(b))-Number(top.has(a)));return (s.moreCareers?list:list.slice(0,40)).map(c=>chip(c,s.car===c,()=>this.setState({car:s.car===c?"":c})));})(),
       careerMore:!s.moreCareers&&careerNames.length>40&&!(s.car.trim()&&!careerNames.includes(s.car)),careerCount:careerNames.length,showMoreCareers:()=>this.setState({moreCareers:true}),
       hol:([["R","현실형"],["I","탐구형"],["A","예술형"],["S","사회형"],["E","진취형"],["C","관습형"]] as const).map(([k,l])=>chip(l+" "+k,s.hol.includes(k),()=>{const h=s.hol.includes(k)?s.hol.filter((x:string)=>x!==k):s.hol.length>=2?s.hol:[...s.hol,k];this.setState({hol:h});})), careerText:s.car,setCareerText:(e:React.ChangeEvent<HTMLInputElement>)=>this.setState({car:e.target.value}),
-      suggest:()=>void this.run(async()=>{const res=await suggestCareers(this.input,this.controller!.signal);this.setState({suggestions:res.map(x=>x.career)});}),
-      popCareers:[...popular].sort((a,b)=>b.count-a.count).map(p=>({n:p.career,w:(total?Math.round(p.count/total*100):0)+"%",go:()=>this.setState({car:p.career}),border:s.car===p.career?"2px solid #2C82C9":"1px solid #E5E9F0"})),
+      suggest:()=>void this.run(async()=>{if(!s.ints.length&&!s.hol.length)throw new Error("관심 분야나 흥미유형을 먼저 골라 주세요.");const res=await suggestCareers(this.input,this.controller!.signal);if(!res.length)throw new Error("추천할 진로를 찾지 못했어요. 관심 분야를 더 골라 보세요.");this.setState({suggestions:res.map(x=>x.career)});}),
+      sugReasons:s.suggestions.length>0,
+      popCareers:[...popular].sort((a,b)=>b.count-a.count).map(p=>({n:p.career,w:(total?Math.round(p.count/total*100):0)+"%",go:()=>this.setState({car:s.car===p.career?"":p.career}),border:s.car===p.career?"2px solid #2C82C9":"1px solid #E5E9F0"})),
+      compare:()=>{this.saveDraft();this.props.navigate?.("/v2/track");},
+      enrolls:([["ENROLLED","재학"],["LEAVE","휴학"],["GRADUATED","졸업"]] as const).map(([k,l])=>chip(l,s.enroll===k,()=>this.setState({enroll:k,...(k==="GRADUATED"?{g:4}:{})}))),
+      enrollNote:s.enroll==="LEAVE"?"휴학 중이면 이번 학기 과목은 수강 중으로 넣지 않고, 졸업 예정 학기를 한 학기 늦춰서 계산해요":s.enroll==="GRADUATED"?"졸업생은 들은 과목을 모두 이수로 저장하고, 로드맵 대신 졸업 요건 결과를 보여줘요":"",
       recs:(s.choices as Choice[]).map((c,i)=>({name:c.name,score:c.score,why:c.reason,rank:i+1,go:()=>this.setState({pick:i}),border:i===s.pick?"2px solid #2C82C9":"1px solid #E5E9F0"})),
-      sems:terms.slice(0,maxTerm+1).map((name,i)=>chip(name,i===term,()=>this.setState({sem:i}))),
+      sems:terms.slice(0,maxTerm+1).map((name,i)=>chip(termCredit(i)?`${name} · ${termCredit(i)}학점`:name,i===term,()=>this.setState({sem:i}))),
+      termSum:`${terms[term]??""} · ${termCount(term)}과목 ${termCredit(term)}학점`,termOver:termCredit(term)>21,
       courseRows:(term<=maxTerm?courseRows:[]).map(c=>{const key=term+"|"+c.code,on=!!s.took[key]||saved(c);return {name:c.name,kind:kindStyle(c.category).kind+(saved(c)?" · 저장됨":""),bg:on?"#F4F8FE":"#FFFFFF",box:"1px solid #CBD2DC",fill:on?"#003C8F":"#FFFFFF",mark:on?"✓":"",go:()=>{if(saved(c))return;const next={...s.took};if(next[key])delete next[key];else next[key]=c;this.setState({took:next});}};}),
       checkAll:()=>{if(term>maxTerm)return;const next={...s.took};const picked=new Set([...Object.keys(next).filter(k=>!k.startsWith(term+"|")).map(k=>k.split("|")[1]),...(s.savedCourses as Completion[]).map(c=>c.courseCode)]);let sum=Object.entries(next).filter(([k])=>k.startsWith(term+"|")).reduce((a,[,c])=>a+((c as CurriculumCourse).credits??3),0)+courseRows.filter(saved).reduce((a,c)=>a+(c.credits??3),0);const rank=(c:CurriculumCourse)=>/전기|전필|필수/.test(c.category??"")?0:1;let skipped=0;courseRows.filter(c=>!saved(c)&&!picked.has(c.code)&&!next[term+"|"+c.code]).sort((a,b)=>rank(a)-rank(b)).forEach(c=>{const cr=c.credits??3;if(sum+cr>21){skipped++;return;}next[term+"|"+c.code]=c;sum+=cr;});this.setState({took:next,error:skipped?`한 학기 21학점까지만 골랐어요 (${skipped}과목 제외)`:""});},
       ...this.geVals(term,maxTerm,unitName(s.dept)),

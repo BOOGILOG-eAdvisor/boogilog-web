@@ -85,12 +85,12 @@ export default function MainPage() {
             {v.live && <section aria-label="AI 추천" style={{ background: "#FFFFFF", borderRadius: "20px", border: "1px solid #E5E9F0", padding: "24px 28px", display: "flex", flexDirection: "column", gap: "14px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                 <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>AI 추천</h2>
-                {v.ai && <span style={{ fontSize: "11px", fontWeight: "700", padding: "3px 8px", borderRadius: "8px", background: v.ai.source === "AI" ? "#EEF3FB" : "#F3F4F6", color: v.ai.source === "AI" ? "#003C8F" : "#4B5563" }}>{v.ai.source === "AI" ? "Gemini" : "규칙 기반"}</span>}
+                {v.ai && <span style={{ fontSize: "11px", fontWeight: "700", padding: "3px 8px", borderRadius: "8px", background: v.ai.source === "AI" ? "#EEF3FB" : "#F3F4F6", color: v.ai.source === "AI" ? "#003C8F" : "#4B5563" }}>{v.ai.source === "AI" ? "AI 추천" : v.aiLoading ? "AI 분석 중" : "규칙 기반"}</span>}
                 <span style={{ flex: "1" }}></span>
                 <button onClick={v.aiRefresh} disabled={v.aiLoading} style={{ border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#003C8F", fontSize: "12px", fontWeight: "700", padding: "6px 12px", borderRadius: "10px" }}>{v.aiLoading ? "분석 중" : "다시 추천"}</button>
               </div>
               {v.aiError && <span role="alert" style={{ fontSize: "13px", color: "#B91C1C" }}>{v.aiError}</span>}
-              {v.aiLoading && !v.ai && <span style={{ fontSize: "13px", color: "#6B7280" }}>내 학업 정보를 분석하는 중</span>}
+              {v.aiLoading && <span style={{ fontSize: "13px", color: "#6B7280", display: "flex", alignItems: "center", gap: "6px" }}><span className="v2-spin v2-spinner" />{v.ai ? "AI가 추천을 만드는 중 · 먼저 규칙 기반 추천을 보여드려요" : "내 학업 정보를 분석하는 중"}</span>}
               {v.ai && <>
                 <b style={{ fontSize: "15px" }}>{v.ai.headline}</b>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "10px" }}>
@@ -197,7 +197,7 @@ export default function MainPage() {
             </section>
             <section style={{ background: "#FFFFFF", borderRadius: "20px", border: "1px solid #E5E9F0", padding: "22px 24px", display: "flex", flexDirection: "column", gap: "12px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>같은 트랙 선배</h2>
+                <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>같은 트랙 학우</h2>
                 <Go href="/v2/explore" style={{ fontSize: "13px", color: "#003C8F", fontWeight: "500" }}>더보기</Go>
               </div>
               {(v.seniors ?? []).map((p: any, i_p: number) => (

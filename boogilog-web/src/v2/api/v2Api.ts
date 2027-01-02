@@ -453,9 +453,9 @@ export function roomOwn(objects: { type: string; postTitle?: string | null }[]):
   return own;
 }
 
-export type AiAdvice = { source: "AI" | "RULE"; headline: string; items: { kind: string; title: string; why: string; action: string; href: string }[]; paths: { path: string; why: string }[]; createdAt: string };
+export type AiAdvice = { source: "AI" | "RULE"; headline: string; items: { kind: string; title: string; why: string; action: string; href: string }[]; paths: { path: string; why: string }[]; createdAt: string; pending?: boolean };
 export function fetchAiAdvice(refresh = false) {
-  return call<AiAdvice>(`/me/ai/advice${refresh ? "?refresh=true" : ""}`, { headers: headers(), signal: AbortSignal.timeout(40000) });
+  return call<AiAdvice>(`/me/ai/advice${refresh ? "?refresh=true" : ""}`, { headers: headers(), signal: AbortSignal.timeout(20000) });
 }
 export type AiPortfolio = { source: "AI" | "RULE"; intro: string; strengths: string[] };
 export function fetchAiPortfolio(target: string, items: string[]) {
@@ -473,3 +473,18 @@ export async function saveRoomThumb(dataUrl: string) {
   const url = await uploadImage(new File([blob], "room.jpg", { type: "image/jpeg" }));
   await call<void>("/me/prefs/room3d-thumb", { method: "PUT", headers: headers(true), body: JSON.stringify({ url }) });
 }
+
+/** 학적 상태: 재학 · 휴학 · 졸업 (서버 /me/prefs/enrollment) */
+export type Enrollment = "ENROLLED" | "LEAVE" | "GRADUATED";
+export type EnrollmentInfo = { status: Enrollment; returnTerm?: string };
+export async function fetchEnrollment(userId?: number | null): Promise<EnrollmentInfo | null> {
+  const path = userId == null ? "/me/prefs/enrollment" : `/users/${userId}/prefs/enrollment`;
+  try {
+    const v = await call<EnrollmentInfo | null>(path, { headers: headers(), cache: "no-store" });
+    return v && typeof v === "object" && "status" in v ? v : null;
+  } catch { return null; }
+}
+export async function saveEnrollment(info: EnrollmentInfo) {
+  await call<void>("/me/prefs/enrollment", { method: "PUT", headers: headers(true), body: JSON.stringify(info) });
+}
+export const enrollmentLabel = (s?: Enrollment | null) => s === "LEAVE" ? "휴학" : s === "GRADUATED" ? "졸업" : "재학";

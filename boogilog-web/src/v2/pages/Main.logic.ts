@@ -32,16 +32,22 @@ export default class MainLogic extends ReadLogic {
     }
   }
   willUnmount(){ clearInterval(this.timer); this.gone=true; }
-  async loadAi(refresh){
-    this.setState({aiLoading:true,aiError:null});
-    try{const ai=await fetchAiAdvice(refresh);if(!this.gone)this.setState({ai,aiLoading:false});}
-    catch(e){if(!this.gone)this.setState({aiLoading:false,aiError:e instanceof Error?e.message:'추천을 불러오지 못했어요'});}
+  async loadAi(refresh, tries=0){
+    if(tries===0)this.setState({aiLoading:true,aiError:null});
+    try{
+      const ai=await fetchAiAdvice(refresh&&tries===0);
+      if(this.gone)return;
+      this.setState({ai,aiLoading:!!ai.pending});
+      if(ai.pending&&tries<12)setTimeout(()=>{if(!this.gone)void this.loadAi(refresh,tries+1);},5000);
+      else if(ai.pending)this.setState({aiLoading:false});
+    }
+    catch(e){if(!this.gone)this.setState({aiLoading:false,aiError:this.state.ai?null:(e instanceof Error?e.message:'추천을 불러오지 못했어요')});}
   }
   renderVals() {
     if(this.state.apiLoading||this.state.apiError)return {apiLoading:this.state.apiLoading,apiError:this.state.apiError};
     const apiEnabled=liveApi&&!this.state.fallback;
     const mockSlides = [
-      { title:'3학년 2학기 로드맵,\n아직 비어 있어요', why:'3-1은 15학점 계획이 있고 3-2가 비어 있어요. 같은 트랙 선배 12명 중 9명이 3-2에 클라우드 컴퓨팅을 들었어요.', cta:'선배 로드맵에서 가져오기', href:'/v2/explore', dday:'3-2 · 0학점', bg:'#FFF4D6', basis:['로드맵 3-2 빈칸','3-1 계획 15학점','선배 12명 중 9명이 3-2에 클라우드 컴퓨팅'] },
+      { title:'3학년 2학기 로드맵,\n아직 비어 있어요', why:'3-1은 15학점 계획이 있고 3-2가 비어 있어요. 같은 트랙 학우 12명 중 9명이 3-2에 클라우드 컴퓨팅을 들었어요.', cta:'학우 로드맵에서 가져오기', href:'/v2/explore', dday:'3-2 · 0학점', bg:'#FFF4D6', basis:['로드맵 3-2 빈칸','3-1 계획 15학점','학우 12명 중 9명이 3-2에 클라우드 컴퓨팅'] },
       { title:'진로탐색 점수가\n지난 학기보다 낮아요', why:'HS진로개발진단 진로탐색 T점수가 48에서 42로 내려갔어요. 트랙연계 취업멘토링이 모집 중이에요.', cta:'스마트자기관리시스템에서 보기', href:'https://hsportal.hansung.ac.kr', dday:'멘토링 D-7', bg:'#EAF6F3', basis:['HS진로개발진단 2026-2','진로탐색 T점수 42','트랙연계 취업멘토링 모집'] },
       { title:'겨울 AI Vibe Coding 특강\n마감 3일 전', why:'설정한 알림(SW·코딩, 온라인)과 맞고, 이번 학기 비교과가 50P라 학기 한도 200P까지 여유가 있어요.', cta:'스마트자기관리시스템에서 신청', href:'https://hsportal.hansung.ac.kr', dday:'모집 D-3', bg:'#E8F0FC', basis:['비교과 알림 설정','이번 학기 비교과 50P','희망 진로 백엔드'] },
       { title:'SQLD 목표 70%,\n이번 주 진도가 비어 있어요', why:'내 목표에 넣은 SQLD 시험이 69일 남았어요. 문제집 10장 중 7장을 끝냈고, 이번 주는 아직 기록이 없어요.', cta:'내 목표 보기', href:'/v2/home', dday:'SQLD D-69', bg:'#F1ECFA', basis:['내 목표 · SQLD 합격 70%','시험일 03.08','이번 주 진도 0장'] },
@@ -126,7 +132,7 @@ export default class MainLogic extends ReadLogic {
         {name:'트랙연계 취업멘토링',points:'10~40P',dday:'D-7'}
       ]),
       groups: [
-        { name:'계획하기', items:[{label:'로드맵',href:'/v2/roadmap',img:ic('obj_BLUEPRINT.png'),bg:'#EEF3FB'},{label:'과목 찾기',href:'/v2/courses',img:ic('obj_BOOK_STACK.png'),bg:'#EEF3FB'},{label:'선배 로드맵',href:'/v2/explore',img:ic('obj_PROJECT_BOARD.png'),bg:'#EEF3FB'}]},
+        { name:'계획하기', items:[{label:'로드맵',href:'/v2/roadmap',img:ic('obj_BLUEPRINT.png'),bg:'#EEF3FB'},{label:'과목 찾기',href:'/v2/courses',img:ic('obj_BOOK_STACK.png'),bg:'#EEF3FB'},{label:'학우 로드맵',href:'/v2/explore',img:ic('obj_PROJECT_BOARD.png'),bg:'#EEF3FB'}]},
         { name:'기록하기', items:[{label:'이수 입력',href:'/v2/record',img:ic('obj_WORKBOOK.png'),bg:'#E3F4EE'},{label:'글쓰기',href:'/v2/posts/write',img:ic('obj_SKETCHBOOK.png'),bg:'#E3F4EE'},{label:'내 방',href:'/v2/home',img:ic('obj_PHOTO_ALBUM.png'),bg:'#E3F4EE'}]},
         { name:'찾아보기', items:[{label:'비교과',href:'https://hsportal.hansung.ac.kr',img:ic('obj_EVENT_POSTER.png'),bg:'#FFF4D6'},{label:'공모전',href:'/v2/activities',img:ic('obj_TROPHY.png'),bg:'#FFF4D6'},{label:'자격증',href:'/v2/certs',img:ic('obj_LICENSE_FRAME.png'),bg:'#FFF4D6'},{label:'트랙 추천',href:'/v2/track',img:ic('obj_IDEA_BOARD.png'),bg:'#FFF4D6'}]}
       ],
@@ -163,8 +169,8 @@ export default class MainLogic extends ReadLogic {
         {d:'D-38',name:'2027-1 수강신청',date:'02.05',bg:'#EEF3FB',fg:'#003C8F',href:'/v2/courses'}
       ]):apiSchedule,
       seniors: apiSeniors || (apiEnabled&&getAuthToken()?[]:[
-        {name:'이도윤 선배',info:'웹공학 · 빅데이터 → 백엔드',fork:12,img:ic('char_male.png')},
-        {name:'최지우 선배',info:'웹공학 · UX/UI → 프론트엔드',fork:8,img:ic('char_female.png')}
+        {name:'이도윤 학우',info:'웹공학 · 빅데이터 → 백엔드',fork:12,img:ic('char_male.png')},
+        {name:'최지우 학우',info:'웹공학 · UX/UI → 프론트엔드',fork:8,img:ic('char_female.png')}
       ])
     };
   }

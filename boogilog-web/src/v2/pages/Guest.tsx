@@ -16,7 +16,7 @@ export default function GuestPage() {
             <h1 style={{ margin: "0", fontSize: "32px", fontWeight: "900", lineHeight: "1.3", color: "#00164F" }}>진로 로드맵부터
               <br />포트폴리오까지
             </h1>
-            <span style={{ fontSize: "15px", color: "#374151" }}>한성대 65개 트랙 · 선배 로드맵 · 비교과 알림</span>
+            <span style={{ fontSize: "15px", color: "#374151" }}>한성대 65개 트랙 · 학우 로드맵 · 비교과 알림</span>
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "6px" }}>
               <Go href="/v2/login" style={{ background: "#003C8F", color: "#FFFFFF", fontSize: "15px", fontWeight: "700", padding: "12px 22px", borderRadius: "12px" }}>로그인</Go>
               <Go href="First/v2/login" style={{ background: "#FFFFFF", color: "#003C8F", border: "1px solid #C9D6EA", fontSize: "15px", fontWeight: "700", padding: "12px 22px", borderRadius: "12px" }}>처음이에요</Go>

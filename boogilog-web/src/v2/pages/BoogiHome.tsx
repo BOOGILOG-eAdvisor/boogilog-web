@@ -7,7 +7,7 @@ import { Go } from "../Go";
 import BoogiHomeLogic from "./BoogiHome.logic";
 import Room3D from "../room3d/Room3D";
 
-// 선배 방 (시연용)
+// 학우 방 (시연용)
 const SENIOR_OWN = {
   TROPHY: ["SW중심대학 경진대회 우수상"],
   ENTRY_BADGE: ["교내 해커톤 24시간 후기"],
@@ -53,7 +53,7 @@ export default function BoogiHomePage() {
                 <span style={{ color: "#374151" }}>{v.visits.total}</span>
               </div>
               <div style={{ background: "#EEF3FB", borderRadius: "12px", height: "230px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <img src="/v2/char_male.png" alt="이도윤 선배 캐릭터" style={{ width: "108px", height: "206px", objectFit: "contain" }} />
+                <img src="/v2/char_male.png" alt="이도윤 학우 캐릭터" style={{ width: "108px", height: "206px", objectFit: "contain" }} />
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <span style={{ fontSize: "19px", fontWeight: "900" }}>{v.displayName}</span>
@@ -235,7 +235,7 @@ export default function BoogiHomePage() {
                   {v.questionError && <p role="alert" style={{ margin: 0, fontSize: "12px", color: "#B91C1C" }}>{v.questionError}</p>}
                   <div style={{ border: "1px solid #D9DEE6", borderRadius: "12px", padding: "12px", display: "flex", flexDirection: "column", gap: "8px" }}>
                     <label htmlFor="qa" style={{ position: "absolute", left: "-9999px" }}>질문 남기기</label>
-                    <textarea id="qa" value={v.draft} onChange={v.setDraft} rows={2} placeholder="선배에게 궁금한 것" style={{ border: "none", outline: "none", fontFamily: "inherit", fontSize: "14px", resize: "none" }}></textarea>
+                    <textarea id="qa" value={v.draft} onChange={v.setDraft} rows={2} placeholder="학우에게 궁금한 것" style={{ border: "none", outline: "none", fontFamily: "inherit", fontSize: "14px", resize: "none" }}></textarea>
                     <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
                       {(v.askTags ?? []).map((t: any, i_t: number) => (
                         <Fragment key={i_t}>

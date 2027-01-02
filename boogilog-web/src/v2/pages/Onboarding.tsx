@@ -12,10 +12,12 @@ import { ui } from "../ui";
 
 export default function OnboardingPage() {
   const v: any = useLogic(liveApi ? OnboardingLiveLogic : OnboardingLogic);
+  const fromStart = (() => { try { return !!sessionStorage.getItem("boogi-firstlogin-draft"); } catch { return false; } })();
   return (
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>
       <V2Header mock={liveMock()} variant="user" active="" />
       <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "28px 24px 64px", display: "flex", flexDirection: "column", gap: "18px" }}>
+        {fromStart && <Go href="/v2/start" style={{ alignSelf: "flex-start", fontSize: "14px", fontWeight: "700", color: "#003C8F" }}>← 처음 시작하기로 돌아가기</Go>}
         <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
           <h1 style={{ margin: "0", fontSize: "26px", fontWeight: "900" }}>트랙 추천</h1>
           <span style={{ fontSize: "14px", color: "#6B7280" }}>교차신청 전 비교</span>
@@ -58,7 +60,7 @@ export default function OnboardingPage() {
             ))}
           </div>
         </section>
-        <div style={{ fontSize: "13px", color: "#4B5563", background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "12px", padding: "10px 14px" }}>{v.live ? "추천 기준 · 이수 과목 성적과 희망 진로 · 조합은 점수 없이 추천 이유로 보여요" : "일치 점수 = 관심 분야 30 + 흥미유형 20 + 같은 희망 진로 선배 30 + 들은 과목 20 · 두 트랙 평균"}</div>
+        <div style={{ fontSize: "13px", color: "#4B5563", background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "12px", padding: "10px 14px" }}>{v.live ? "추천 기준 · 이수 과목 성적과 희망 진로 · 조합은 점수 없이 추천 이유로 보여요" : "일치 점수 = 관심 분야 30 + 흥미유형 20 + 같은 희망 진로 학우 30 + 들은 과목 20 · 두 트랙 평균"}</div>
         {v.loading && <div role="status" style={ui.empty}>추천 결과를 불러오는 중</div>}
         {v.error && <div role="alert" style={ui.error}>{v.error} <Go href="/v2/start" style={{ fontWeight: "700", color: "#003C8F" }}>학적 정보 확인</Go></div>}
         {v.none && <div style={ui.empty}>이 범위에 추천 트랙 없음</div>}
@@ -103,8 +105,8 @@ export default function OnboardingPage() {
               </Fragment>
             ))}
             <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-              <Go href="/v2/explore" style={{ background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "11px 16px", borderRadius: "10px" }}>이 조합 선배 부기홈 보기</Go>
-              <Go href="/v2/home/senior" style={{ border: "1px solid #003C8F", color: "#003C8F", fontSize: "14px", fontWeight: "700", padding: "10px 16px", borderRadius: "10px" }}>선배에게 질문</Go>
+              <Go href="/v2/explore" style={{ background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "11px 16px", borderRadius: "10px" }}>이 조합 학우 부기홈 보기</Go>
+              <Go href="/v2/home/senior" style={{ border: "1px solid #003C8F", color: "#003C8F", fontSize: "14px", fontWeight: "700", padding: "10px 16px", borderRadius: "10px" }}>학우에게 질문</Go>
               <Go href="/v2/courses" style={{ border: "1px solid #003C8F", color: "#003C8F", fontSize: "14px", fontWeight: "700", padding: "10px 16px", borderRadius: "10px" }}>과목 보기</Go>
             </div>
           </section>

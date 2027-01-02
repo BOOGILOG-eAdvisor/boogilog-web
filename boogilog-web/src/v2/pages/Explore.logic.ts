@@ -47,12 +47,12 @@ export default class ExploreLogic extends ReadLogic {
     const WALLS=[['#F4F6FA','#EEF1F7'],['#F7F1F4','#F3ECF0'],['#F1F6F3','#EBF2EE'],['#F3F2FA','#EDECF6'],['#F6F4EF','#F1EEE7']];
     const short=(n)=>n?String(n).replace(/트랙$/,''):'';
     const H=[
-      {name:'이도윤 선배',year:'23학번',track:'웹공학 · 빅데이터',tags:['웹공학','빅데이터'],career:'백엔드 개발자',img:M,types:['TROPHY','BOOK_STACK','LAPTOP','PHOTO_ALBUM','RESULT_STAND'],fork:12,visit:1280,wallL:'#F4F6FA',wallR:'#EEF1F7'},
-      {name:'최지우 선배',year:'23학번',track:'웹공학 · UX/UI',tags:['웹공학','UX/UI'],career:'프론트엔드 개발자',img:F,types:['SKETCHBOOK','LICENSE_FRAME','LAPTOP','IDEA_BOARD','EVENT_POSTER'],fork:8,visit:940,wallL:'#F7F1F4',wallR:'#F3ECF0'},
-      {name:'정하린 선배',year:'22학번',track:'모바일 · 웹공학',tags:['모바일','웹공학'],career:'모바일 개발자',img:M,types:['BOOK_STACK','LAPTOP','IDEA_BOARD','RESULT_STAND'],fork:5,visit:610,wallL:'#F1F6F3',wallR:'#EBF2EE'},
-      {name:'한민재 선배',year:'22학번',track:'빅데이터 · AI',tags:['빅데이터','AI'],career:'데이터 분석가',img:F,types:['WORKBOOK','LICENSE_FRAME','BOOK_STACK','LAPTOP','ACTIVITY_BADGE','PROJECT_BOARD','EVENT_POSTER'],fork:9,visit:1105,wallL:'#F3F2FA',wallR:'#EDECF6'},
-      {name:'강태오 선배',year:'21학번',track:'AI · 빅데이터',tags:['AI','빅데이터'],career:'AI 엔지니어',img:M,types:['TROPHY','WORKBOOK','LAPTOP','PROJECT_BOARD','RESULT_STAND'],fork:6,visit:720,wallL:'#F6F4EF',wallR:'#F1EEE7'},
-      {name:'오수빈 선배',year:'23학번',track:'UX/UI · 모바일',tags:['UX/UI','모바일'],career:'UX 디자이너',img:F,types:['SKETCHBOOK','PHOTO_ALBUM','EVENT_POSTER'],fork:3,visit:410,wallL:'#F4F6FA',wallR:'#EEF1F7'}
+      {name:'이도윤 학우',year:'23학번',track:'웹공학 · 빅데이터',tags:['웹공학','빅데이터'],career:'백엔드 개발자',img:M,types:['TROPHY','BOOK_STACK','LAPTOP','PHOTO_ALBUM','RESULT_STAND'],fork:12,visit:1280,wallL:'#F4F6FA',wallR:'#EEF1F7'},
+      {name:'최지우 학우',year:'23학번',track:'웹공학 · UX/UI',tags:['웹공학','UX/UI'],career:'프론트엔드 개발자',img:F,types:['SKETCHBOOK','LICENSE_FRAME','LAPTOP','IDEA_BOARD','EVENT_POSTER'],fork:8,visit:940,wallL:'#F7F1F4',wallR:'#F3ECF0'},
+      {name:'정하린 학우',year:'22학번',track:'모바일 · 웹공학',tags:['모바일','웹공학'],career:'모바일 개발자',img:M,types:['BOOK_STACK','LAPTOP','IDEA_BOARD','RESULT_STAND'],fork:5,visit:610,wallL:'#F1F6F3',wallR:'#EBF2EE'},
+      {name:'한민재 학우',year:'22학번',track:'빅데이터 · AI',tags:['빅데이터','AI'],career:'데이터 분석가',img:F,types:['WORKBOOK','LICENSE_FRAME','BOOK_STACK','LAPTOP','ACTIVITY_BADGE','PROJECT_BOARD','EVENT_POSTER'],fork:9,visit:1105,wallL:'#F3F2FA',wallR:'#EDECF6'},
+      {name:'강태오 학우',year:'21학번',track:'AI · 빅데이터',tags:['AI','빅데이터'],career:'AI 엔지니어',img:M,types:['TROPHY','WORKBOOK','LAPTOP','PROJECT_BOARD','RESULT_STAND'],fork:6,visit:720,wallL:'#F6F4EF',wallR:'#F1EEE7'},
+      {name:'오수빈 학우',year:'23학번',track:'UX/UI · 모바일',tags:['UX/UI','모바일'],career:'UX 디자이너',img:F,types:['SKETCHBOOK','PHOTO_ALBUM','EVENT_POSTER'],fork:3,visit:410,wallL:'#F4F6FA',wallR:'#EEF1F7'}
     ].map((h,i)=>({...h,placed:place(h.types),count:h.types.length,badge:['우수 졸업생','교수 추천','','','',''][i],hasBadge:i<2}));
     const s=this.state, q=s.q.trim(), myTags=(s.myTags||[]);
     const apiHomes=s.apiHomes?.map((h)=>{

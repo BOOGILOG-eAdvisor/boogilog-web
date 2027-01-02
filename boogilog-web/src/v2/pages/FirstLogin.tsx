@@ -46,6 +46,15 @@ export default function FirstLoginPage() {
                     ))}
                   </div>
                 </div>
+                {v.live && <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                  <b style={{ fontSize: "14px" }}>학적 상태</b>
+                  <div style={{ display: "flex", gap: "8px" }}>
+                    {(v.enrolls ?? []).map((c: any, i_c: number) => (
+                      <button key={i_c} onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
+                    ))}
+                  </div>
+                  {v.enrollNote && <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.enrollNote}</span>}
+                </div>}
                 <div style={{ display: "grid", gridTemplateColumns: `repeat(${v.live ? 3 : 2}, minmax(0, 1fr))`, gap: "12px" }}>
                   <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", fontWeight: "700" }}>이름
                     <input readOnly={v.live} value={v.name} onChange={v.setName} style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "11px 12px", fontFamily: "inherit", fontSize: "14px", fontWeight: "400" }} />
@@ -139,7 +148,15 @@ export default function FirstLoginPage() {
                 {v.careerMore && <button onClick={v.showMoreCareers} style={ui.ghost}>전체 {v.careerCount}개 보기</button>}
               </div>
             </div>
-            {v.live && <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}><input aria-label="희망 진로 직접 입력" value={v.careerText} onChange={v.setCareerText} placeholder="희망 진로 직접 입력" style={{ ...ui.input, flex: "1 1 240px", maxWidth: "360px" }} /><button disabled={v.busy} onClick={v.suggest} style={ui.outline}>관심 분야로 진로 추천</button></div>}
+            {v.live && <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}><input aria-label="희망 진로 직접 입력" value={v.careerText} onChange={v.setCareerText} placeholder="희망 진로 직접 입력" style={{ ...ui.input, flex: "1 1 240px", maxWidth: "360px" }} /><button disabled={v.busy} onClick={v.suggest} style={ui.outline}>{v.busy ? "추천 중" : "관심 분야로 진로 추천"}</button></div>}
+            {v.live && (v.sugChips ?? []).length > 0 && <div style={{ display: "flex", flexDirection: "column", gap: "8px", background: "#F4F8FE", borderRadius: "12px", padding: "12px 14px" }}>
+              <b style={{ fontSize: "13px", color: "#003C8F" }}>추천 진로 · 관심 분야·흥미유형·같은 트랙 학생 기준</b>
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                {(v.sugChips ?? []).map((c: any, i_c: number) => (
+                  <button key={i_c} onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
+                ))}
+              </div>
+            </div>}
             {<div style={{ display: "flex", flexDirection: "column", gap: "8px", background: "#F7F8FA", borderRadius: "12px", padding: "12px 14px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                 <b style={{ fontSize: "13px" }}>흥미유형</b>
@@ -159,9 +176,9 @@ export default function FirstLoginPage() {
           {v.isRec ? (<>
             <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
               <b style={{ fontSize: "15px" }}>추천 트랙</b>
-              <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.live ? "서버 추천 결과" : "관심 분야 30 · 흥미유형 20 · 같은 진로 선배 30 · 들은 과목 20"}</span>
+              <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.live ? "서버 추천 결과" : "관심 분야 30 · 흥미유형 20 · 같은 진로 학우 30 · 들은 과목 20"}</span>
               <span style={{ flex: "1" }}></span>
-              <Go href="/v2/track" style={{ fontSize: "13px", color: "#003C8F", fontWeight: "700" }}>자세히 비교</Go>
+              {v.live ? <button onClick={v.compare} style={{ border: "none", background: "none", fontSize: "13px", color: "#003C8F", fontWeight: "700", cursor: "pointer" }}>자세히 비교</button> : <Go href="/v2/track" style={{ fontSize: "13px", color: "#003C8F", fontWeight: "700" }}>자세히 비교</Go>}
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "12px" }}>
               {(v.recs ?? []).map((r: any, i_r: number) => (
@@ -193,6 +210,12 @@ export default function FirstLoginPage() {
                 </Fragment>
               ))}
             </div>
+            {v.live && <div style={{ display: "flex", alignItems: "center", gap: "10px", background: v.termOver ? "#FEF2F2" : "#F4F8FE", borderRadius: "10px", padding: "10px 14px", position: "sticky", top: "8px", zIndex: 2 }}>
+              <b style={{ fontSize: "14px", color: v.termOver ? "#B91C1C" : "#003C8F" }}>{v.termSum}</b>
+              <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.termOver ? "한 학기 최대 21학점을 넘었어요" : "한 학기 최대 21학점"}</span>
+              <span style={{ flex: "1" }}></span>
+              <span style={{ fontSize: "12px", color: "#374151", fontWeight: 700 }}>전체 {v.doneCount}과목 · {v.doneCredit}학점</span>
+            </div>}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "8px" }}>
               {(v.courseRows ?? []).map((c: any, i_c: number) => (
                 <Fragment key={i_c}>
@@ -241,7 +264,7 @@ export default function FirstLoginPage() {
                 <b style={{ fontSize: "14px" }}>다른 학과·트랙 과목 · {v.geTerm}</b>
                 <span style={{ fontSize: "12px", color: "#6B7280" }}>일반선택 기본</span>
               </div>
-              <input aria-label="다른 과목 검색" value={v.otherKw} onChange={v.setOtherKw} placeholder="과목명 또는 과목코드 (2글자 이상)" style={{ ...ui.input, maxWidth: "320px" }} />
+              <input aria-label="다른 과목 검색" value={v.otherKw} onChange={v.setOtherKw} placeholder="과목명 (2글자 이상)" style={{ ...ui.input, maxWidth: "320px" }} />
               {v.otherErr && <span role="alert" style={{ fontSize: "12px", color: "#B91C1C" }}>{v.otherErr}</span>}
               {v.otherBusy && <span style={{ fontSize: "12px", color: "#6B7280" }}>찾는 중…</span>}
               {v.otherNone && <span style={{ fontSize: "12px", color: "#6B7280" }}>검색 결과 없음 · 아래에 직접 넣기</span>}
@@ -284,7 +307,7 @@ export default function FirstLoginPage() {
           {v.isCareer ? (<>
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
               <b style={{ fontSize: "15px" }}>희망 진로</b>
-              <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.trackPair} 선배들이 많이 고른 순</span>
+              <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.trackPair} 학우들이 많이 고른 순</span>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
               {(v.popCareers ?? []).map((c: any, i_c: number) => (
@@ -342,7 +365,7 @@ export default function FirstLoginPage() {
                 <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
                   <Go href="/v2/roadmap" style={{ background: "#003C8F", color: "#FFFFFF", fontSize: "15px", fontWeight: "700", padding: "12px 20px", borderRadius: "12px" }}>로드맵 보기</Go>
                   {v.upper ? (<>
-                    <Go href="/v2/explore" style={{ border: "1px solid #003C8F", color: "#003C8F", fontSize: "15px", fontWeight: "700", padding: "11px 20px", borderRadius: "12px" }}>같은 트랙 선배 로드맵</Go>
+                    <Go href="/v2/explore" style={{ border: "1px solid #003C8F", color: "#003C8F", fontSize: "15px", fontWeight: "700", padding: "11px 20px", borderRadius: "12px" }}>같은 트랙 학우 로드맵</Go>
                   </>) : null}
                   <Go href="/v2/home" style={{ border: "1px solid #C9D6EA", color: "#374151", fontSize: "15px", fontWeight: "700", padding: "11px 20px", borderRadius: "12px" }}>내 부기홈</Go>
                 </div>
@@ -356,7 +379,7 @@ export default function FirstLoginPage() {
           </>) : null}
           <span style={{ flex: "1" }}></span>
           {v.canNext ? (<>
-            <button disabled={v.loading||v.busy} onClick={v.next} style={{ border: "none", background: "#003C8F", color: "#FFFFFF", fontSize: "15px", fontWeight: "700", padding: "12px 26px", borderRadius: "12px" }}>{v.nextLabel}</button>
+            <button disabled={v.loading||v.busy} onClick={v.next} style={{ border: "none", background: v.busy ? "#4A6FA8" : "#003C8F", color: "#FFFFFF", fontSize: "15px", fontWeight: "700", padding: "12px 26px", borderRadius: "12px", display: "flex", alignItems: "center", gap: "8px" }}>{v.busy && <span className="v2-spin v2-spinner" style={{ borderColor: "rgba(255,255,255,.35)", borderTopColor: "#FFFFFF" }} />}{v.nextLabel}</button>
           </>) : null}
         </div>
       <SourceNote k="start" />

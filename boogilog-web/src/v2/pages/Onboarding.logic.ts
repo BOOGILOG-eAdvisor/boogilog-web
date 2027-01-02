@@ -31,11 +31,11 @@ export default class OnboardingLogic extends DCLogic {
       hols:[['R','현실형'],['I','탐구형'],['A','예술형'],['S','사회형'],['E','진취형'],['C','관습형']].map(([k,l])=>{const on=!!(s.hol||{})[k];return chip(l+' '+k,on,()=>{const h={...(s.hol||{})};if(h[k])delete h[k];else{if(Object.keys(h).length>=2)return;h[k]=true;}this.setState({hol:h,pick:0});});}),
       careers:Object.keys(SR).map(c=>chip(c,c===s.car,()=>this.setState({car:c,pick:0}))),
       recs:top.map((r,i)=>({rank:i+1,name:r.a.n+' × '+r.b.n,dept:T[r.a.n].d===T[r.b.n].d?T[r.a.n].d:T[r.a.n].d+' + '+T[r.b.n].d,score:r.score,w:r.score+'%',
-        parts:[{k:'관심 분야',v:(r.a.hit+r.b.hit)+'개 겹침'},{k:'흥미유형',v:hs.length?(r.a.hh+r.b.hh)+'개 일치':'검사 안 함'},{k:'같은 진로 선배',v:pct((r.a.sr+r.b.sr)/2)},{k:'들은 과목 연결',v:((DONE[r.a.n]||[]).concat(DONE[r.b.n]||[])).join(', ')||'없음'}],
+        parts:[{k:'관심 분야',v:(r.a.hit+r.b.hit)+'개 겹침'},{k:'흥미유형',v:hs.length?(r.a.hh+r.b.hh)+'개 일치':'검사 안 함'},{k:'같은 진로 학우',v:pct((r.a.sr+r.b.sr)/2)},{k:'들은 과목 연결',v:((DONE[r.a.n]||[]).concat(DONE[r.b.n]||[])).join(', ')||'없음'}],
         pick:()=>{this.setState({pick:i});recordActivity('TRACK_COMBO_VIEW',r.a.n+'+'+r.b.n,'combo');},border:i===s.pick?'2px solid #2C82C9':'1px solid #E5E9F0'})),
       cmpA:cur.a.n, cmpB:cur.b.n, members:[18,11,7][Math.min(s.pick,2)],
-      rows:[{k:'소속',a:T[cur.a.n].d,b:T[cur.b.n].d},{k:'전공필수',a:A[0],b:Bi[0]},{k:'대표 진로',a:A[1],b:Bi[1]},{k:'추천 자격증',a:A[2],b:Bi[2]},{k:'선배 부기홈',a:A[3],b:Bi[3]}],
-      board:s.mine.concat([{who:'익명 · 25학번',when:'2일 전',t:'2학기에 빅데이터기초랑 웹프로그래밍 같이 들어도 괜찮을까요?'},{who:'이도윤 선배',when:'5일 전',t:'같이 들어도 돼요. 과제 마감만 겹치지 않게 조심!'}]),
+      rows:[{k:'소속',a:T[cur.a.n].d,b:T[cur.b.n].d},{k:'전공필수',a:A[0],b:Bi[0]},{k:'대표 진로',a:A[1],b:Bi[1]},{k:'추천 자격증',a:A[2],b:Bi[2]},{k:'학우 부기홈',a:A[3],b:Bi[3]}],
+      board:s.mine.concat([{who:'익명 · 25학번',when:'2일 전',t:'2학기에 빅데이터기초랑 웹프로그래밍 같이 들어도 괜찮을까요?'},{who:'이도윤 학우',when:'5일 전',t:'같이 들어도 돼요. 과제 마감만 겹치지 않게 조심!'}]),
       draft:s.draft, setDraft:(e)=>this.setState({draft:e.target.value}),
       post:()=>{const t=s.draft.trim(); if(!t) return; this.setState({mine:[{who:'익명 · 나',when:'방금',t}].concat(s.mine),draft:''});}
     };

@@ -53,10 +53,9 @@ export default class RoadmapLiveLogic extends DCLogic {
       if (selected) await this.refreshContext(selected.id);
     } catch (e) { if (!signal?.aborted) this.setState({ loading: false, error: errorMessage(e) }); }
   }
-  async refreshContext(id: number) {
+  async refreshContext(id: number, research = true) {
     const signal = this.lifecycle?.signal;
-    this.setState({ check: null, checkError: "" });
-    void this.search();
+    if (research) { this.setState({ check: null, checkError: "" }); void this.search(); }
     getGeneralEducation(id).then(ge => { if (!signal?.aborted && this.state.selected === id) this.setState({ ge, geError: "" }); })
       .catch(e => { if (!signal?.aborted && this.state.selected === id) this.setState({ geError: errorMessage(e) }); });
     try { const check = await fetchRoadmapCheck(id, signal); if (!signal?.aborted && this.state.selected === id) this.setState({ check }); }
@@ -69,7 +68,8 @@ export default class RoadmapLiveLogic extends DCLogic {
     if (!id || s.filter === "sys") return;
     this.setState({ searching: true, searchError: "", results: [] });
     try {
-      if (s.filter === "ex") {
+      if (s.filter === "cert") { this.setState({ searching: false }); return; }
+      if (s.filter === "program") {
         const programs = s.programs ?? await fetchPrograms("", controller.signal);
         if (!controller.signal.aborted) this.setState({ programs, searching: false });
         return;
@@ -93,9 +93,10 @@ export default class RoadmapLiveLogic extends DCLogic {
     catch (e) { this.setState({ error: errorMessage(e) }); }
     finally { this.setState({ busy: false }); }
   }
-  async edit(edit: RoadmapEdit | { type: "block"; block: NewBlock; destination: number }) {
+  async edit(edit: RoadmapEdit | { type: "block"; block: NewBlock; destination: number }, addingKey?: string) {
     const d = this.selected;
     if (!d) return;
+    if (addingKey) this.setState({ adding: [...(this.state.adding ?? []), addingKey] });
     await this.mutate(async () => {
       if (edit.type === "block") await addBlock(d.id, edit.destination, edit.block);
       else await persistRoadmapEdit(d.id, edit);
@@ -104,8 +105,9 @@ export default class RoadmapLiveLogic extends DCLogic {
       if (edit.type === "delete") {
         const warnings = capstoneMessages(updated.shortfalls); if (warnings.length) this.setState({ capstone: warnings.join(" · ") });
       }
-      await this.refreshContext(d.id);
+      void this.refreshContext(d.id, false); // 담을 목록은 그대로 두고 검사만 다시
     });
+    if (addingKey) this.setState({ adding: (this.state.adding ?? []).filter((k: string) => k !== addingKey) });
   }
   move(destination: number, before?: number) {
     const b = this.state.dragged as PlanCourse | null, d = this.selected;
@@ -129,16 +131,16 @@ export default class RoadmapLiveLogic extends DCLogic {
     const me = s.me as Me | null, grade = me?.currentGrade ?? null, today = new Date(), schoolYear = today.getMonth() < 2 ? today.getFullYear() - 1 : today.getFullYear();
     const termState = (term: PlanCourse[] = []) => !term.length ? "비어 있음" : term.every(b => b.status === "COMPLETED") ? "이수" : term.some(b => b.status === "IN_PROGRESS") ? "수강 중" : "계획 " + credits(term) + "학점";
     const activity = (block: NewBlock, kind: string, note: string) => {
-      const on = blocks.some(b => b.blockType === block.blockType && (block.programId ? b.programId === block.programId : b.name === block.title));
-      return { name: block.title, kind, note, btn: on ? "담김" : "+ 담기", btnBg: on ? "#EEF3FB" : "#003C8F", btnFg: on ? "#003C8F" : "#FFFFFF", disabled: on || s.busy, add: () => void this.edit({ type: "block", block, destination: s.sem }) };
+      const key = "a:" + s.sem + ":" + (block.programId ?? block.title);
+      const on = blocks.some(b => b.blockType === block.blockType && (block.programId ? b.programId === block.programId : b.name === block.title)) || (s.adding ?? []).includes(key);
+      return { name: block.title, kind, note, btn: on ? "담김" : "+ 담기", btnBg: on ? "#EEF3FB" : "#003C8F", btnFg: on ? "#003C8F" : "#FFFFFF", disabled: on || s.busy, add: () => void this.edit({ type: "block", block, destination: s.sem }, key) };
     };
     const word = s.query.trim().toLowerCase(), hit = (name: string) => !word || name.toLowerCase().includes(word);
-    const activities = s.filter === "sys" ? SYSTEMS.map(x => activity(x.block, x.kind, x.note)) : s.filter !== "ex" ? [] : [
-      ...CERTS.filter(c => hit(c.name)).map(c => activity(certBlock(c), "자격증", c.org)),
+    const activities = s.filter === "sys" ? SYSTEMS.map(x => activity(x.block, x.kind, x.note)) : s.filter === "cert" ? CERTS.filter(c => hit(c.name)).map(c => activity(certBlock(c), "자격증", c.org)) : s.filter !== "program" ? [] : [
       ...((s.programs ?? []) as Program[]).filter(p => hit(p.name)).slice(0, 30).map(p => activity({ blockType: "EXTRACURRICULAR", programId: p.programId, title: p.name, points: p.minPoints, ...(p.activityType === "공모전·대회" ? { note: "공모전" } : {}) }, "비교과", [p.period ?? "일정 미정", p.points ? p.points + "P" : ""].filter(Boolean).join(" · "))),
     ];
     const planCodes = new Set((d?.plan.flat() ?? []).map(b => b.code).filter(Boolean)), left = summary?.missingRequiredCourses.filter(c => !planCodes.has(c.courseCode)) ?? [];
-    const filt = [["suggested","추천 과목"],["all","전체 검색"],["required","전공필수"],["ex","비교과·자격증"],["sys","학사제도·교외"]];
+    const filt = [["suggested","추천 과목"],["all","전체 검색"],["required","전공필수"],["program","비교과"],["cert","자격증"],["sys","학사제도·교외"]];
     return {
       live: true, ...s, hasDetail: !!d, loading: s.loading, reload: () => void this.load(), summaryError: s.summaryError,
       rms: s.details.map((r: RoadmapDetail) => ({ label: (r.isPrimary ? "대표 · " : "") + r.title, go: () => this.choose(r.id), bg: r.id === s.selected ? "#003C8F" : "#FFFFFF", fg: r.id === s.selected ? "#FFFFFF" : "#4B5563", border: "1px solid #C9D6EA" })),
@@ -157,7 +159,7 @@ export default class RoadmapLiveLogic extends DCLogic {
       filters: filt.map(([key,label])=>({label,go:()=>{this.setState({filter:key,page:0});void this.search();},bg:s.filter===key?"#111827":"#F3F4F6",fg:s.filter===key?"#FFFFFF":"#374151"})),
       setQuery: (e: React.ChangeEvent<HTMLInputElement>) => this.setState({query:e.target.value}), searchNow: () => {this.setState({page:0});void this.search();},
       nextPage: () => {this.setState({page:s.page+1});void this.search();}, prevPage: () => {this.setState({page:Math.max(0,s.page-1)});void this.search();},
-      courseFilter: COURSE_FILTERS.includes(s.filter), sysFilter: s.filter === "sys", pick: activities.length || !COURSE_FILTERS.includes(s.filter) ? activities : (s.results as (CourseOption|SuggestedCourse)[]).filter(c=>s.filter!=="required"||/전필|전공필수/.test(c.category??"")).map(c=>{const existing=blocks.some(b=>b.code===c.code);return {name:c.name,kind:kindStyle(c.category).kind,note:["reason" in c?c.reason:"",c.credits==null?"학점 미정":c.credits+"학점"].filter(Boolean).join(" · "),btn:existing?"담김":"+ 담기",btnBg:existing?"#EEF3FB":"#003C8F",btnFg:existing?"#003C8F":"#FFFFFF",disabled:existing||s.busy,add:()=>{if(!existing)void this.edit({type:"add",course:c,destination:s.sem,order:blocks.length});}};}),
+      courseFilter: COURSE_FILTERS.includes(s.filter), sysFilter: s.filter === "sys", pick: activities.length || !COURSE_FILTERS.includes(s.filter) ? activities : (s.results as (CourseOption|SuggestedCourse)[]).filter(c=>s.filter!=="required"||/전필|전공필수/.test(c.category??"")).map(c=>{const akey="c:"+s.sem+":"+c.code,existing=blocks.some(b=>b.code===c.code)||(s.adding??[]).includes(akey);return {name:c.name,kind:kindStyle(c.category).kind,note:["reason" in c?c.reason:"",c.credits==null?"학점 미정":c.credits+"학점"].filter(Boolean).join(" · "),btn:existing?"담김":"+ 담기",btnBg:existing?"#EEF3FB":"#003C8F",btnFg:existing?"#003C8F":"#FFFFFF",disabled:existing||s.busy,add:()=>{if(!existing)void this.edit({type:"add",course:c,destination:s.sem,order:blocks.length},akey);}};}),
       grad: summary ? summary.earnedCredits + credits((d?.plan.flat()??[]).filter(b=>b.status!=="COMPLETED")) : null, earned: summary?.earnedCredits, required: summary?.requiredCredits, lefts: summary ? [...new Set(summary.missingRequiredCourses.map(c=>c.track))].map(t=>({t:t.replace(/트랙$/,""),n:left.filter(c=>c.track===t).length})) : [],
       check: s.checkError?"검사 실패":check? (check.errorCount||check.warningCount ? "오류 "+check.errorCount+" · 경고 "+check.warningCount : "문제없음") : "검사 중", checkBg:check?.errorCount||s.checkError?"#FCD9C2":check&&!check.warningCount?"#BFE8D6":"#EEF3FB",
       checkTotal: check?.items?.length ?? 0, allChecks: s.allChecks, toggleChecks: () => this.setState({ allChecks: !s.allChecks }), checkItems: [...(check?.items ?? [])].sort((a,b)=>Number(b.severity==="ERROR")-Number(a.severity==="ERROR")).slice(0, s.allChecks ? undefined : 5).map((i: { severity: string; message: string }) => ({ m: i.message, l: i.severity === "ERROR" ? "오류" : i.severity === "WARNING" ? "경고" : "안내", bg: i.severity === "ERROR" ? "#FCEDE2" : i.severity === "WARNING" ? "#FFF4D6" : "#F3F4F6", fg: i.severity === "ERROR" ? "#9A3412" : i.severity === "WARNING" ? "#92400E" : "#374151" })),

@@ -2,7 +2,7 @@ import { RoadmapPickLogic } from "../roadmapPick";
 import { chip } from "../ui";
 import type { NewBlock } from "../api/studentApi";
 
-/** TODO(API): 자격증 목록·선배 취득 인원 API가 없어서 시안의 자격증 이름만 두고, 인원 수는 보여주지 않아요. */
+/** TODO(API): 자격증 목록·학우 취득 인원 API가 없어서 시안의 자격증 이름만 두고, 인원 수는 보여주지 않아요. */
 export const CERTS = [
   { field: "개발", org: "한국산업인력공단", name: "정보처리기사", when: "3학년 이후 추천 · 응시자격 확인 필요" },
   { field: "데이터", org: "한국데이터산업진흥원", name: "SQLD", when: "데이터베이스 과목을 들은 뒤 추천" },

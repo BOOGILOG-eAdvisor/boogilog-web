@@ -34,7 +34,7 @@ export default function LoginPage() {
               <input id="lnick" placeholder="부기홈에 보일 이름" autoComplete="nickname" style={{border:"1px solid #D9DEE6",borderRadius:10,padding:"13px 14px",fontFamily:"inherit",fontSize:"15px"}} value={v.nick} onChange={v.setNick} maxLength={30}/>
             </>}
             <label htmlFor="lid" style={{ fontSize: "13px", fontWeight: "700", color: "#374151" }}>이메일</label>
-            <input id="lid" value={v.email} onChange={v.setEmail} placeholder="학교 이메일" style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "13px 14px", fontFamily: "inherit", fontSize: "15px" }} />
+            <input id="lid" value={v.email} onChange={v.setEmail} placeholder="학번@hansung.ac.kr" type="email" autoComplete="email" style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "13px 14px", fontFamily: "inherit", fontSize: "15px" }} />
             <label htmlFor="lpw" style={{ fontSize: "13px", fontWeight: "700", color: "#374151" }}>비밀번호</label>
             <input id="lpw" type="password" value={v.pw} onChange={v.setPw} placeholder="비밀번호" style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "13px 14px", fontFamily: "inherit", fontSize: "15px" }} />
             {v.err ? (<>

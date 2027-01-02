@@ -21,7 +21,7 @@ const NOTIFICATIONS = [
   { id: "calendar-1", kind: "학사일정", text: "2026-2 성적 공개 D-7", when: "어제", to: "/v2/record", unread: false },
   { id: "like-1", kind: "좋아요", text: "학식 메뉴 알림 웹 프로젝트 ♥ 21", when: "어제", to: "/v2/posts", unread: false },
   { id: "calendar-2", kind: "학사일정", text: "교차신청 마감 02.12", when: "12.27", to: "/v2/roadmap", unread: false },
-  { id: "question-2", kind: "질문함", text: "이도윤 선배 답변 도착", when: "12.24", to: "/v2/home/senior", unread: false },
+  { id: "question-2", kind: "질문함", text: "이도윤 학우 답변 도착", when: "12.24", to: "/v2/home/senior", unread: false },
 ];
 const popup = {
   position: "absolute" as const,

@@ -65,7 +65,7 @@ export default function CoursesPage() {
                     <b style={{ fontSize: "15px" }}>{c.name}</b>
                     <span style={{ fontSize: "12px", color: "#6B7280" }}>{c.track} · 추천 {c.year} · {c.term}</span>
                   </span>
-                  <span style={{ fontSize: "12px", color: "#4B5563" }}>{v.live?c.credit:"선배 "+c.sr}</span>
+                  <span style={{ fontSize: "12px", color: "#4B5563" }}>{v.live?c.credit:"학우 "+c.sr}</span>
                 </button>
               </Fragment>
             ))}
@@ -88,7 +88,7 @@ export default function CoursesPage() {
                 <div style={{ fontSize: "16px", fontWeight: "700", marginTop: "4px" }}>{v.cur.year}</div>
               </div>
               <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "14px" }}>
-                <div style={{ fontSize: "12px", color: "#6B7280" }}>{v.live?"과목코드":"같은 트랙 선배"}</div>
+                <div style={{ fontSize: "12px", color: "#6B7280" }}>{v.live?"과목코드":"같은 트랙 학우"}</div>
                 <div style={{ fontSize: "16px", fontWeight: "700", marginTop: "4px" }}>{v.live?(/^X[TC]\d/.test(v.cur.code)?"미확인":v.cur.code):v.cur.sr+"이 들음"}</div>
               </div>
             </div>

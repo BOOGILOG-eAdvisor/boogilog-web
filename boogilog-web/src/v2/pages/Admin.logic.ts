@@ -118,7 +118,7 @@ export default class AdminLogic extends DCLogic {
       kpis: !['demo','live'].includes(s.status) ? [] : [
         { l: '가입 학생', v: n(k.students), d: '전체 ' + n(k.totalStudents) + '명' },
         { l: '로드맵 작성', v: n(k.roadmapStudents), d: '작성률 ' + k.roadmapRate + '%' },
-        { l: '선배 로드맵 가져가기', v: n(k.forks), d: forkDiff === null ? '앞 기간 비교 없음' : '앞 기간 대비 ' + (forkDiff >= 0 ? '+' : '') + forkDiff + '%' },
+        { l: '학우 로드맵 가져가기', v: n(k.forks), d: forkDiff === null ? '앞 기간 비교 없음' : '앞 기간 대비 ' + (forkDiff >= 0 ? '+' : '') + forkDiff + '%' },
         { l: '게시글', v: n(k.posts), d: 'AI 요약 ' + k.aiSummaryRate + '%' },
       ],
       combos: d.combos.map(c => ({ n: c.track1 + ' × ' + c.track2, s: n(c.viewed), r: n(c.chosen), sw: Math.round(c.viewed / mx * 100) + '%', rw: Math.round(c.chosen / mx * 100) + '%' })),

@@ -78,9 +78,9 @@ export default function RoadmapPage() {
         </>) : null}
         {v.forked ? (<>
           <section style={{ background: "#FFF7E0", border: "1px solid #F5E1A4", borderRadius: "16px", padding: "14px 18px", display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
-            <img src="/v2/char_male.png" alt="이도윤 선배 캐릭터" style={{ width: "24px", height: "46px", objectFit: "contain" }} />
+            <img src="/v2/char_male.png" alt="이도윤 학우 캐릭터" style={{ width: "24px", height: "46px", objectFit: "contain" }} />
             <span style={{ flex: "1", fontSize: "14px" }}>
-              <b>이도윤 선배</b> 로드맵에서 가져옴 · 5과목 중 4과목 유지
+              <b>이도윤 학우</b> 로드맵에서 가져옴 · 5과목 중 4과목 유지
             </span>
             <Go href="/v2/home/senior" style={{ fontSize: "13px", fontWeight: "700", color: "#92400E" }}>원본 보기</Go>
           </section>
@@ -97,7 +97,7 @@ export default function RoadmapPage() {
               <div style={{ border: "1px solid #C9D6EA", background: "#F4F8FE", borderRadius: "14px", padding: "14px 16px", display: "flex", flexDirection: "column", gap: "8px" }}>
                 <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
                   <span style={{ background: "#00164F", color: "#FFFFFF", fontSize: "11px", fontWeight: "700", padding: "3px 8px", borderRadius: "10px" }}>AI 추천</span>
-                  <span style={{ fontSize: "12px", color: "#4B5563" }}>백엔드 개발자 · 같은 트랙 졸업 선배 12명 경로 · 로드맵 3-2 클라우드 컴퓨팅</span>
+                  <span style={{ fontSize: "12px", color: "#4B5563" }}>백엔드 개발자 · 같은 트랙 졸업 학우 12명 경로 · 로드맵 3-2 클라우드 컴퓨팅</span>
                 </div>
                 {(v.ai5 ?? []).map((a: any, i_a: number) => (
                   <Fragment key={i_a}>
@@ -165,10 +165,14 @@ export default function RoadmapPage() {
                 </Fragment>
               ))}
             </section>
-            <aside style={{ flex: "1 1 360px", background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "20px", padding: "20px", display: "flex", flexDirection: "column", gap: "12px" }}>
-              <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>담을 과목</h2>
+            <aside style={{ flex: "1 1 360px", background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "20px", padding: "20px", display: "flex", flexDirection: "column", gap: "12px", position: "sticky", top: "84px", maxHeight: "calc(100vh - 170px)" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>담을 과목</h2>
+                <span style={{ flex: "1" }}></span>
+                {v.live && v.busy && <span style={{ fontSize: "12px", color: "#6B7280", display: "flex", alignItems: "center", gap: "6px" }}><span className="v2-spin v2-spinner" />저장 중</span>}
+              </div>
               {v.live && !v.sysFilter && <form onSubmit={e => { e.preventDefault(); v.searchNow(); }} style={{ display: "flex", gap: "8px" }}>
-                <input aria-label="담을 항목 검색" value={v.query} onChange={v.setQuery} placeholder={v.courseFilter ? "과목명 검색" : "비교과·자격증 검색"} style={{ ...ui.input, flex: "1" }} />
+                <input aria-label="담을 항목 검색" value={v.query} onChange={v.setQuery} placeholder={v.courseFilter ? "과목명 검색" : v.filter === "cert" ? "자격증 검색" : "비교과 검색"} style={{ ...ui.input, flex: "1" }} />
                 <button type="submit" style={ui.outline}>검색</button>
               </form>}
               <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
@@ -188,18 +192,20 @@ export default function RoadmapPage() {
               {v.pastSem ? (<>
                 <div style={{ fontSize: "13px", color: "#6B7280", background: "#F7F8FA", borderRadius: "10px", padding: "10px 12px" }}>{v.pastNote}</div>
               </>) : null}
+              <div style={{ display: "flex", flexDirection: "column", gap: "8px", overflowY: "auto", minHeight: "120px", flex: "1 1 auto", paddingRight: "2px" }}>
               {(v.pick ?? []).map((c: any, i_c: number) => (
                 <Fragment key={i_c}>
                   <div style={{ display: "flex", alignItems: "center", gap: "10px", border: "1px solid #E5E9F0", borderRadius: "12px", padding: "10px 12px" }}>
                     <span style={{ flex: "1", display: "flex", flexDirection: "column", gap: "2px" }}>
                       <span style={{ fontSize: "14px", fontWeight: "700" }}>{c.name}</span>
-                      <span style={{ fontSize: "12px", color: "#6B7280" }}>{c.kind} · {c.note}</span>
+                      <span style={{ fontSize: "12px", color: /재수강/.test(c.note ?? "") ? "#B45309" : "#6B7280" }}>{c.kind} · {c.note}</span>
                     </span>
                     <button disabled={c.disabled} onClick={c.add} style={{ border: "none", borderRadius: "10px", padding: "9px 12px", fontSize: "13px", fontWeight: "700", background: c.btnBg, color: c.btnFg }}>{c.btn}</button>
                   </div>
                 </Fragment>
               ))}
               {v.live && !v.searching && !v.searchError && v.pick.length === 0 && <div style={ui.notice}>담을 항목 없음</div>}
+              </div>
               {v.live && v.courseFilter && v.filter !== "suggested" && (v.page > 0 || v.results.length >= 50) && <div style={{ display: "flex", gap: "12px", alignItems: "center", justifyContent: "center", fontSize: "13px", color: "#4B5563" }}><button disabled={v.page === 0 || v.searching} onClick={v.prevPage} style={ui.ghost}>이전</button>{v.page + 1} 페이지<button disabled={v.searching || v.results.length < 50} onClick={v.nextPage} style={ui.ghost}>다음</button></div>}
             </aside>
           </div>
