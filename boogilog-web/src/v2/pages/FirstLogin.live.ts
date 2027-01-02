@@ -122,7 +122,7 @@ export default class FirstLoginLiveLogic extends DCLogic {
     return {
       live:true, ...s, upper, gradeLabel:s.g+"학년",stepNo:s.step+1,stepTotal:labels.length,steps:labels.map((label,i)=>({label,n:i+1,bar:i<=s.step?"#003C8F":"#E5E9F0",fg:i===s.step?"#111827":"#6B7280",w:i===s.step?700:500})),
       isInfo:kind==="info",isCourses:kind==="courses",isInterest:kind==="interest",isRec:kind==="rec",isCareer:kind==="career",isDone:kind==="done",hasTrack:upper,noTrack:!upper,
-      grades:[1,2,3,4].map(g=>chip(g+"학년",g===s.g,()=>this.setState({g,sem:0,took:{}}))),
+      grades:[1,2,3,4].map(g=>chip(g+"학년",g===s.g,()=>this.setState({g,sem:0,took:{},...(s.profile?{}:{admissionYear:String(thisSchoolYear()-g+1)})}))),
       setSid:(e:React.ChangeEvent<HTMLInputElement>)=>this.setState({sid:e.target.value}),setYear:(e:React.ChangeEvent<HTMLInputElement>)=>this.setState({admissionYear:e.target.value}),setName:()=>{},
       depts:departments.map(u=>chip(u.name,s.dept===u.unitId,()=>this.setState({dept:u.unitId,took:{}}))),
       t1Id:s.t1,t1Opts:[{id:"",name:"선택"},...trackOptions],setT1:(e:React.ChangeEvent<HTMLSelectElement>)=>this.setState({t1:e.target.value,t2:s.t2===e.target.value?"":s.t2,took:{}}),
@@ -132,7 +132,7 @@ export default class FirstLoginLiveLogic extends DCLogic {
       ints:keywords.map(k=>chip(k,s.ints.includes(k),()=>toggle(k))),kw:keywords.map(k=>chip(k,s.ints.includes(k),()=>toggle(k))),hol:[],
       careers:careerNames.map(c=>chip(c,s.car===c,()=>this.setState({car:c}))), careerText:s.car,setCareerText:(e:React.ChangeEvent<HTMLInputElement>)=>this.setState({car:e.target.value}),
       suggest:()=>void this.run(async()=>{const res=await suggestCareers(this.input,this.controller!.signal);this.setState({suggestions:res.map(x=>x.career)});}),
-      popCareers:popular.map(p=>({n:p.career,w:(total?Math.round(p.count/total*100):0)+"%",go:()=>this.setState({car:p.career}),border:s.car===p.career?"2px solid #2C82C9":"1px solid #E5E9F0"})),
+      popCareers:[...popular].sort((a,b)=>b.count-a.count).map(p=>({n:p.career,w:(total?Math.round(p.count/total*100):0)+"%",go:()=>this.setState({car:p.career}),border:s.car===p.career?"2px solid #2C82C9":"1px solid #E5E9F0"})),
       recs:(s.choices as Choice[]).map((c,i)=>({name:c.name,score:c.score,why:c.reason,rank:i+1,go:()=>this.setState({pick:i}),border:i===s.pick?"2px solid #2C82C9":"1px solid #E5E9F0"})),
       sems:terms.slice(0,maxTerm+1).map((name,i)=>chip(name,i===term,()=>this.setState({sem:i}))),
       courseRows:(term<=maxTerm?courseRows:[]).map(c=>{const key=term+"|"+c.code,on=!!s.took[key]||saved(c);return {name:c.name,kind:kindStyle(c.category).kind+(saved(c)?" · 저장됨":""),bg:on?"#F4F8FE":"#FFFFFF",box:"1px solid #CBD2DC",fill:on?"#003C8F":"#FFFFFF",mark:on?"✓":"",go:()=>{if(saved(c))return;const next={...s.took};if(next[key])delete next[key];else next[key]=c;this.setState({took:next});}};}),
