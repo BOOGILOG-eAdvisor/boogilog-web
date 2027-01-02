@@ -14,7 +14,7 @@ export const CERTS = TRACK_CERTS.map(c => ({
 export const certBlock = (c: { name: string; org: string }): NewBlock => ({ blockType: "EXTRACURRICULAR", title: c.name, note: `자격증: ${c.org}` });
 
 export default class CertsLiveLogic extends RoadmapPickLogic {
-  constructor(p: Record<string, unknown>) { super(p); this.state = { ...this.state, f: "내 트랙", myUnits: [] as string[], q: "" }; }
+  constructor(p: Record<string, unknown>) { super(p); this.state = { ...this.state, f: "전체", myUnits: [] as string[], q: "" }; }
   async onMe(me: Me) {
     void me;
     try { const t = await getTracks(); const myUnits = [t.track1, t.track2].filter(Boolean) as string[]; if (this.alive) this.setState({ myUnits, f: myUnits.length ? "내 트랙" : "전체" }); }
