@@ -239,7 +239,7 @@ export default function FirstLoginPage() {
             {v.live && v.otherShow && <div style={{ display: "flex", flexDirection: "column", gap: "10px", background: "#F7F8FA", borderRadius: "12px", padding: "12px 14px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                 <b style={{ fontSize: "14px" }}>다른 학과·트랙 과목 · {v.geTerm}</b>
-                <span style={{ fontSize: "12px", color: "#6B7280" }}>일반선택</span>
+                <span style={{ fontSize: "12px", color: "#6B7280" }}>일반선택 기본</span>
               </div>
               <input aria-label="다른 과목 검색" value={v.otherKw} onChange={v.setOtherKw} placeholder="과목명 또는 과목코드 (2글자 이상)" style={{ ...ui.input, maxWidth: "320px" }} />
               {v.otherErr && <span role="alert" style={{ fontSize: "12px", color: "#B91C1C" }}>{v.otherErr}</span>}
@@ -262,9 +262,13 @@ export default function FirstLoginPage() {
                 ))}
               </div>}
               {(v.otherChosen ?? []).length > 0 && <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
-                <span style={{ fontSize: "12px", color: "#374151", fontWeight: 700 }}>이 학기 일반선택</span>
+                <span style={{ fontSize: "12px", color: "#374151", fontWeight: 700 }}>이 학기 추가 과목</span>
                 {(v.otherChosen ?? []).map((c: any, i_c: number) => (
-                  <button key={i_c} onClick={c.remove} aria-label={`${c.name} 빼기`} style={{ border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#003C8F", fontSize: "12px", fontWeight: 700, padding: "4px 10px", borderRadius: "12px" }}>{c.name} ×</button>
+                  <span key={i_c} style={{ display: "inline-flex", gap: "4px", alignItems: "center", border: "1px solid #C9D6EA", background: "#FFFFFF", borderRadius: "12px", padding: "2px 4px 2px 10px", fontSize: "12px", color: "#003C8F", fontWeight: 700 }}>
+                    {c.name}
+                    <select aria-label={`${c.name} 이수구분`} value={c.cat} onChange={c.setCat} style={{ border: "none", background: "#F4F8FE", borderRadius: "8px", fontSize: "11px", padding: "2px 4px" }}>{["일선", "전기", "전필", "전선", "교양"].map(x => <option key={x} value={x}>{x}</option>)}</select>
+                    <button onClick={c.remove} aria-label={`${c.name} 빼기`} style={{ border: "none", background: "none", color: "#003C8F", fontWeight: 700, cursor: "pointer" }}>×</button>
+                  </span>
                 ))}
               </div>}
             </div>}

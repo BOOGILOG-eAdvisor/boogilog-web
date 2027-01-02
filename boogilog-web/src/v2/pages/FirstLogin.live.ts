@@ -138,15 +138,15 @@ export default class FirstLoginLiveLogic extends DCLogic {
     const s=this.state, semOf=term%2+1;
     const savedCodes=new Set((s.savedCourses as Completion[]).map(c=>c.courseCode));
     const pickedElsewhere=new Set(Object.keys(s.took).filter(k=>!k.startsWith(term+"|")).map(k=>k.split("|")[1]));
-    const toggle=(c:CourseOption)=>{const key=term+"|"+c.code;const next={...s.took};if(next[key])delete next[key];else next[key]={code:c.code,name:c.name,credits:c.credits??3,category:"일선",year:Math.floor(term/2)+1,semester:semOf} as CurriculumCourse;this.setState({took:next});};
-    const chosen=Object.entries(s.took as Record<string,CurriculumCourse>).filter(([k,c])=>k.startsWith(term+"|")&&c.category==="일선").map(([,c])=>c);
+    const toggle=(c:CourseOption)=>{const key=term+"|"+c.code;const next={...s.took};if(next[key])delete next[key];else next[key]={code:c.code,name:c.name,credits:c.credits??3,category:"일선",year:Math.floor(term/2)+1,semester:semOf,other:true} as CurriculumCourse;this.setState({took:next});};
+    const chosen=Object.entries(s.took as Record<string,CurriculumCourse>).filter(([k,c])=>k.startsWith(term+"|")&&(c as CurriculumCourse&{other?:boolean}).other).map(([,c])=>c);
     return {
       otherShow:term<=maxTerm, otherKw:s.otherKw, setOtherKw:(e:React.ChangeEvent<HTMLInputElement>)=>this.searchOther(e.target.value),
       otherBusy:s.otherBusy, otherErr:s.otherErr, otherNone:!s.otherBusy&&s.otherKw.trim().length>=2&&s.otherRows.length===0,
-      otherRows:(s.otherRows as CourseOption[]).filter(c=>!pickedElsewhere.has(c.code)).slice(0,30).map(c=>{const on=!!s.took[term+"|"+c.code], done=savedCodes.has(c.code);return {name:c.name,meta:`${c.code} · ${c.credits??3}학점${done?" · 저장됨":""}`,bg:on||done?"#F4F8FE":"#FFFFFF",fill:on||done?"#003C8F":"#FFFFFF",mark:on||done?"✓":"",go:()=>{if(!done)toggle(c);}};}),
+      otherRows:(s.otherRows as CourseOption[]).filter(c=>!pickedElsewhere.has(c.code)).slice(0,30).map(c=>{const on=!!s.took[term+"|"+c.code], done=savedCodes.has(c.code);return {name:c.name,meta:`${c.code} · ${c.credits??3}학점${c.category?" · "+c.category:""}${done?" · 저장됨":""}`,bg:on||done?"#F4F8FE":"#FFFFFF",fill:on||done?"#003C8F":"#FFFFFF",mark:on||done?"✓":"",go:()=>{if(!done)toggle(c);}};}),
       customName:s.customName,setCustomName:(e:React.ChangeEvent<HTMLInputElement>)=>this.setState({customName:e.target.value}),customCr:s.customCr,setCustomCr:(e:React.ChangeEvent<HTMLSelectElement>)=>this.setState({customCr:e.target.value}),
-      addCustom:()=>{const name=s.customName.trim();if(!name)return;const code="ETC"+Math.abs([...name].reduce((h,ch)=>(h*31+ch.charCodeAt(0))|0,7)).toString(36).toUpperCase().slice(0,8);const next={...s.took,[term+"|"+code]:{code,name,credits:Number(s.customCr),category:"일선",year:Math.floor(term/2)+1,semester:semOf} as CurriculumCourse};this.setState({took:next,customName:""});},
-      otherChosen:chosen.map(c=>({name:c.name,remove:()=>{const next={...s.took};delete next[term+"|"+c.code];this.setState({took:next});}})),
+      addCustom:()=>{const name=s.customName.trim();if(!name)return;const code="ETC"+Math.abs([...name].reduce((h,ch)=>(h*31+ch.charCodeAt(0))|0,7)).toString(36).toUpperCase().slice(0,8);const next={...s.took,[term+"|"+code]:{code,name,credits:Number(s.customCr),category:"일선",year:Math.floor(term/2)+1,semester:semOf,other:true} as CurriculumCourse};this.setState({took:next,customName:""});},
+      otherChosen:chosen.map(c=>({name:c.name,cat:c.category,setCat:(e:React.ChangeEvent<HTMLSelectElement>)=>{const key=term+"|"+c.code;this.setState({took:{...this.state.took,[key]:{...this.state.took[key],category:e.target.value}}});},remove:()=>{const next={...s.took};delete next[term+"|"+c.code];this.setState({took:next});}})),
     };
   }
   geVals(term:number,maxTerm:number,deptName:string){
