@@ -59,13 +59,13 @@ export function parseRoadmap(payload: unknown): RoadmapDetail {
       if (!block || !isRoadmapId(block.id) || ids.has(block.id) || typeof block.title !== "string" ||
         !["COURSE", "EXTRACURRICULAR", "ACADEMIC_SYSTEM", "EMPTY"].includes(block.blockType) ||
         !["COMPLETED", "IN_PROGRESS", "PLANNED"].includes(block.status) ||
-        (block.blockType === "COURSE" && typeof block.courseCode !== "string") ||
+        (block.blockType === "COURSE" && block.courseCode != null && typeof block.courseCode !== "string") ||
         (block.credits != null && (typeof block.credits !== "number" || !Number.isFinite(block.credits) || block.credits < 0))) {
         throw new Error("로드맵 블록 응답 형식이 올바르지 않아요.");
       }
       ids.add(block.id);
       plan[index].push({ id: block.id, name: block.title, blockType: block.blockType,
-        status: block.status, code: block.courseCode, category: block.category, credits: block.credits ?? null,
+        status: block.status, code: block.courseCode ?? undefined, category: block.category, credits: block.credits ?? null,
         trackLabel: typeof block.trackLabel === "string" ? block.trackLabel : null,
         reason: block.reason, note: block.note,
         programId: typeof block.programId === "string" ? block.programId : null, points: typeof block.points === "number" ? block.points : null });

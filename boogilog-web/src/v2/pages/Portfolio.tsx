@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
-import V2Header from "../V2Header";
+import V2Header, { liveMock } from "../V2Header";
 import { Go } from "../Go";
 import PortfolioLogic from "./Portfolio.logic";
 import PortfolioLiveLogic from "./Portfolio.live";
@@ -12,7 +12,7 @@ export default function PortfolioPage() {
   const v: any = useLogic(liveApi ? PortfolioLiveLogic : PortfolioLogic);
   return (
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>
-      <div className="no-print"><V2Header variant="user" active="포트폴리오" /></div>
+      <div className="no-print"><V2Header mock={liveMock()} variant="user" active="포트폴리오" /></div>
       <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "28px 24px 64px", display: "flex", flexDirection: "column", gap: "18px" }}>
         <div className="no-print" style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
           <h1 style={{ margin: "0", fontSize: "26px", fontWeight: "900" }}>포트폴리오</h1>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import V2Header from "../V2Header";
+import V2Header, { liveMock } from "../V2Header";
 import { Go } from "../Go";
 import { kindStyle, ui } from "../ui";
 import { addCompletion, deleteCompletion, errorMessage, getCompletions, listRoadmaps, updateBlockStatus } from "../api/studentApi";
@@ -94,7 +94,7 @@ export default function RecordLivePage() {
 
   return (
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>
-      <V2Header variant="user" active="" />
+      <V2Header mock={liveMock()} variant="user" active="" />
       <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "28px 24px 64px", display: "flex", flexDirection: "column", gap: "18px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
           <h1 style={{ margin: "0", fontSize: "26px", fontWeight: "900" }}>이수 입력</h1>
