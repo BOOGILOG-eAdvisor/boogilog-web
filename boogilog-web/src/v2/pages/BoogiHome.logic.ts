@@ -178,7 +178,7 @@ export default class BoogiHomeLogic extends ReadLogic {
             .catch((error)=>this.setApiState({questionError:error instanceof Error?error.message:'질문을 등록하지 못했습니다.'}));
           return;
         }
-        this.setState({mine:[{q:content,who:this.state.anon?'익명':'김한성',date:'방금',answered:false,waiting:true}].concat(this.state.mine),draft:'',questionError:null});
+        this.setState({mine:[{q:content,who:this.state.anon?'익명':'예시 학생',date:'방금',answered:false,waiting:true}].concat(this.state.mine),draft:'',questionError:null});
       },
       qCount: this.state.apiQuestions?.items.length ?? 3+this.state.mine.length,
       qs:this.state.apiQuestions?.items.map((question)=>({
@@ -186,7 +186,7 @@ export default class BoogiHomeLogic extends ReadLogic {
         answered:question.answered,waiting:!question.answered,a:question.answer
       })) ?? (apiEnabled?[]:this.state.mine.concat([
         {q:'3학년 1학기에 웹프레임워크1이랑 빅데이터프로그래밍 같이 들어도 괜찮을까요?',who:'익명',date:'12.20',answered:true,waiting:false,a:'같이 들었어요. 과제가 둘 다 프로젝트형이라 중간고사 주간만 조심하면 돼요.'},
-        {q:'현장실습은 언제 신청하셨어요?',who:'김한성',date:'12.14',answered:true,waiting:false,a:'3학년 겨울방학이요. 공고는 11월에 올라와서 그때 이력서 미리 준비했어요.'},
+        {q:'현장실습은 언제 신청하셨어요?',who:'예시 학생',date:'12.14',answered:true,waiting:false,a:'3학년 겨울방학이요. 공고는 11월에 올라와서 그때 이력서 미리 준비했어요.'},
         {q:'캡스톤 팀은 어떻게 구하셨어요?',who:'익명',date:'12.11',answered:true,waiting:false,a:'트랙 조합 게시판에서 구했어요. 웹·빅데이터 조합이 생각보다 적어서 금방 모였어요.'}
       ]))
     };

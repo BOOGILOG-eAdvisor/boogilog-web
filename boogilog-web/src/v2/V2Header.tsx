@@ -73,7 +73,9 @@ export default function V2Header({ variant = "user", mock, offline, active = "" 
     return ()=>{active=false;};
   },[variant,token,mock]);
   const unread = notificationsMock ? visibleNotifications.filter((n) => n.unread).length : apiUnreadCount ?? 0;
-  const displayName = token && liveApi ? getAuthDisplayName() || "사용자" : "김한성";
+  const displayName = token && liveApi ? getAuthDisplayName() || "사용자" : "둘러보기";
+  // 서버 모드에서 로그인 안 했으면 이름 대신 로그인 버튼
+  const shown = variant === "user" && liveApi && !token ? "guest" : variant;
   const saveLocalIds = (ids: string[]) => {
     sessionStorage.setItem(readNotificationsKey, ids.join(","));
     setLocalIds(ids);
@@ -109,7 +111,7 @@ export default function V2Header({ variant = "user", mock, offline, active = "" 
     <>
     <header style={{ background: "#FFFFFF", borderBottom: "1px solid #E5E9F0" }}>
       <div style={{ maxWidth: 1240, margin: "0 auto", padding: "0 24px", height: 72, display: "flex", alignItems: "center", gap: 32, flexWrap: "wrap" }}>
-        <Go href={variant === "user" ? "/v2" : "/v2/guest"} style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <Go href={shown === "user" ? "/v2" : "/v2/guest"} style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <img src="/images/hsu-logo.png" alt="한성대학교" style={{ height: 33, maxWidth: 180, objectFit: "contain" }} />
           <span style={{ width: 1, height: 22, background: "#D1D5DB" }} />
           <span style={{ fontSize: 13, fontWeight: 700, color: "#003C8F", letterSpacing: 1 }}>e-ADVISOR</span>
@@ -120,20 +122,20 @@ export default function V2Header({ variant = "user", mock, offline, active = "" 
         ) : (
           <nav style={{ display: "flex", gap: 28, flex: 1, justifyContent: "center", flexWrap: "wrap", fontSize: 15, fontWeight: 500, color: "#374151" }}>
             {NAV.map((n) => (
-              <Go key={n.to} href={variant === "guest" && n.login ? "/v2/login" : n.to} style={n.label === active ? { color: "#003C8F", fontWeight: 700 } : undefined}>
+              <Go key={n.to} href={shown === "guest" && n.login ? "/v2/login" : n.to} style={n.label === active ? { color: "#003C8F", fontWeight: 700 } : undefined}>
                 {n.label}
               </Go>
             ))}
           </nav>
         )}
 
-        {variant === "guest" && (
+        {shown === "guest" && (
           <Go href="/v2/login" style={{ background: "#003C8F", color: "#FFFFFF", fontSize: 14, fontWeight: 700, padding: "9px 18px", borderRadius: 10 }}>
             로그인
           </Go>
         )}
 
-        {variant === "user" && (
+        {shown === "user" && (
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             <details style={{ position: "relative" }}>
               <summary aria-label="알림" style={{ listStyle: "none", cursor: "pointer", position: "relative", width: 36, height: 36, borderRadius: 18, display: "flex", alignItems: "center", justifyContent: "center", background: "#F3F4F6" }}>
@@ -186,7 +188,7 @@ export default function V2Header({ variant = "user", mock, offline, active = "" 
         )}
       </div>
     </header>
-    {mock === undefined ? <MockNotice todo scope="본문" /> : mock && <MockNotice guest={guestPreview} />}
+    {mock === undefined ? (guestPreview ? <MockNotice guest /> : <MockNotice todo scope="본문" />) : mock && <MockNotice guest={guestPreview} />}
     {variant==="user" && fallback && !mock && <MockNotice scope="알림" guest={guestPreview} />}
     </>
   );

@@ -8,11 +8,11 @@ import { getMe } from "./../api/studentApi";
 import { charSrc } from "../ui";
 
 export default class ExploreLogic extends ReadLogic {
-  constructor(p){ super(p); this.state = { tr: '전체', sort: 'likes', q: '', apiLoading:liveApi&&!!getAuthToken() }; }
+  constructor(p){ super(p); this.state = { tr: '전체', sort: 'likes', q: '', apiLoading:liveApi }; }
   didMount(){
-    if (liveApi && getAuthToken()) {
+    if (liveApi) {
       return this.loadScreen(async()=>{
-        const [apiHomes,me]=await Promise.all([fetchMinihomes(undefined, "likes"),getMe().catch(()=>null)]);
+        const [apiHomes,me]=await Promise.all([fetchMinihomes(undefined, "likes"),getAuthToken()?getMe().catch(()=>null):Promise.resolve(null)]);
         const mine=apiHomes.find(h=>me&&h.userId===me.userId);
         return {apiHomes,myTags:mine?[mine.track1Name,mine.track2Name].filter(Boolean).map(n=>String(n).replace(/트랙$/,'')):[]};
       });
@@ -49,7 +49,7 @@ export default class ExploreLogic extends ReadLogic {
         badge:'',hasBadge:false
       };
     });
-    const hasLiveApi=apiEnabled&&!!getAuthToken();
+    const hasLiveApi=apiEnabled&&!!s.apiHomes;
     const source=hasLiveApi?(apiHomes??[]):H;
     let list=source.filter(h=>(s.tr==='전체'||h.tags.includes(s.tr))&&(!q||h.name.includes(q)||String(h.career||'').includes(q)||String(h.bio||'').includes(q)||h.track.includes(q)));
     list=list.slice().sort((a,b)=>s.sort==='likes'?(b.likes??b.fork)-(a.likes??a.fork):b.visit-a.visit);
