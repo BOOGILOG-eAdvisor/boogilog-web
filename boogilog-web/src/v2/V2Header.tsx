@@ -176,7 +176,7 @@ export default function V2Header({ variant = "user", mock, offline, active = "" 
                 <span style={{ fontSize: 10, color: "#9CA3AF" }}>▼</span>
               </summary>
               <div style={{ ...popup, top: 50, width: 180, borderRadius: 12, display: "flex", flexDirection: "column" }}>
-                <span style={{ padding: "12px 14px 8px", fontSize: 12, color: "#6B7280" }}>{liveApi && token ? "" : "목업 · 25학번 · 웹공학 · 빅데이터"}</span>
+                {liveApi && token ? <Go href="/v2/start" style={{ padding: "12px 14px 8px", fontSize: 12, color: "#003C8F" }}>학적 정보 수정</Go> : <span style={{ padding: "12px 14px 8px", fontSize: 12, color: "#6B7280" }}>목업 · 25학번 · 웹공학 · 빅데이터</span>}
                 <Go href="/v2/home" style={{ padding: "10px 14px", fontSize: 14, color: "#111827", borderTop: "1px solid #F0F2F5" }}>내 부기홈 보기</Go>
                 <Go href="/v2/home" style={{ padding: "10px 14px", fontSize: 14, color: "#111827", borderTop: "1px solid #F0F2F5" }}>설정</Go>
                 <Go href="/v2/login" onClick={clearAuthToken} style={{ padding: "10px 14px", fontSize: 14, color: "#B91C1C", borderTop: "1px solid #F0F2F5" }}>로그아웃</Go>
