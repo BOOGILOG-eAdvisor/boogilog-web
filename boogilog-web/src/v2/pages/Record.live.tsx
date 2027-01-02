@@ -15,6 +15,8 @@ import type { CourseOption } from "../../pages/academicPlan/roadmapApi";
 const MAIN_GRADES = ["A+", "A0", "B+", "B0", "C+", "P"], MORE_GRADES = ["C0", "D+", "D0", "F", "NP"];
 const POINT: Record<string, number> = { "A+": 4.5, A0: 4, "B+": 3.5, B0: 3, "C+": 2.5, C0: 2, "D+": 1.5, D0: 1, F: 0 };
 const failed = (grade: string) => grade === "F" || grade === "NP";
+/** C+ 이하(F·NP 포함)는 재수강할 수 있어요 */
+const canRetake = (grade?: string | null) => !!grade && ["C+", "C0", "C", "D+", "D0", "D", "F", "NP"].includes(grade.toUpperCase());
 const termOf = (r: { academicYear: number; semester: number }) => `${r.academicYear}-${r.semester}`;
 /** 성적을 넣을 수 있는 기록: 수강 중이거나, 이수했지만 성적이 비어 있는 과목. 이미 성적이 있으면 바꾸지 않아요. */
 const isOpen = (r: Completion) => r.status === "IN_PROGRESS" || (r.status === "COMPLETED" && !r.grade);
@@ -135,7 +137,7 @@ export default function RecordLivePage() {
               {isOpen(r) ? <div style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}>
                 {MAIN_GRADES.map(g => <button key={g} aria-pressed={grade === g} aria-label={`${r.name} ${g}`} disabled={busy} onClick={() => setGrades({ ...grades, [r.id]: g })} style={{ width: "42px", height: "36px", borderRadius: "8px", border: grade === g ? "1px solid #003C8F" : "1px solid #E5E9F0", background: grade === g ? "#003C8F" : "#FFFFFF", color: grade === g ? "#FFFFFF" : "#374151", fontSize: "13px", fontWeight: "700" }}>{g}</button>)}
                 <select aria-label={`${r.name} 다른 성적`} disabled={busy} value={MORE_GRADES.includes(grade) ? grade : ""} onChange={e => setGrades({ ...grades, [r.id]: e.target.value })} style={{ ...ui.input, height: "36px", padding: "0 6px", fontSize: "13px", borderRadius: "8px", ...(MORE_GRADES.includes(grade) ? { border: "1px solid #003C8F", color: "#003C8F" } : {}) }}><option value="">기타</option>{MORE_GRADES.map(g => <option key={g}>{g}</option>)}</select>
-              </div> : <span style={{ fontSize: "12px", fontWeight: "700", padding: "5px 10px", borderRadius: "10px", background: r.status === "FAILED" ? "#FCEDE2" : "#E3F4EE", color: r.status === "FAILED" ? "#9A3412" : "#0F7B6C" }}>{r.grade ?? "미이수"}</span>}
+              </div> : <span style={{ fontSize: "12px", fontWeight: "700", padding: "5px 10px", borderRadius: "10px", background: r.status === "FAILED" ? "#FCEDE2" : "#E3F4EE", color: r.status === "FAILED" ? "#9A3412" : "#0F7B6C" }}>{r.grade ?? "미이수"}{canRetake(r.grade) ? " · 재수강 가능" : ""}</span>}
               <button aria-label={`${r.name} 삭제`} disabled={busy} onClick={() => remove(r)} style={{ width: "36px", height: "36px", borderRadius: "18px", border: "1px solid #E5E9F0", background: "#FFFFFF", color: "#6B7280", fontSize: "18px", lineHeight: "1" }}>×</button>
             </div>;
           })}

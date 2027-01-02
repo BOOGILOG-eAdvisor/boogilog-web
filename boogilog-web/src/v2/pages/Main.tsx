@@ -3,6 +3,9 @@ import SourceNote from "../SourceNote";
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
 import { useMyAvatar } from "../myAvatar";
+import { useEffect, useState } from "react";
+import { fetchEnrollment } from "../api/v2Api";
+import { getAuthToken, liveApi } from "../../pages/auth/authApi";
 import V2Header from "../V2Header";
 import { Go } from "../Go";
 import MainLogic from "./Main.logic";
@@ -10,6 +13,8 @@ import MainLogic from "./Main.logic";
 export default function MainPage() {
   const v: any = useLogic(MainLogic);
   const av = useMyAvatar();
+  const [enroll, setEnroll] = useState<string | null>(null);
+  useEffect(() => { if (liveApi && getAuthToken()) void fetchEnrollment().then(e => setEnroll(e?.status ?? null)); }, []);
   if (v.apiLoading || v.apiError) return (
     <>
       <V2Header mock={false} />
@@ -20,6 +25,12 @@ export default function MainPage() {
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>
       <V2Header mock={v.mockData} offline={v.offline} variant="user" active="" />
       <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "28px 24px 64px", display: "flex", flexDirection: "column", gap: "24px" }}>
+        {enroll && enroll !== "ENROLLED" && <div style={{ display: "flex", alignItems: "center", gap: "10px", background: enroll === "LEAVE" ? "#FFF7E0" : "#E3F4EE", borderRadius: "14px", padding: "12px 16px", fontSize: "14px" }}>
+          <b>{enroll === "LEAVE" ? "휴학 중" : "졸업"}</b>
+          <span style={{ color: "#374151" }}>{enroll === "LEAVE" ? "이번 학기는 수강 중 과목 없이 계산해요 · 복학 학기 로드맵을 미리 세워 두세요" : "졸업 요건 결과와 포트폴리오를 정리해 두세요"}</span>
+          <span style={{ flex: "1" }}></span>
+          <Go href={enroll === "LEAVE" ? "/v2/roadmap" : "/v2/portfolio"} style={{ fontWeight: 700, color: "#003C8F" }}>{enroll === "LEAVE" ? "로드맵 보기" : "포트폴리오"}</Go>
+        </div>}
         <section aria-label="부기 알림" style={{ background: v.slide.bg, borderRadius: "20px", padding: "36px 64px 28px 40px", display: "flex", gap: "24px", alignItems: "center", flexWrap: "wrap", position: "relative" }}>
           {v.rank !== "1 / 1" && <button onClick={v.next} aria-label="다음 추천" style={{ position: "absolute", right: "14px", top: "50%", transform: "translateY(-50%)", width: "40px", height: "40px", borderRadius: "20px", border: "1px solid #C9D6EA", background: "rgba(255,255,255,.9)", color: "#003C8F", fontSize: "22px", fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 0 3px 2px" }}>›</button>}
           <div style={{ flex: "999 1 520px", minWidth: "0", display: "flex", flexDirection: "column", gap: "14px" }}>
