@@ -20,7 +20,16 @@ const terms = ["1-1","1-2","2-1","2-2","3-1","3-2","4-1","4-2"];
 const now=new Date();
 const academicYear=now.getMonth()<2?now.getFullYear()-1:now.getFullYear();
 const academicSemester=now.getMonth()>=2&&now.getMonth()<8?1:2;
-const keywords = ["웹","서버","앱","데이터","AI","디자인","게임","보안","경영","통계"];
+const KEYWORD_SETS: [RegExp, string[]][] = [
+  [/영상|엔터|애니|미디어|콘텐츠|문학|문화/, ["영상","연출","편집","촬영","방송","애니메이션","게임","콘텐츠 기획","음향","광고","웹툰","글쓰기"]],
+  [/패션|뷰티|인테리어|VMD|전시|시각|디자인/, ["패션","뷰티","그래픽","브랜딩","UX/UI","공간","전시","영상","일러스트","마케팅","스타일링","3D"]],
+  [/경영|회계|재무|경제|금융|투자|비즈니스|컨설팅|호텔|외식|창업|벤처|마케팅/, ["경영","회계","금융","투자","마케팅","데이터 분석","창업","컨설팅","서비스","무역","인사","호텔·외식"]],
+  [/행정|법|정책|부동산|도시|교통|언어|교육/, ["공공","법","정책","부동산","도시","교통","교육","언어","국제","행정","연구","상담"]],
+  [/전자|반도체|기계|로봇|산업|모빌리티/, ["전자","반도체","기계","로봇","자동차","생산","품질","데이터","AI","임베디드","설계","공정"]],
+];
+const IT_KEYWORDS = ["웹","서버","앱","데이터","AI","디자인","게임","보안","경영","통계"];
+/** 고른 학과에 맞는 관심 분야 버튼 (모르는 학과면 IT) */
+const keywordsFor = (name: string) => (/컴퓨터|소프트웨어|SW|AI|보안|ICT|데이터|웹|모바일|가상현실/.test(name) ? IT_KEYWORDS : KEYWORD_SETS.find(([re]) => re.test(name))?.[1]) ?? IT_KEYWORDS;
 /** 학번 앞자리로 입학 연도: 2023xxxx → 2023, 23xxxxx → 2023 */
 const yearFromSid=(sid:string)=>{const d=sid.replace(/\D/g,"");if(/^20\d{2}/.test(d)&&d.length>=8)return Number(d.slice(0,4));if(d.length>=2){const y=2000+Number(d.slice(0,2));return y>=2010&&y<=2030?y:0;}return 0;};
 const COLLEGES=["크리에이티브인문예술대학","미래융합사회과학대학","디자인대학","IT공과대학","창의융합대학","글로벌인재대학","미래플러스대학"];
@@ -209,11 +218,11 @@ export default class FirstLoginLiveLogic extends DCLogic {
       t2Id:s.t2,t2Opts:[{id:"",name:"미선택"},...trackOptions.filter(o=>o.id!==s.t1)],setT2:(e:React.ChangeEvent<HTMLSelectElement>)=>this.setState({t2:e.target.value,took:{}}),
       sugChips:(s.suggestions as string[]).map(c=>chip(c,s.car===c,()=>this.setState({car:s.car===c?"":c}))),
       genders:["남","여"].map((label,i)=>chip(label,s.ch===i,()=>{this.setState({ch:i});if(s.profile){const profile={...s.profile,avatarKey:i?"FEMALE":"MALE"};void saveProfile(profile).then(()=>{this.setState({profile});refreshMyAvatar();}).catch(e=>this.setState({error:errorMessage(e)}));}})),charImg:s.ch?"/v2/char_female.png":"/v2/char_male.png",
-      ints:keywords.map(k=>chip(k,s.ints.includes(k),()=>toggle(k))),kw:keywords.map(k=>chip(k,s.ints.includes(k),()=>toggle(k))),
+      ints:keywordsFor(unitName(s.dept)+' '+unitName(s.t1)).map(k=>chip(k,s.ints.includes(k),()=>toggle(k))),kw:keywordsFor(unitName(s.dept)+' '+unitName(s.t1)).map(k=>chip(k,s.ints.includes(k),()=>toggle(k))),
       careers:(()=>{const kw=s.car.trim().replace(/\s/g,"");const top=new Set(popular.map(p=>p.career));const list=kw&&!careerNames.includes(s.car)?careerNames.filter(c=>c.replace(/\s/g,"").includes(kw)):careerNames.slice().sort((a,b)=>Number(top.has(b))-Number(top.has(a)));return (s.moreCareers?list:list.slice(0,40)).map(c=>chip(c,s.car===c,()=>this.setState({car:s.car===c?"":c})));})(),
       careerMore:!s.moreCareers&&careerNames.length>40&&!(s.car.trim()&&!careerNames.includes(s.car)),careerCount:careerNames.length,showMoreCareers:()=>this.setState({moreCareers:true}),
       hol:([["R","현실형"],["I","탐구형"],["A","예술형"],["S","사회형"],["E","진취형"],["C","관습형"]] as const).map(([k,l])=>chip(l+" "+k,s.hol.includes(k),()=>{const h=s.hol.includes(k)?s.hol.filter((x:string)=>x!==k):s.hol.length>=2?s.hol:[...s.hol,k];this.setState({hol:h});})), careerText:s.car,setCareerText:(e:React.ChangeEvent<HTMLInputElement>)=>this.setState({car:e.target.value}),
-      suggest:()=>void this.run(async()=>{if(!s.ints.length)throw new Error("관심 분야를 먼저 골라 주세요.");const res=await suggestCareers(this.input,this.controller!.signal);if(!res.length)throw new Error("추천할 진로를 찾지 못했어요. 관심 분야를 더 골라 보세요.");this.setState({suggestions:res.map(x=>x.career),sugWhy:Object.fromEntries(res.map(x=>[x.career,x.reason]))});}),
+      suggest:()=>void this.run(async()=>{if(!s.ints.length)throw new Error("관심 분야를 먼저 골라 주세요.");const res=await suggestCareers(this.input,this.controller!.signal);if(!res.length)throw new Error("추천할 진로를 못 찾았어요. 관심 분야를 바꿔 보거나 희망 진로를 직접 적어 주세요.");this.setState({suggestions:res.map(x=>x.career),sugWhy:Object.fromEntries(res.map(x=>[x.career,x.reason]))});}),
       sugReasons:s.suggestions.length>0,sugList:(s.suggestions as string[]).map(c=>({c,why:(s.sugWhy||{})[c]||""})),sugAi:Object.values(s.sugWhy||{}).some((w:unknown)=>String(w).startsWith("AI 추천")),
       popCareers:[...popular].sort((a,b)=>b.count-a.count).map(p=>({n:p.career,w:(total?Math.round(p.count/total*100):0)+"%",go:()=>this.setState({car:s.car===p.career?"":p.career}),border:s.car===p.career?"2px solid #2C82C9":"1px solid #E5E9F0"})),
       compare:()=>{this.saveDraft();this.props.navigate?.("/v2/track");},
