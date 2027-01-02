@@ -2,7 +2,7 @@
 // @ts-nocheck
 // 시안 화면 로직 (가짜 데이터). API 연결 시 renderVals 안의 데이터를 API 응답으로 바꾸면 돼요.
 import { stripImages } from "../postImages";
-import { spotifyEmbed } from "../spotify";
+import { bgmKind } from "../bgm";
 import { readTogether } from "../api/client";
 import { ReadLogic } from "../api/ReadLogic";
 import {
@@ -280,11 +280,20 @@ export default class MyRoomLogic extends ReadLogic {
           .catch((error)=>this.setState({play:false,introError:error instanceof Error?error.message:'이 URL은 오디오로 재생할 수 없습니다.'}));
       }, playIcon:s.play?'❚❚':'▶', playLabel:s.play?'일시정지':'재생',
       song:{t:s.bgmTitle||s.introData?.bgmTitle||(m?'BGM 미설정':'공부할 때 듣는 플레이리스트'),a:s.bgmUrl||s.introData?.bgmUrl||'BGM을 설정해 주세요'},
-      songUrl:s.introData?.bgmUrl||s.bgmUrl||null,songEmbed:!!spotifyEmbed(s.introData?.bgmUrl||s.bgmUrl),
+      songUrl:s.introData?.bgmUrl||s.bgmUrl||null,songEmbed:!!bgmKind(s.introData?.bgmUrl||s.bgmUrl),
       bgmEditing:s.bgmEditing,bgmTitle:s.bgmTitle,bgmUrl:s.bgmUrl,
       setBgmTitle:(e)=>this.setState({bgmTitle:e.target.value}),
       setBgmUrl:(e)=>this.setState({bgmUrl:e.target.value}),
       editBgm:()=>this.setState({bgmEditing:!s.bgmEditing,bgmTitle:s.introData?.bgmTitle||s.bgmTitle,bgmUrl:s.introData?.bgmUrl||s.bgmUrl}),
+      bgmBusy:!!s.bgmBusy,
+      saveBgmWith:(title,url)=>{
+        if(apiEnabled&&getAuthToken()){
+          this.setState({bgmBusy:true});
+          saveHomeIntro({bgmTitle:title,bgmUrl:url})
+            .then((introData)=>this.setApiState({introData,bgmTitle:title,bgmUrl:url,bgmEditing:false,bgmBusy:false,introError:null}))
+            .catch((error)=>this.setApiState({bgmBusy:false,introError:error instanceof Error?error.message:'BGM 설정을 저장하지 못했습니다.'}));
+        }else this.setState({introData:{...s.introData,bgmTitle:title,bgmUrl:url},bgmEditing:false});
+      },
       saveBgm:()=>{
         if(apiEnabled&&getAuthToken()){
           saveHomeIntro({bgmTitle:s.bgmTitle,bgmUrl:s.bgmUrl})

@@ -206,7 +206,7 @@ export default class FirstLoginLiveLogic extends DCLogic {
       t1Id:s.t1,t1Opts:[{id:"",name:"선택"},...trackOptions],setT1:(e:React.ChangeEvent<HTMLSelectElement>)=>this.setState({t1:e.target.value,t2:s.t2===e.target.value?"":s.t2,took:{}}),
       t2Id:s.t2,t2Opts:[{id:"",name:"미선택"},...trackOptions.filter(o=>o.id!==s.t1)],setT2:(e:React.ChangeEvent<HTMLSelectElement>)=>this.setState({t2:e.target.value,took:{}}),
       sugChips:(s.suggestions as string[]).map(c=>chip(c,s.car===c,()=>this.setState({car:s.car===c?"":c}))),
-      genders:["남","여"].map((label,i)=>chip(label,s.ch===i,()=>this.setState({ch:i}))),charImg:s.ch?"/v2/char_female.png":"/v2/char_male.png",
+      genders:["남","여"].map((label,i)=>chip(label,s.ch===i,()=>{this.setState({ch:i});if(s.profile){const profile={...s.profile,avatarKey:i?"FEMALE":"MALE"};void saveProfile(profile).then(()=>{this.setState({profile});refreshMyAvatar();}).catch(e=>this.setState({error:errorMessage(e)}));}})),charImg:s.ch?"/v2/char_female.png":"/v2/char_male.png",
       ints:keywords.map(k=>chip(k,s.ints.includes(k),()=>toggle(k))),kw:keywords.map(k=>chip(k,s.ints.includes(k),()=>toggle(k))),
       careers:(()=>{const kw=s.car.trim().replace(/\s/g,"");const top=new Set(popular.map(p=>p.career));const list=kw&&!careerNames.includes(s.car)?careerNames.filter(c=>c.replace(/\s/g,"").includes(kw)):careerNames.slice().sort((a,b)=>Number(top.has(b))-Number(top.has(a)));return (s.moreCareers?list:list.slice(0,40)).map(c=>chip(c,s.car===c,()=>this.setState({car:s.car===c?"":c})));})(),
       careerMore:!s.moreCareers&&careerNames.length>40&&!(s.car.trim()&&!careerNames.includes(s.car)),careerCount:careerNames.length,showMoreCareers:()=>this.setState({moreCareers:true}),

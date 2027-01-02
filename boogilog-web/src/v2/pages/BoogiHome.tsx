@@ -4,7 +4,7 @@ import { Fragment } from "react";
 import { useLogic } from "../runtime";
 import { useNavigate } from "react-router-dom";
 import V2Header from "../V2Header";
-import SpotifyPlayer from "../SpotifyPlayer";
+import BgmPlayer from "../BgmPlayer";
 import { Go } from "../Go";
 import BoogiHomeLogic from "./BoogiHome.logic";
 import Room3D from "../room3d/Room3D";
@@ -80,7 +80,7 @@ export default function BoogiHomePage() {
                   ))}
                 </div>
               </div>
-              {v.songEmbed ? <SpotifyPlayer url={v.songUrl} title={v.song.t} /> : <div style={{ display: "flex", alignItems: "center", gap: "10px", background: "#111827", borderRadius: "12px", padding: "9px 12px" }}>
+              {v.songEmbed ? <BgmPlayer url={v.songUrl} title={v.song.t} /> : <div style={{ display: "flex", alignItems: "center", gap: "10px", background: "#111827", borderRadius: "12px", padding: "9px 12px" }}>
                 <button onClick={v.togglePlay} aria-label={v.playLabel} style={{ width: "30px", height: "30px", borderRadius: "15px", border: "none", background: "#1ED760", color: "#111827", fontSize: "12px", fontWeight: "900", padding: "0" }}>{v.playIcon}</button>
                 <span style={{ flex: "1", minWidth: "0", display: "flex", flexDirection: "column" }}>
                   <b style={{ fontSize: "12px", color: "#FFFFFF", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{v.song.t}</b>

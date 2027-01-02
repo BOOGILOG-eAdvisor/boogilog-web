@@ -2,7 +2,7 @@
 // @ts-nocheck
 // 시안 화면 로직 (가짜 데이터). API 연결 시 renderVals 안의 데이터를 API 응답으로 바꾸면 돼요.
 import { stripImages } from "../postImages";
-import { spotifyEmbed } from "../spotify";
+import { bgmKind } from "../bgm";
 import { readTogether } from "../api/client";
 import { ReadLogic } from "../api/ReadLogic";
 import { fetchUnits } from "../../pages/academicPlan/advisingApi";
@@ -151,7 +151,7 @@ export default class BoogiHomeLogic extends ReadLogic {
         {t:[m.owner.classOf,[m.owner.track1,m.owner.track2].filter(Boolean).map(tn).join(' · ')].filter(Boolean).join(' · '),size:'13px',weight:400,color:'#4B5563'},
         {t:m.owner.bio||'',size:'13px',weight:400,color:'#374151'}
       ].filter((line)=>line.t) : [{t:'이도윤 · 백엔드 개발자',size:'15px',weight:900,color:'#111827'}],
-      togglePlay:()=>this.setState({play:!this.state.play}), playIcon:this.state.play?'❚❚':'▶', playLabel:this.state.play?'일시정지':'재생',       song:{t:m?.owner?.bgmTitle||(m?'BGM 미설정':'출근길 플레이리스트'),a:spotifyEmbed(m?.owner?.bgmUrl)?'Spotify':(m?.owner?.bgmUrl||(m?'':'Spotify · 이도윤'))},songUrl:m?.owner?.bgmUrl||null,songEmbed:!!spotifyEmbed(m?.owner?.bgmUrl),
+      togglePlay:()=>this.setState({play:!this.state.play}), playIcon:this.state.play?'❚❚':'▶', playLabel:this.state.play?'일시정지':'재생',       song:{t:m?.owner?.bgmTitle||(m?'BGM 미설정':'출근길 플레이리스트'),a:bgmKind(m?.owner?.bgmUrl)?'':(m?.owner?.bgmUrl||(m?'':'Spotify · 이도윤'))},songUrl:m?.owner?.bgmUrl||null,songEmbed:!!bgmKind(m?.owner?.bgmUrl),
       goals:m?m.goals.map((goal)=>({
         t:goal.title,d:goal.done?'달성':goal.dDay==null?'날짜 없음':goal.dDay<0?`D+${-goal.dDay}`:`D-${goal.dDay}`,
         dBg:goal.done?'#E3F4EE':'#EEF3FB',dFg:goal.done?'#0F7B6C':'#003C8F',w:`${goal.progress}%`,p:`${goal.progress}%`

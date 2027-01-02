@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { call, headers } from "./api/client";
+import { readPref } from "./api/v2Api";
 import { apiBaseUrl, getAuthToken, getAuthUserId, liveApi } from "../pages/auth/authApi";
 import { charSrc } from "./ui";
 import { uploadImage } from "./postImages";
@@ -24,7 +25,7 @@ export function photoSrc(url?: string | null) {
 async function load(): Promise<MyAvatar> {
   const [profile, photo] = await Promise.all([
     call<{ avatarKey?: string | null }>("/me/profile", { headers: headers() }).catch(() => null),
-    call<{ url?: string } | null>("/me/prefs/avatar-photo", { headers: headers(), cache: "no-store" }).catch(() => null),
+    readPref<{ url?: string }>("avatar-photo"),
   ]);
   const a = { key: profile?.avatarKey ?? null, photo: photo && typeof photo === "object" && photo.url ? photo.url : null };
   keep(a);

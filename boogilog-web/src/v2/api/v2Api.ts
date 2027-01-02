@@ -478,11 +478,8 @@ export async function saveRoomThumb(dataUrl: string) {
 export type Enrollment = "ENROLLED" | "LEAVE" | "GRADUATED";
 export type EnrollmentInfo = { status: Enrollment; returnTerm?: string };
 export async function fetchEnrollment(userId?: number | null): Promise<EnrollmentInfo | null> {
-  const path = userId == null ? "/me/prefs/enrollment" : `/users/${userId}/prefs/enrollment`;
-  try {
-    const v = await call<EnrollmentInfo | null>(path, { headers: headers(), cache: "no-store" });
-    return v && typeof v === "object" && "status" in v ? v : null;
-  } catch { return null; }
+  const v = await readPref<EnrollmentInfo>("enrollment", userId);
+  return v && typeof v === "object" && "status" in v ? v : null;
 }
 export async function saveEnrollment(info: EnrollmentInfo) {
   await call<void>("/me/prefs/enrollment", { method: "PUT", headers: headers(true), body: JSON.stringify(info) });
@@ -515,4 +512,12 @@ export function fetchUserRoadmap(userId: number) {
 export type ForkResult = { forkId: number; roadmapId: number; sourceRoadmapId: number; changes: unknown[]; warnings: string[] };
 export function forkRoadmap(roadmapId: number, body: { title?: string; fromYear?: number } = {}) {
   return call<ForkResult>(`/roadmaps/${roadmapId}/fork`, { method: "POST", headers: headers(true), body: JSON.stringify(body) });
+}
+
+/** 설정 값 읽기. 서버가 JSON 을 글자(text/plain)로 줄 때도 객체로 바꿔 준다 */
+export async function readPref<T>(key: string, userId?: number | null): Promise<T | null> {
+  const path = userId == null ? `/me/prefs/${key}` : `/users/${userId}/prefs/${key}`;
+  const v = await call<unknown>(path, { headers: headers(), cache: "no-store" }).catch(() => null);
+  if (typeof v === "string") { try { return JSON.parse(v) as T; } catch { return null; } }
+  return (v ?? null) as T | null;
 }
