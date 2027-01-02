@@ -50,11 +50,9 @@ export default function FirstLoginPage() {
                     <input readOnly={v.live} value={v.name} onChange={v.setName} style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "11px 12px", fontFamily: "inherit", fontSize: "14px", fontWeight: "400" }} />
                   </label>
                   <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", fontWeight: "700" }}>학번
-                    <input value={v.sid} onChange={v.setSid} style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "11px 12px", fontFamily: "inherit", fontSize: "14px", fontWeight: "400" }} />
+                    <input value={v.sid} onChange={v.setSid} inputMode="numeric" style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "11px 12px", fontFamily: "inherit", fontSize: "14px", fontWeight: "400" }} />
+                    {v.sidYear && <span style={{ fontSize: "12px", fontWeight: "400", color: "#6B7280" }}>{v.sidYear}</span>}
                   </label>
-                  {v.live && <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", fontWeight: "700" }}>입학 연도
-                    <input type="number" min={2015} max={2030} value={v.admissionYear} onChange={v.setYear} style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "11px 12px", fontFamily: "inherit", fontSize: "14px", fontWeight: "400" }} />
-                  </label>}
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                   <b style={{ fontSize: "14px" }}>학부·학과</b>
@@ -245,7 +243,12 @@ export default function FirstLoginPage() {
               <input aria-label="다른 과목 검색" value={v.otherKw} onChange={v.setOtherKw} placeholder="과목명 또는 과목코드 (2글자 이상)" style={{ ...ui.input, maxWidth: "320px" }} />
               {v.otherErr && <span role="alert" style={{ fontSize: "12px", color: "#B91C1C" }}>{v.otherErr}</span>}
               {v.otherBusy && <span style={{ fontSize: "12px", color: "#6B7280" }}>찾는 중…</span>}
-              {v.otherNone && <span style={{ fontSize: "12px", color: "#6B7280" }}>검색 결과 없음</span>}
+              {v.otherNone && <span style={{ fontSize: "12px", color: "#6B7280" }}>검색 결과 없음 · 아래에 직접 넣기</span>}
+              <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
+                <input aria-label="목록에 없는 과목 이름" value={v.customName} onChange={v.setCustomName} placeholder="목록에 없는 과목 이름" style={{ ...ui.input, flex: "1 1 200px", maxWidth: "260px" }} />
+                <select aria-label="학점" value={v.customCr} onChange={v.setCustomCr} style={ui.input}>{["1","2","3","4"].map(c => <option key={c} value={c}>{c}학점</option>)}</select>
+                <button onClick={v.addCustom} disabled={!v.customName?.trim()} style={ui.outline}>직접 넣기</button>
+              </div>
               {(v.otherRows ?? []).length > 0 && <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "8px", maxHeight: "260px", overflowY: "auto" }}>
                 {(v.otherRows ?? []).map((c: any, i_c: number) => (
                   <button key={i_c} onClick={c.go} style={{ display: "flex", gap: "10px", alignItems: "center", textAlign: "left", border: "1px solid #E5E9F0", background: c.bg, borderRadius: "10px", padding: "9px 12px" }}>

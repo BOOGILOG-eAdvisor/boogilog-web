@@ -19,6 +19,8 @@ const now=new Date();
 const academicYear=now.getMonth()<2?now.getFullYear()-1:now.getFullYear();
 const academicSemester=now.getMonth()>=2&&now.getMonth()<8?1:2;
 const keywords = ["웹","서버","앱","데이터","AI","디자인","게임","보안","경영","통계"];
+/** 학번 앞자리로 입학 연도: 2023xxxx → 2023, 23xxxxx → 2023 */
+const yearFromSid=(sid:string)=>{const d=sid.replace(/\D/g,"");if(/^20\d{2}/.test(d)&&d.length>=8)return Number(d.slice(0,4));if(d.length>=2){const y=2000+Number(d.slice(0,2));return y>=2010&&y<=2030?y:0;}return 0;};
 const COLLEGES=["크리에이티브인문예술대학","미래융합사회과학대학","디자인대학","IT공과대학","창의융합대학","글로벌인재대학","미래플러스대학"];
 /** 예술학부 전공은 "예술학부 동양화전공"처럼 */
 const deptLabel=(u:Unit)=>/전공/.test(u.type??"")&&u.department?`${u.department} ${u.name}`:u.name;
@@ -28,7 +30,7 @@ export default class FirstLoginLiveLogic extends DCLogic {
   controller?: AbortController;
   constructor(p: Record<string, unknown>) {
     super(p);
-    this.state = { g:1,step:0,name:"",sid:"",admissionYear:String(thisSchoolYear()),dept:"",t1:"",t2:"",ch:0,ints:[] as string[],car:"",sem:0,took:{} as Record<string,CurriculumCourse>,units:[] as Unit[],catalog:[] as CurriculumCourse[],savedCourses:[] as Completion[],careers:[] as string[],popular:[] as PopularCareer[],suggestions:[] as string[],choices:[] as Choice[],pick:0,loading:true,busy:false,error:"",profile:null as Profile|null,privacy:null as Privacy|null,geAll:[] as GeCourse[],geTab:"REQUIRED",geKw:"",geErr:"",hol:[] as string[],moreCareers:false,otherKw:"",otherRows:[] as CourseOption[],otherBusy:false,otherErr:"" };
+    this.state = { g:1,step:0,name:"",sid:"",admissionYear:String(thisSchoolYear()),dept:"",t1:"",t2:"",ch:0,ints:[] as string[],car:"",sem:0,took:{} as Record<string,CurriculumCourse>,units:[] as Unit[],catalog:[] as CurriculumCourse[],savedCourses:[] as Completion[],careers:[] as string[],popular:[] as PopularCareer[],suggestions:[] as string[],choices:[] as Choice[],pick:0,loading:true,busy:false,error:"",profile:null as Profile|null,privacy:null as Privacy|null,geAll:[] as GeCourse[],geTab:"REQUIRED",geKw:"",geErr:"",hol:[] as string[],moreCareers:false,otherKw:"",otherRows:[] as CourseOption[],otherBusy:false,otherErr:"",customName:"",customCr:"3" };
   }
   didMount() {
     this.controller=new AbortController();
@@ -106,7 +108,7 @@ export default class FirstLoginLiveLogic extends DCLogic {
     await this.run(async()=>{
       const s=this.state, upper=s.g>1;
       if(s.step===0){
-        if(!s.sid.trim()||!s.dept||!Number.isInteger(Number(s.admissionYear))||Number(s.admissionYear)<2015||Number(s.admissionYear)>2030)throw new Error("학번, 입학 연도, 입학 학과를 확인하세요.");
+        if(!s.sid.trim()||!s.dept||!Number.isInteger(Number(s.admissionYear))||Number(s.admissionYear)<2015||Number(s.admissionYear)>2030)throw new Error("학번과 입학 학과를 확인하세요.");
         if(upper&&(!s.t1||s.t1===s.t2))throw new Error("1트랙을 선택하고 2트랙은 서로 다르게 선택하세요.");
         await this.loadCatalog();
       }else if(s.step===1){await this.loadCareers();}
@@ -142,6 +144,8 @@ export default class FirstLoginLiveLogic extends DCLogic {
       otherShow:term<=maxTerm, otherKw:s.otherKw, setOtherKw:(e:React.ChangeEvent<HTMLInputElement>)=>this.searchOther(e.target.value),
       otherBusy:s.otherBusy, otherErr:s.otherErr, otherNone:!s.otherBusy&&s.otherKw.trim().length>=2&&s.otherRows.length===0,
       otherRows:(s.otherRows as CourseOption[]).filter(c=>!pickedElsewhere.has(c.code)).slice(0,30).map(c=>{const on=!!s.took[term+"|"+c.code], done=savedCodes.has(c.code);return {name:c.name,meta:`${c.code} · ${c.credits??3}학점${done?" · 저장됨":""}`,bg:on||done?"#F4F8FE":"#FFFFFF",fill:on||done?"#003C8F":"#FFFFFF",mark:on||done?"✓":"",go:()=>{if(!done)toggle(c);}};}),
+      customName:s.customName,setCustomName:(e:React.ChangeEvent<HTMLInputElement>)=>this.setState({customName:e.target.value}),customCr:s.customCr,setCustomCr:(e:React.ChangeEvent<HTMLSelectElement>)=>this.setState({customCr:e.target.value}),
+      addCustom:()=>{const name=s.customName.trim();if(!name)return;const code="ETC"+Math.abs([...name].reduce((h,ch)=>(h*31+ch.charCodeAt(0))|0,7)).toString(36).toUpperCase().slice(0,8);const next={...s.took,[term+"|"+code]:{code,name,credits:Number(s.customCr),category:"일선",year:Math.floor(term/2)+1,semester:semOf} as CurriculumCourse};this.setState({took:next,customName:""});},
       otherChosen:chosen.map(c=>({name:c.name,remove:()=>{const next={...s.took};delete next[term+"|"+c.code];this.setState({took:next});}})),
     };
   }
@@ -183,7 +187,7 @@ export default class FirstLoginLiveLogic extends DCLogic {
       live:true, ...s, upper, gradeLabel:s.g+"학년",stepNo:s.step+1,stepTotal:labels.length,steps:labels.map((label,i)=>({label,n:i+1,bar:i<=s.step?"#003C8F":"#E5E9F0",fg:i===s.step?"#111827":"#6B7280",w:i===s.step?700:500})),
       isInfo:kind==="info",isCourses:kind==="courses",isInterest:kind==="interest",isRec:kind==="rec",isCareer:kind==="career",isDone:kind==="done",hasTrack:upper,noTrack:!upper,
       grades:[1,2,3,4].map(g=>chip(g+"학년",g===s.g,()=>this.setState({g,sem:0,took:{},...(s.profile?{}:{admissionYear:String(thisSchoolYear()-g+1)})}))),
-      setSid:(e:React.ChangeEvent<HTMLInputElement>)=>this.setState({sid:e.target.value}),setYear:(e:React.ChangeEvent<HTMLInputElement>)=>this.setState({admissionYear:e.target.value}),setName:()=>{},
+      setSid:(e:React.ChangeEvent<HTMLInputElement>)=>{const sid=e.target.value.replace(/\s/g,"");const y=yearFromSid(sid);this.setState(y?{sid,admissionYear:String(y)}:{sid});},sidYear:yearFromSid(s.sid)?`${yearFromSid(s.sid)}년 입학`:"",setYear:(e:React.ChangeEvent<HTMLInputElement>)=>this.setState({admissionYear:e.target.value}),setName:()=>{},
       depts:departments.map(u=>chip(deptLabel(u),s.dept===u.unitId,()=>this.setState({dept:u.unitId,took:{}}))),
       deptGroups:COLLEGES.concat([...new Set(departments.map(u=>u.college??"기타"))].filter(c=>!COLLEGES.includes(c))).map(college=>({college,chips:departments.filter(u=>(u.college??"기타")===college).sort((a,b)=>deptLabel(a).localeCompare(deptLabel(b),"ko")).map(u=>chip(deptLabel(u),s.dept===u.unitId,()=>this.setState({dept:u.unitId,took:{}})))})).filter(g=>g.chips.length>0),
       t1Id:s.t1,t1Opts:[{id:"",name:"선택"},...trackOptions],setT1:(e:React.ChangeEvent<HTMLSelectElement>)=>this.setState({t1:e.target.value,t2:s.t2===e.target.value?"":s.t2,took:{}}),
