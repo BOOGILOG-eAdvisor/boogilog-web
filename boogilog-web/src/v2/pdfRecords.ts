@@ -5,9 +5,9 @@
  */
 export type PdfItem = { x: number; y: number; w: number; s: string };
 export type GradeRow = { year: number; semester: number; category: string; name: string; credits: number; grade: string };
-export type GradeReport = { studentNumber: string | null; grade: number | null; status: string | null; rows: GradeRow[]; totalCredits: number | null };
+export type GradeReport = { studentNumber: string | null; grade: number | null; status: string | null; deptName: string | null; rows: GradeRow[]; totalCredits: number | null };
 export type ExtraRow = { year: number; semester: number; type: string; name: string; points: number; end: string };
-export type ExtraReport = { studentNumber: string | null; grade: number | null; rows: ExtraRow[]; total: number | null };
+export type ExtraReport = { studentNumber: string | null; grade: number | null; deptName: string | null; trackName: string | null; rows: ExtraRow[]; total: number | null };
 
 const CAT = /^[가-힣]{1,4}$/;
 const GRADE = /^(A\+|A0|A|B\+|B0|B|C\+|C0|C|D\+|D0|D|F|P|NP|S|U)$/;
@@ -40,15 +40,15 @@ export function rows(items: PdfItem[], xMin = -1, xMax = 1e9): Row[] {
 const line = (r: Row) => r.toks.map(t => t.s).join(" ");
 
 export function parseGradeReport(pages: PdfItem[][]): GradeReport {
-  let studentNumber: string | null = null, grade: number | null = null, status: string | null = null, totalCredits: number | null = null;
+  let studentNumber: string | null = null, grade: number | null = null, status: string | null = null, totalCredits: number | null = null, deptName: string | null = null;
   const out: GradeRow[] = [];
   // 다음 페이지 맨 위 과목은 앞 페이지 같은 칸의 마지막 학기에 이어진다
   const lastTerm: ({ year: number; semester: number } | null)[] = [null, null];
   for (const items of pages) {
     const all = rows(items);
     for (const r of all) {
-      const m = /\((\d{7,10})\)\s*\S+\s*(\d)\s*학년\s*(\S+)/.exec(line(r));
-      if (m && !studentNumber) { studentNumber = m[1]; grade = Number(m[2]); status = m[3]; }
+      const m = /\((\d{7,10})\)\s*(\S+)\s*(\d)\s*학년\s*(\S+)/.exec(line(r));
+      if (m && !studentNumber) { studentNumber = m[1]; deptName = m[2]; grade = Number(m[3]); status = m[4]; }
     }
     const mid = 420;
     for (const [col, [a, b]] of ([[-1, mid], [mid, 1e9]] as const).entries()) {
@@ -67,14 +67,14 @@ export function parseGradeReport(pages: PdfItem[][]): GradeReport {
     const first = all.find(r => r.toks.some(t => t.s === "취득학점"));
     if (first && totalCredits == null) { const next = all[all.indexOf(first) + 1]; const n = Number(next?.toks[1]?.s); if (Number.isFinite(n)) totalCredits = n; }
   }
-  return { studentNumber, grade, status, rows: out, totalCredits };
+  return { studentNumber, grade, status, deptName, rows: out, totalCredits };
 }
 
 /** 끝나는 날로 학기: 3~8월 1학기, 9~12월 2학기, 1~2월은 지난해 2학기 */
 const termOf = (y: number, m: number) => m >= 3 && m <= 8 ? { year: y, semester: 1 } : m >= 9 ? { year: y, semester: 2 } : { year: y - 1, semester: 2 };
 
 export function parseExtraReport(pages: PdfItem[][]): ExtraReport {
-  let studentNumber: string | null = null, grade: number | null = null, total: number | null = null;
+  let studentNumber: string | null = null, grade: number | null = null, total: number | null = null, deptName: string | null = null, trackName: string | null = null;
   type Raw = { page: number; type: string; name: string; points: number; end: string; cands: string[] };
   const raws: Raw[] = [];
   const heads: { page: number; term: string }[] = []; // 왼쪽 "2026년 / 1학기" 머리글, 읽는 순서대로
@@ -85,6 +85,8 @@ export function parseExtraReport(pages: PdfItem[][]): ExtraReport {
       const sn = /학\s*번\s*:\s*(\d{7,10})/.exec(l); if (sn && !studentNumber) studentNumber = sn[1];
       const g = /학\s*년\s*:\s*(\d)/.exec(l); if (g && grade == null) grade = Number(g[1]);
       const tt = /합\s*계.*?([\d.]+)\s+(\d+)\s*$/.exec(l); if (tt) total = Number(tt[2]);
+      const dp = /대\s*학\s*:\s*(.*?)\s*학과\s*\(부\)\s*:\s*(\S+)/.exec(l);
+      if (dp && !deptName) { deptName = dp[1].trim().split(/\s+/).pop() ?? null; trackName = dp[2]; }
     }
     const hr = rows(items, 30, 90);
     hr.forEach((r, i) => {
@@ -120,7 +122,7 @@ export function parseExtraReport(pages: PdfItem[][]): ExtraReport {
     const [year, semester] = term.split("-").map(Number);
     return { year, semester, type: r.type, name: r.name, points: r.points, end: r.end };
   });
-  return { studentNumber, grade, rows: out, total };
+  return { studentNumber, grade, deptName, trackName, rows: out, total };
 }
 
 /** 브라우저에서 PDF 글자와 위치 읽기 */

@@ -19,13 +19,17 @@ const CAT: Record<string, string> = { 전지: "전필" };
 type Plan = { kind: "grade"; report: GradeReport; items: { row: GradeReport["rows"][number]; code: string; found: boolean; action: "add" | "update" | "skip"; existing?: Completion }[] }
   | { kind: "extra"; report: ExtraReport; items: { row: ExtraReport["rows"][number]; action: "add" | "skip" }[] };
 
-export default function PdfImport({ onDone }: { onDone?: () => void }) {
+export type PdfInfo = { studentNumber: string | null; grade: number | null; status: string | null; deptName: string | null; trackName: string | null };
+
+/** firstRun: 첫 시작 화면용. 학적 비교 대신 PDF 내용으로 학적 칸을 채우고(onParsed), 과목 코드는 돌려받은 학과·트랙으로 찾는다 */
+export default function PdfImport({ onDone, firstRun, onParsed }: { onDone?: () => void; firstRun?: boolean; onParsed?: (info: PdfInfo) => string[] | void }) {
   const [plan, setPlan] = useState<Plan | null>(null);
   const [warn, setWarn] = useState<string[]>([]);
   const [busy, setBusy] = useState(""), [err, setErr] = useState(""), [msg, setMsg] = useState("");
 
   const check = async (sn: string | null, grade: number | null) => {
     const w: string[] = [];
+    if (firstRun) return w;
     try {
       const p = await getProfile();
       if (sn && p.studentNumber && p.studentNumber.replace(/\D/g, "") !== sn) w.push(`PDF 학번은 ${sn}인데, 학적 정보 학번은 ${p.studentNumber}예요.`);
@@ -39,10 +43,11 @@ export default function PdfImport({ onDone }: { onDone?: () => void }) {
     try {
       const report = parseGradeReport(await readPdf(file));
       if (!report.rows.length) throw new Error("성적조회 PDF에서 과목을 찾지 못했어요. 종합정보시스템 > 성적 > 성적조회(누적) 화면을 PDF로 저장해 주세요.");
+      const fromPdf = onParsed?.({ studentNumber: report.studentNumber, grade: report.grade, status: report.status, deptName: report.deptName, trackName: null }) || [];
       setBusy("과목 코드 찾는 중");
       const [mine, tracks, ge, profile] = await Promise.all([getCompletions(), getTracks().catch(() => ({ track1: null, track2: null })), fetchGeCourses().catch(() => []), getProfile().catch(() => null)]);
       const signal = new AbortController().signal;
-      const units = [tracks.track1, tracks.track2, profile?.admissionUnitId].filter(Boolean) as string[];
+      const units = [...new Set([...fromPdf, tracks.track1, tracks.track2, profile?.admissionUnitId].filter(Boolean))] as string[];
       const curr = (await Promise.all(units.map(u => fetchCurriculum(u, signal).catch(() => [])))).flat();
       const known = new Map<string, string>();
       for (const c of [...curr, ...ge]) if (!known.has(norm(c.name))) known.set(norm(c.name), c.code);
@@ -60,6 +65,7 @@ export default function PdfImport({ onDone }: { onDone?: () => void }) {
         items.push({ row, code, found, action, existing });
       }
       setWarn(await check(report.studentNumber, report.grade));
+      if (firstRun) setMsg(`학번·학년·학적 상태${fromPdf.length ? "·학과" : ""}를 성적표대로 채웠어요 · 아래 과목도 넣을 수 있어요`);
       setPlan({ kind: "grade", report, items });
     } catch (e) { setErr(errorMessage(e)); } finally { setBusy(""); }
   };
@@ -69,9 +75,11 @@ export default function PdfImport({ onDone }: { onDone?: () => void }) {
     try {
       const report = parseExtraReport(await readPdf(file));
       if (!report.rows.length) throw new Error("활동증명서 PDF에서 활동을 찾지 못했어요. 스마트자기관리시스템에서 받은 비교과 활동증명서를 올려 주세요.");
+      onParsed?.({ studentNumber: report.studentNumber, grade: report.grade, status: null, deptName: report.deptName, trackName: report.trackName });
       const mine = await getProgramCompletions().catch(() => []);
       const items = report.rows.map(row => ({ row, action: (mine.some(m => norm(m.name) === norm(row.name) && m.academicYear === row.year && m.semester === row.semester) ? "skip" : "add") as "add" | "skip" }));
       setWarn(await check(report.studentNumber, report.grade));
+      if (firstRun) setMsg("학번·학년·학과·트랙을 증명서대로 채웠어요 · 아래 활동도 넣을 수 있어요");
       setPlan({ kind: "extra", report, items });
     } catch (e) { setErr(errorMessage(e)); } finally { setBusy(""); }
   };
@@ -121,7 +129,7 @@ export default function PdfImport({ onDone }: { onDone?: () => void }) {
   return (
     <section style={{ background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "18px", padding: "16px 18px", display: "flex", flexDirection: "column", gap: "10px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-        <b style={{ fontSize: "15px" }}>학교 PDF로 한 번에 넣기</b>
+        <b style={{ fontSize: "15px" }}>{firstRun ? "학교 PDF로 채우기" : "학교 PDF로 한 번에 넣기"}</b>
         <span style={{ flex: 1 }} />
         <label style={label}>성적표 PDF<input type="file" accept="application/pdf" style={{ display: "none" }} onChange={pick(onGrade)} /></label>
         <label style={label}>비교과 활동증명서 PDF<input type="file" accept="application/pdf" style={{ display: "none" }} onChange={pick(onExtra)} /></label>

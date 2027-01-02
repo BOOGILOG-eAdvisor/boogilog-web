@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import PdfImport from "../PdfImport";
 import SourceNote from "../SourceNote";
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
@@ -35,6 +36,7 @@ export default function FirstLoginPage() {
           {v.live && v.loading && <div role="status" style={ui.notice}>학적 정보를 불러오는 중</div>}
           {v.error && <div role="alert" style={ui.error}>{v.error}</div>}
           {v.isInfo ? (<>
+            {v.live && <PdfImport firstRun onParsed={v.fillPdf} onDone={v.refreshSaved} />}
             <div style={{ display: "flex", gap: "32px", flexWrap: "wrap" }}>
               <div style={{ flex: "2 1 460px", display: "flex", flexDirection: "column", gap: "16px" }}>
                 <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>

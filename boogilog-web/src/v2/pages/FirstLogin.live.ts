@@ -115,6 +115,21 @@ export default class FirstLoginLiveLogic extends DCLogic {
     try{for(const c of hit)await deleteCompletion(c.id);this.setState({savedCourses:await getCompletions()});}
     catch(e){this.setState({error:errorMessage(e)});}
   }
+  /** 성적표·비교과 증명서 PDF 내용으로 학번·학년·학적 상태·학과·트랙 채우기. 찾은 학과·트랙 id 를 돌려준다 */
+  fillFromPdf(info:{studentNumber:string|null;grade:number|null;status:string|null;deptName:string|null;trackName:string|null}):string[]{
+    const s=this.state, units=s.units as Unit[];
+    const norm=(x:string)=>x.replace(/\s|트랙$/g,"");
+    const next:Record<string,unknown>={};
+    if(info.studentNumber){next.sid=info.studentNumber;const y=yearFromSid(info.studentNumber);if(y)next.admissionYear=String(y);}
+    if(info.grade)next.g=Math.min(4,Math.max(1,info.grade));
+    if(info.status)next.enroll=/휴학/.test(info.status)?"LEAVE":/졸업|수료/.test(info.status)?"GRADUATED":"ENROLLED";
+    const ids:string[]=[];
+    if(info.deptName){const d=units.find(u=>!isTrack(u)&&norm(u.name)===norm(info.deptName!))??units.find(u=>!isTrack(u)&&(norm(u.name).includes(norm(info.deptName!))||norm(info.deptName!).includes(norm(u.name))));if(d){next.dept=d.unitId;ids.push(d.unitId);}}
+    if(info.trackName){const t=units.find(u=>isTrack(u)&&norm(u.name)===norm(info.trackName!));if(t){next.t1=t.unitId;ids.push(t.unitId);}}
+    this.setState(next);
+    return ids;
+  }
+  async refreshSaved(){try{this.setState({savedCourses:await getCompletions()});}catch{/* 다음에 다시 불러옴 */}}
   async recomm(){
     const result:TrackResults=await recommendTracks(this.input,this.controller!.signal);
     const choices:Choice[]=[];
@@ -219,6 +234,7 @@ export default class FirstLoginLiveLogic extends DCLogic {
       live:true, ...s, upper, editMode:!!s.profile, gradeLabel:s.g+"학년",stepNo:s.step+1,stepTotal:labels.length,steps:labels.map((label,i)=>({label,n:i+1,bar:i<=s.step?"#003C8F":"#E5E9F0",fg:i===s.step?"#111827":"#6B7280",w:i===s.step?700:500})),
       isInfo:kind==="info",isCourses:kind==="courses",isInterest:kind==="interest",isRec:kind==="rec",isCareer:kind==="career",isDone:kind==="done",hasTrack:upper,noTrack:!upper,
       grades:[1,2,3,4].map(g=>chip(g+"학년",g===s.g,()=>this.setState({g,sem:0,took:{},...(s.profile?{}:{admissionYear:String(thisSchoolYear()-g+1)})}))),
+      fillPdf:(info:Parameters<FirstLoginLiveLogic["fillFromPdf"]>[0])=>this.fillFromPdf(info),refreshSaved:()=>void this.refreshSaved(),
       setSid:(e:React.ChangeEvent<HTMLInputElement>)=>{const sid=e.target.value.replace(/\s/g,"");const y=yearFromSid(sid);this.setState(y?{sid,admissionYear:String(y)}:{sid});},sidYear:yearFromSid(s.sid)?`${yearFromSid(s.sid)}년 입학`:"",setYear:(e:React.ChangeEvent<HTMLInputElement>)=>this.setState({admissionYear:e.target.value}),setName:()=>{},
       depts:departments.map(u=>chip(deptLabel(u),s.dept===u.unitId,()=>this.setState({dept:u.unitId,took:{}}))),
       deptGroups:COLLEGES.concat([...new Set(departments.map(u=>u.college??"기타"))].filter(c=>!COLLEGES.includes(c))).map(college=>({college,chips:departments.filter(u=>(u.college??"기타")===college).sort((a,b)=>deptLabel(a).localeCompare(deptLabel(b),"ko")).map(u=>chip(deptLabel(u),s.dept===u.unitId,()=>this.setState({dept:u.unitId,took:{}})))})).filter(g=>g.chips.length>0),
