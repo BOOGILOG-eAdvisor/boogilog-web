@@ -43,7 +43,7 @@ export default class PostLogic extends ReadLogic {
       {cat:'자격증',title:'정보처리기사 필기 합격',who:'최지우 학우',track:'웹공학 · UX/UI',char:F,date:'2025.03.21',obj:B+'obj_LICENSE_FRAME.png',objName:'자격증 액자',room:'/v2/home/senior',sum:['3주 준비로 필기 합격','기출 5회독이 핵심','실기는 6월 응시 예정'],tags:['자격증','정보처리기사'],body:'3학년 1학기에 맞춰 준비했다. 전공 수업에서 배운 내용이 많이 나와서 생각보다 수월했다.'}
     ];
     const apiPosts=st.apiPosts?.map((f)=>({...f.post?f:{post:f,authorName:getAuthDisplayName()||'나'}})).map((f)=>({p:f.post,f})).map(({p,f})=>({
-      id:p.id,api:true,category:p.category,likeCount:p.likeCount,likedByMe:p.likedByMe,
+      id:p.id,userId:p.userId,api:true,category:p.category,likeCount:p.likeCount,likedByMe:p.likedByMe,
       cat:p.categoryLabel,title:p.title,who:f.authorName||'익명',track:'',char:f.avatarKey?charSrc(f.avatarKey):(f.mine||String(p.userId)===String(getAuthUserId())?(myCharNow()||M):F),
       date:p.createdAt?.slice(0,10).replaceAll('-','.')||'',obj:B+'obj_'+(f.objectType||'PROJECT_BOARD')+'.png',objName:f.objectLabel||'방 물건',
       room:String(p.userId)===String(getAuthUserId())?'/v2/home':`/v2/home/senior?userId=${p.userId}`,sum:p.aiSummary?[p.aiSummary]:[stripImages(p.content).slice(0,120)||''],

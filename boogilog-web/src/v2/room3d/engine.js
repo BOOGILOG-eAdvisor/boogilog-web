@@ -676,11 +676,11 @@ function placeBubbles() {
     if (!pair) {
       const spark = document.createElement('span');
       spark.className = 'r3-spark';
-      const el = document.createElement('button');
+      const el = document.createElement('div');
       el.className = 'r3-bubble';
-      el.textContent = it.post.length > 16 ? it.post.slice(0, 15) + '…' : it.post;
-      el.title = it.post;
-      el.onclick = ev => { ev.stopPropagation(); if (opts.onPost) opts.onPost(it.post); else toast(it.post, true); };
+      el.setAttribute('role', 'dialog');
+      el.onclick = ev => ev.stopPropagation();
+      el.onpointerdown = ev => ev.stopPropagation();
       box.append(spark, el);
       pair = { spark, el };
       bubbleEls.set(it.id, pair);
@@ -692,9 +692,25 @@ function placeBubbles() {
     pair.spark.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
     pair.spark.style.display = hidden || sel === it ? 'none' : '';
     pair.el.style.transform = `translate(${x}px, ${y - 6}px) translate(-50%, -100%)`;
-    pair.el.style.display = !hidden && sel === it ? '' : 'none';
+    const open = !hidden && sel === it;
+    if (open && pair.shown !== it.post) { fillCard(pair.el, it.post); pair.shown = it.post; }
+    if (!open) pair.shown = null;
+    pair.el.style.display = open ? '' : 'none';
   }
   for (const [id, pair] of bubbleEls) if (!live.has(id)) { pair.spark.remove(); pair.el.remove(); bubbleEls.delete(id); }
+}
+
+/** 말풍선 안 글 카드: 분류 · 날짜 / 제목 / AI 요약 / 글 보기 */
+function fillCard(el, title) {
+  const info = (opts.postInfo && opts.postInfo(title)) || {};
+  el.textContent = '';
+  const add = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; n.textContent = text; el.append(n); return n; };
+  const meta = [info.cat, info.date].filter(Boolean).join(' · ');
+  if (meta) add('span', 'r3-bc-meta', meta);
+  add('b', 'r3-bc-title', title);
+  if (info.sum) { const p = add('p', 'r3-bc-sum', ''); const t = document.createElement('span'); t.className = 'r3-bc-ai'; t.textContent = 'AI 요약'; p.append(t, document.createTextNode(info.sum.length > 90 ? info.sum.slice(0, 88) + '…' : info.sum)); }
+  const go = add('button', 'r3-bc-go', '글 보기 →');
+  go.onclick = ev => { ev.stopPropagation(); if (opts.onPost) opts.onPost(title); else toast(title, true); };
 }
 
 let tt;

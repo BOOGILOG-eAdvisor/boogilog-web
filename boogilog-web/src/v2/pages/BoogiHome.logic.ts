@@ -6,7 +6,7 @@ import { bgmKind } from "../bgm";
 import { readTogether } from "../api/client";
 import { ReadLogic } from "../api/ReadLogic";
 import { fetchUnits } from "../../pages/academicPlan/advisingApi";
-import { createQuestion, fetchRoomLayout, roomOwn, roomPostIds, fetchMinihome, fetchPost, fetchQuestions, likeMinihome, unlikeMinihome, liveApi, fetchUserRoadmap, fetchUserPosts, forkRoadmap } from "../api/v2Api";
+import { createQuestion, fetchRoomLayout, roomOwn, roomPostIds, fetchMinihome, fetchPost, fetchQuestions, likeMinihome, unlikeMinihome, liveApi, fetchUserRoadmap, fetchUserPosts, forkRoadmap, postCardsOf } from "../api/v2Api";
 import { getAuthToken } from "../../pages/auth/authApi";
 import { getRoomTooltipPosition } from "../roomTooltip";
 import { charSrc } from "../ui";
@@ -19,7 +19,7 @@ export default class BoogiHomeLogic extends ReadLogic {
       return this.loadScreen(async()=>{
         const [apiMini,apiQuestions,roomLayout,units]=await readTogether([fetchMinihome(userId),fetchQuestions(userId),fetchRoomLayout(userId),fetchUnits(new AbortController().signal).catch(()=>[])]);
         const [userRoadmap,userPosts]=await Promise.all([fetchUserRoadmap(userId).catch(()=>null),fetchUserPosts(userId,undefined,'like').catch(()=>[])]);
-        return {apiMini,apiQuestions,roomLayout,userRoadmap,topPost:userPosts[0]||null,unitNames:Object.fromEntries(units.map(u=>[u.unitId,u.name])),sel:apiMini.objects[0]?.id??null};
+        return {apiMini,apiQuestions,roomLayout,userRoadmap,userPosts,topPost:userPosts[0]||null,unitNames:Object.fromEntries(units.map(u=>[u.unitId,u.name])),sel:apiMini.objects[0]?.id??null};
       });
     }
   }
@@ -105,9 +105,10 @@ export default class BoogiHomeLogic extends ReadLogic {
       tabTitle: tabs[t],
       isHome:t===0,isProfile:t===1,isRoadmap:t===2,isPosts:t===3,isGuest:t===4,
       displayName:m?.owner?.displayName||(m?'이름 미설정':'이도윤 학우'),
+      ownerId:m?.owner?.userId??null,ownerChar:m?charSrc(m.owner?.avatarKey):'/v2/char_male.png',
       classOf:m?.owner?.classOf||(m?'':'23학번'),
       profileTracks:[m?.owner?.track1,m?.owner?.track2].filter(Boolean).map(tn),
-      room3d:m?{live:true,postIds:roomPostIds(m.objects||[]),layout:this.state.roomLayout||undefined,own:roomOwn(m.objects||[]),charSrc:charSrc(m.owner?.avatarKey),charName:m.owner?.displayName||'부기'}:{live:false},
+      room3d:m?{live:true,postIds:roomPostIds(m.objects||[]),postCards:postCardsOf([...(this.state.userPosts||[]),...miniPosts]),layout:this.state.roomLayout||undefined,own:roomOwn(m.objects||[]),charSrc:charSrc(m.owner?.avatarKey),charName:m.owner?.displayName||'부기'}:{live:false},
       profileCareer:m?.owner?.desiredCareer||'진로 미설정',
       visits:m?.visits||(m?{today:0,total:0}:{today:63,total:1280}),
       objs: O.map(o=>({

@@ -1,3 +1,4 @@
+import Face from "../Face";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import SourceNote from "../SourceNote";
 import { Fragment } from "react";
@@ -55,7 +56,7 @@ export default function BoogiHomePage() {
                 <span style={{ color: "#374151" }}>{v.visits.total}</span>
               </div>
               <div style={{ background: "#EEF3FB", borderRadius: "12px", height: "230px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <img src="/v2/char_male.png" alt="이도윤 학우 캐릭터" style={{ width: "108px", height: "206px", objectFit: "contain" }} />
+                <Face big userId={v.ownerId} char={v.ownerChar} />
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <span style={{ fontSize: "19px", fontWeight: "900" }}>{v.displayName}</span>
@@ -156,7 +157,7 @@ export default function BoogiHomePage() {
                     <span style={{ fontSize: "12px", color: "#6B7280" }}>물건 {v.objs.length}</span>
                     <span style={{ fontSize: "12px", color: "#6B7280" }}>· 반짝이는 물건을 누르면 글 말풍선이 나와요</span>
                   </div>
-                  {v.room3d?.live ? <Room3D readOnly postIds={v.room3d.postIds} layout={v.room3d.layout} own={v.room3d.own} charSrc={v.room3d.charSrc} charName={v.room3d.charName} /> : <Room3D readOnly layout={SENIOR_ROOM} own={SENIOR_OWN} charSrc="/v2/char_male.png" charName="이도윤" />}
+                  {v.room3d?.live ? <Room3D readOnly postIds={v.room3d.postIds} postCards={v.room3d.postCards} layout={v.room3d.layout} own={v.room3d.own} charSrc={v.room3d.charSrc} charName={v.room3d.charName} /> : <Room3D readOnly layout={SENIOR_ROOM} own={SENIOR_OWN} charSrc="/v2/char_male.png" charName="이도윤" />}
                   <div style={{ display: "flex", flexDirection: "column" }}>
                     {(v.posts ?? []).map((p: any, i_p: number) => (
                       <Fragment key={i_p}>

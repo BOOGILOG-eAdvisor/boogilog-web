@@ -1,3 +1,4 @@
+import Face from "../Face";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import SourceNote from "../SourceNote";
 import { Fragment } from "react";
@@ -68,9 +69,7 @@ export default function ExplorePage() {
                 </div>
                 <div style={{ padding: "16px 18px 18px", display: "flex", flexDirection: "column", gap: "10px" }}>
                   <div style={{ display: "flex", gap: "14px", alignItems: "center" }}>
-                    <span style={{ width: "48px", height: "48px", borderRadius: "24px", background: "#EEF3FB", overflow: "hidden", display: "flex", justifyContent: "center" }}>
-                      <img src={h.img} alt="" style={{ width: "34px", height: "66px", objectFit: "cover", objectPosition: "top" }} />
-                    </span>
+                    <Face userId={h.userId} char={h.img} size={48} />
                     <span style={{ flex: "1", display: "flex", flexDirection: "column", gap: "3px" }}>
                       <b style={{ fontSize: "16px" }}>{h.name}</b>
                       <span style={{ fontSize: "12px", color: "#6B7280" }}>{h.year} · {h.track}</span>

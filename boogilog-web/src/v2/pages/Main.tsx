@@ -1,3 +1,4 @@
+import Face from "../Face";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import SourceNote from "../SourceNote";
 import { Fragment } from "react";
@@ -215,10 +216,8 @@ export default function MainPage() {
               </div>
               {(v.seniors ?? []).map((p: any, i_p: number) => (
                 <Fragment key={i_p}>
-                  <Go href="/v2/home/senior" style={{ display: "flex", alignItems: "center", gap: "12px", border: "1px solid #E5E9F0", borderRadius: "14px", padding: "10px 14px" }}>
-                    <span style={{ width: "44px", height: "44px", borderRadius: "22px", background: "#EEF3FB", display: "flex", alignItems: "flex-start", justifyContent: "center", overflow: "hidden" }}>
-                      <img src={p.img} alt="" style={{ width: "34px", height: "66px", objectFit: "cover", objectPosition: "top" }} />
-                    </span>
+                  <Go href={p.href ?? "/v2/home/senior"} style={{ display: "flex", alignItems: "center", gap: "12px", border: "1px solid #E5E9F0", borderRadius: "14px", padding: "10px 14px" }}>
+                    <Face userId={p.userId} char={p.img} size={44} />
                     <span style={{ flex: "1", display: "flex", flexDirection: "column", gap: "2px" }}>
                       <span style={{ fontSize: "14px", fontWeight: "700" }}>{p.name}</span>
                       <span style={{ fontSize: "12px", color: "#6B7280" }}>{p.info}</span>

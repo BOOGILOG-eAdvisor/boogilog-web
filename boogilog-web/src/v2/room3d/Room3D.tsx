@@ -10,9 +10,10 @@ type Props = Omit<RoomOptions, "editable" | "onPost"> & {
   cancelN?: number;
   /** 글 제목 → 글 번호 (말풍선을 누르면 그 글로) */
   postIds?: Record<string, number>;
+  postCards?: Record<string, { cat?: string; date?: string; sum?: string }>;
 };
 
-export default function Room3D({ editing = false, cancelN = 0, postIds, ...opts }: Props) {
+export default function Room3D({ editing = false, cancelN = 0, postIds, postCards, ...opts }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const room = useRef<RoomHandle | null>(null);
   const before = useRef<string | null>(null);
@@ -21,10 +22,12 @@ export default function Room3D({ editing = false, cancelN = 0, postIds, ...opts 
   const editRef = useRef(editing);
   const idsRef = useRef(postIds);
   useEffect(() => { idsRef.current = postIds; }, [postIds]);
+  const cardsRef = useRef(postCards);
+  useEffect(() => { cardsRef.current = postCards; }, [postCards]);
 
   useEffect(() => {
     if (!box.current) return;
-    const r = createRoom(box.current, { ...optsRef.current, editable: editRef.current, onPost: (title: string) => { const id = idsRef.current?.[title]; navigate(id ? `/v2/posts?post=${id}` : "/v2/posts"); } });
+    const r = createRoom(box.current, { ...optsRef.current, editable: editRef.current, postInfo: (title: string) => cardsRef.current?.[title], onPost: (title: string) => { const id = idsRef.current?.[title]; navigate(id ? `/v2/posts?post=${id}` : "/v2/posts"); } });
     room.current = r;
     return () => { r.destroy(); room.current = null; };
   }, [navigate]);

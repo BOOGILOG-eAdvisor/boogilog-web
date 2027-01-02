@@ -1,3 +1,4 @@
+import Face from "../Face";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import SourceNote from "../SourceNote";
 import { Fragment } from "react";
@@ -94,9 +95,7 @@ export default function PostPage() {
               </div>
               <h2 style={{ margin: "0", fontSize: "26px", fontWeight: "900", lineHeight: "1.3" }}>{v.cur.title}</h2>
               <Go href={v.cur.room} style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <span style={{ width: "36px", height: "36px", borderRadius: "18px", background: "#EEF3FB", overflow: "hidden", display: "flex", justifyContent: "center" }}>
-                  <img src={v.cur.char} alt="" style={{ width: "28px", height: "54px", objectFit: "cover", objectPosition: "top" }} />
-                </span>
+                <Face userId={v.cur.userId} char={v.cur.char} size={36} />
                 <span style={{ fontSize: "14px", fontWeight: "700" }}>{v.cur.who}</span>
                 <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.cur.track}</span>
               </Go>

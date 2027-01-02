@@ -28,5 +28,6 @@ export interface RoomOptions {
   shotOnLoad?: boolean;
   maxHeight?: number;
   onPost?: (post: string) => void;
+  postInfo?: (post: string) => { cat?: string; date?: string; sum?: string } | undefined;
 }
 export function createRoom(root: HTMLElement, opts?: RoomOptions): RoomHandle;

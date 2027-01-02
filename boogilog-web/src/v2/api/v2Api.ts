@@ -501,6 +501,17 @@ export function roomPostIds(objects: RoomObjectResponse[]) {
   return out;
 }
 
+/** 방 말풍선 글 카드용: 글 제목 → 분류·날짜·요약 */
+export function postCardsOf(posts: { title: string; categoryLabel?: string | null; createdAt?: string | null; aiSummary?: string | null; content?: string | null }[]) {
+  const out: Record<string, { cat?: string; date?: string; sum?: string }> = {};
+  for (const p of posts) if (p && p.title && !out[p.title]) out[p.title] = {
+    cat: p.categoryLabel ?? undefined,
+    date: p.createdAt ? p.createdAt.slice(0, 10).replaceAll("-", ".") : undefined,
+    sum: (p.aiSummary || String(p.content ?? "").replace(/<[^>]+>/g, " ").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\s+/g, " ").trim().slice(0, 120)) || undefined,
+  };
+  return out;
+}
+
 /** 다른 학생의 대표 로드맵 (공개 설정이 FORK 일 때, 로그인 필요) */
 export type SeniorRoadmap = { roadmapId: number; userId: number; displayName: string; title: string; postgradPlan: string | null;
   semesters: { year: number; semester: number; credits: number; blocks: { title: string; blockType: string; category: string | null; credits: number | null; status: string | null }[] }[] };

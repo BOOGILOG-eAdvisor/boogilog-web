@@ -1,6 +1,7 @@
 /* eslint-disable */
 // @ts-nocheck
 // 시안 화면 로직 (가짜 데이터). API 연결 시 renderVals 안의 데이터를 API 응답으로 바꾸면 돼요.
+import { charSrc } from "../ui";
 import { readTogether } from "../api/client";
 import { ReadLogic } from "../api/ReadLogic";
 import { fetchAcademicCalendar, fetchAiAdvice, fetchBanners, fetchDashboard, liveApi } from "../api/v2Api";
@@ -88,7 +89,8 @@ export default class MainLogic extends ReadLogic {
       info:`${senior.tracks.join(' · ')}${senior.career ? ` → ${senior.career}` : ''}`,
       metricLabel:'좋아요',
       metricValue:senior.likeCount,
-      img:ic('char_male.png')
+      userId:senior.userId,avatarKey:senior.avatarKey,href:`/v2/home/senior?userId=${senior.userId}`,
+      img:charSrc(senior.avatarKey)
     })) ?? null;
     const apiPrograms=d?.programs?.items?.map((item)=>({
       dday:item.reason,

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { call, headers } from "./api/client";
-import { readPref } from "./api/v2Api";
 import { apiBaseUrl, getAuthToken, getAuthUserId, liveApi } from "../pages/auth/authApi";
 import { charSrc } from "./ui";
 import { uploadImage } from "./postImages";
@@ -25,9 +24,11 @@ export function photoSrc(url?: string | null) {
 async function load(): Promise<MyAvatar> {
   const [profile, photo] = await Promise.all([
     call<{ avatarKey?: string | null }>("/me/profile", { headers: headers() }).catch(() => null),
-    readPref<{ url?: string }>("avatar-photo"),
+    call<unknown>("/me/prefs/avatar-photo", { headers: headers(), cache: "no-store" }).then(v => (typeof v === "string" ? JSON.parse(v) : v) as { url?: string } | null).catch(() => undefined),
   ]);
-  const a = { key: profile?.avatarKey ?? null, photo: photo && typeof photo === "object" && photo.url ? photo.url : null };
+  const old = cached();
+  // 불러오기에 실패하면(네트워크·잠깐 오류) 있던 사진·캐릭터를 지우지 않는다
+  const a = { key: profile?.avatarKey ?? old.key ?? null, photo: photo === undefined ? old.photo ?? null : photo && typeof photo === "object" && photo.url ? photo.url : null };
   keep(a);
   return a;
 }
