@@ -3,12 +3,12 @@ import type { CourseOption } from "./roadmapApi";
 import { careers } from "./planData";
 import schoolData from "./schoolData.json";
 
-export type Unit = { unitId: string; name: string; type?: string; dataStatus?: string; department?: string | null };
+export type Unit = { unitId: string; name: string; type?: string; dataStatus?: string; department?: string | null; college?: string | null };
 export type PopularCareer = { career: string; count: number };
 export type CareerSuggestion = { career: string; unitId: string; score: number; reason: string };
 export type TrackSuggestion = { unitId: string; name: string; score: number; reason: string; dataStatus?: string };
 export type TrackResults = { byGrades: TrackSuggestion[]; byCareer: TrackSuggestion[]; seniors: { userId: number; displayName: string; unitId: string }[]; preparing?: TrackSuggestion[]; combination?: { type: string; track1?: Unit | null; track2?: Unit | null; message: string } };
-export type CareerInput = { career: string; admissionUnitId: string; trackUnitId: string; keywords: string[]; topJobs: string[] };
+export type CareerInput = { career: string; admissionUnitId: string; trackUnitId: string; keywords: string[]; topJobs: string[]; hollandCode?: string };
 export const emptyCareer: CareerInput = { career: "", admissionUnitId: "", trackUnitId: "", keywords: [], topJobs: [] };
 
 // 서버가 없는 경우 실제 학교 데이터 시드 사본에서 학과/트랙 및 교육과정을 조회한다.
@@ -29,7 +29,7 @@ function number(value: unknown, field: string): number {
 }
 export async function fetchUnits(signal: AbortSignal): Promise<Unit[]> {
   if (!liveRoadmap) return mockUnits;
-  return records(await request("/units", { signal }), "units").map(unit => ({ unitId: string(unit.unitId ?? unit.id, "unitId"), name: string(unit.name ?? unit.unitName, "name"), type: typeof (unit.type ?? unit.unitType) === "string" ? String(unit.type ?? unit.unitType) : undefined, dataStatus: typeof unit.dataStatus === "string" ? unit.dataStatus : undefined, department: typeof unit.department === "string" ? unit.department : null }));
+  return records(await request("/units", { signal }), "units").map(unit => ({ unitId: string(unit.unitId ?? unit.id, "unitId"), name: string(unit.name ?? unit.unitName, "name"), type: typeof (unit.type ?? unit.unitType) === "string" ? String(unit.type ?? unit.unitType) : undefined, dataStatus: typeof unit.dataStatus === "string" ? unit.dataStatus : undefined, department: typeof unit.department === "string" ? unit.department : null, college: typeof unit.college === "string" ? unit.college : null }));
 }
 export async function fetchPopularCareers(unitId: string, scope: "TRACK" | "DEPARTMENT", signal: AbortSignal): Promise<PopularCareer[]> {
   if (!liveRoadmap) return (scope === "TRACK" ? ["백엔드 개발자", "클라우드 개발자"] : ["게임 개발자", "데이터 엔지니어"]).map((career, i) => ({ career, count: 5 - i * 2 }));
@@ -57,7 +57,7 @@ export async function recommendTracks(input: CareerInput, signal: AbortSignal): 
     const unit = mockUnits.find(item => item.unitId === (input.trackUnitId || target) && item.dataStatus === "SUPPORTED") ?? mockUnits.find(item => item.unitId === target)!;
     return { byGrades: [], byCareer: [{ unitId: unit.unitId, name: unit.name, score: 85, reason: "시연용 추천 결과" }], seniors: [] };
   }
-  const data = await request("/recommendations/tracks", { method: "POST", signal, body: JSON.stringify({ admissionUnitId: input.admissionUnitId, careerCategory: input.career, interests: input.keywords, ...(input.topJobs.length ? { assessment: { source: "고용24 직업선호도", topJobs: input.topJobs } } : {}) }) });
+  const data = await request("/recommendations/tracks", { method: "POST", signal, body: JSON.stringify({ admissionUnitId: input.admissionUnitId, careerCategory: input.career, interests: input.keywords, ...(input.topJobs.length || input.hollandCode ? { assessment: { source: "고용24 직업선호도", topJobs: input.topJobs, ...(input.hollandCode ? { hollandCode: input.hollandCode } : {}) } } : {}) }) });
   if (!data || typeof data !== "object") throw new Error("트랙 추천 응답 형식이 올바르지 않아요.");
   const result = data as Record<string, unknown>;
   const parse = (value: unknown) => records(value, "tracks").map(item => ({ unitId: string(item.unitId, "unitId"), name: string(item.name, "name"), score: number(item.score, "score"), reason: string(item.reason, "reason"), dataStatus: typeof item.dataStatus === "string" ? item.dataStatus : undefined }));

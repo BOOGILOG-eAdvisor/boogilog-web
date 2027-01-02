@@ -19,7 +19,6 @@ export default function PostWritePage() {
           <button onClick={v.publish} disabled={v.publishing} style={{ border: "none", background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "10px 18px", borderRadius: "10px", opacity: v.publishing ? 0.6 : 1 }}>{v.publishing ? "발행 중..." : v.localPreview ? "목업 미리보기" : "발행"}</button>
         </div>
         {v.publishError && <p role="alert" style={{ margin: 0, color: "#B91C1C", fontSize: "13px" }}>{v.publishError}</p>}
-        {v.photoMock && <p style={{ margin: 0, color: "#6B7280", fontSize: "12px" }}>사진 업로드 API가 없어 실제 파일은 저장되지 않고, 사진 설명만 글 본문에 포함됩니다. (TODO)</p>}
         {v.published ? (<>
           <div style={{ background: "#E3F4EE", border: "1px solid #BFE8D6", borderRadius: "14px", padding: "14px 18px", display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
             <img src={v.objImg} alt="" style={{ width: "44px", height: "38px", objectFit: "contain" }} />
@@ -71,16 +70,18 @@ export default function PostWritePage() {
                     </>) : null}
                     {b.isPhoto ? (<>
                       <div style={{ display: "flex", gap: "8px" }}>
-                        {(b.tiles ?? []).map((_t: any, i_t: number) => (
+                        {(b.tiles ?? []).map((t: any, i_t: number) => (
                           <Fragment key={i_t}>
-                            <div style={{ flex: "1", minWidth: "0", height: b.ph, borderRadius: "10px", background: "#E9EEF5", border: "1px solid #D6DEEA", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "6px" }}>
+                            {t.src ? <img src={t.src} alt={b.cap || "사진"} style={{ flex: "1", minWidth: "0", height: b.ph, objectFit: "cover", borderRadius: "10px", border: "1px solid #D6DEEA" }} /> : (
+                            <label style={{ position: "relative", flex: "1", minWidth: "0", height: b.ph, borderRadius: "10px", background: "#E9EEF5", border: "1px solid #D6DEEA", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "6px", cursor: t.canUpload ? "pointer" : "default" }}>
                               <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#8A9AB2" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                 <rect x="3" y="4" width="18" height="16" rx="2" />
                                 <circle cx="9" cy="10" r="2" />
                                 <path d="M21 17l-5-5-9 8" />
                               </svg>
-                              <span style={{ fontSize: "12px", color: "#6B7280" }}>사진</span>
-                            </div>
+                              <span style={{ fontSize: "12px", color: "#6B7280" }}>{b.uploading ? "올리는 중" : t.canUpload ? "사진 고르기" : "사진"}</span>
+                              {t.canUpload && <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={t.pick} aria-label="사진 고르기" style={{ position: "absolute", width: 1, height: 1, opacity: 0 }} />}
+                            </label>)}
                           </Fragment>
                         ))}
                       </div>

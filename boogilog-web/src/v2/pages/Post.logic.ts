@@ -1,6 +1,7 @@
 /* eslint-disable */
 // @ts-nocheck
 // 시안 화면 로직 (가짜 데이터). API 연결 시 renderVals 안의 데이터를 API 응답으로 바꾸면 돼요.
+import { stripImages } from "../postImages";
 import { ReadLogic } from "../api/ReadLogic";
 import { createPost, fetchUserPosts, likePost, liveApi, unlikePost } from "../api/v2Api";
 import { getAuthDisplayName, getAuthToken, getAuthUserId } from "../../pages/auth/authApi";
@@ -32,7 +33,7 @@ export default class PostLogic extends ReadLogic {
       id:p.id,api:true,category:p.category,likeCount:p.likeCount,likedByMe:p.likedByMe,
       cat:p.categoryLabel,title:p.title,who:getAuthDisplayName()||'나',track:'',char:F,
       date:p.createdAt?.slice(0,10).replaceAll('-','.')||'',obj:B+'obj_PROJECT_BOARD.png',objName:'프로젝트 보드',
-      room:'/v2/home',sum:p.aiSummary?[p.aiSummary]:[p.content?.slice(0,120)||''],
+      room:'/v2/home',sum:p.aiSummary?[p.aiSummary]:[stripImages(p.content).slice(0,120)||''],
       tags:[p.categoryLabel],body:p.content||'',blocks:null
     }));
     const P=apiEnabled&&getAuthToken()?(apiPosts||[]):mockPosts;

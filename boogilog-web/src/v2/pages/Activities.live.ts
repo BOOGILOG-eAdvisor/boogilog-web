@@ -38,6 +38,7 @@ export default class ActivitiesLiveLogic extends RoadmapPickLogic {
   }
   async onMe(me: Me) {
     this.setState({ extSaved: localStore.read("external-saved", me.userId, {}) });
+    void localStore.pull("external-saved", me.userId, {}).then(extSaved => { if (this.alive) this.setState({ extSaved }); });
     try {
       const [posts, programs, courses] = await Promise.all([getPosts(me.userId), getProgramCompletions(), getCompletions()]);
       if (this.alive) this.setState({ records: { posts, programs, courses } });

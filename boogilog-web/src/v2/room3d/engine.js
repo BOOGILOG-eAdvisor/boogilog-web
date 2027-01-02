@@ -385,9 +385,13 @@ function build(list) {
     else toTray(it);
   }
 }
-function load() { if (opts.readOnly) return null; try { const l = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(l) && l.some(s => s.type === 'boogi') ? l : null; } catch { return null; } }
+function load() { if (opts.readOnly) return null; if (Array.isArray(opts.saved) && opts.saved.some(s => s.type === 'boogi')) return opts.saved; try { const l = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(l) && l.some(s => s.type === 'boogi') ? l : null; } catch { return null; } }
 function save() {
-  if (!opts.readOnly) try { localStorage.setItem(KEY, JSON.stringify(items.map(({ id, type, deco, kind, on, x, z, rot, slot, u, v }) => ({ id, type: type || undefined, deco: deco ? kind : undefined, on: on ?? null, x, z, rot, slot, u, v })))); } catch {}
+  if (!opts.readOnly) {
+    const data = items.map(({ id, type, deco, kind, on, x, z, rot, slot, u, v }) => ({ id, type: type || undefined, deco: deco ? kind : undefined, on: on ?? null, x, z, rot, slot, u, v }));
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {}
+    if (opts.onSave) try { opts.onSave(data); } catch {}
+  }
   renderTray();
 }
 build(load() || opts.layout || START);

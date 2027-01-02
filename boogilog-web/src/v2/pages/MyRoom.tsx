@@ -143,7 +143,7 @@ export default function MyRoomPage() {
               </div>
               {v.isHome ? (<>
                 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                  <Room3D editing={v.editing} cancelN={v.cancelN} charSrc="/v2/char_female.png" charName="김한성" storageKey="boogi-room3d-v4" />
+                  {v.room3d?.ready ? <Room3D key={v.room3d.key} editing={v.editing} cancelN={v.cancelN} charSrc={v.room3d.charSrc} charName={v.room3d.charName} storageKey={v.room3d.key} saved={v.room3d.saved} own={v.room3d.own} onSave={v.room3d.onSave} /> : <div style={{ height: "360px", display: "flex", alignItems: "center", justifyContent: "center", color: "#6B7280", fontSize: "13px" }}>방 불러오는 중</div>}
                   {v.notEditing ? (<>
                     <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>

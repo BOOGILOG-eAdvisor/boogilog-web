@@ -1,4 +1,4 @@
-import { getAuthToken, liveApi } from "../pages/auth/authApi";
+import { apiBaseUrl, getAuthToken, liveApi } from "../pages/auth/authApi";
 import type { CSSProperties } from "react";
 
 /** 서버 모드에서 추가로 필요한 입력칸·버튼을 시안 모양으로 맞추는 공용 스타일. */
@@ -32,13 +32,39 @@ export function currentSemesterIndex(grade: number | null | undefined, today = n
   return Math.min(7, (Math.min(4, Math.max(1, grade ?? 1)) - 1) * 2 + (month >= 3 && month <= 8 ? 0 : 1));
 }
 
-/** 서버 API가 아직 없는 선택값(관심 저장 등)을 이 브라우저에만 계정별로 보관해요. */
+/** 화면 선택값(관심 저장 등)을 계정별로 보관해요. 브라우저에도 두고, 로그인했으면 서버(/me/prefs)에도 저장해요. */
+const prefTimers: Record<string, ReturnType<typeof setTimeout>> = {};
+function pushPref(key: string, value: unknown) {
+  const token = getAuthToken();
+  if (!liveApi || !token) return;
+  clearTimeout(prefTimers[key]);
+  prefTimers[key] = setTimeout(() => {
+    void fetch(`${apiBaseUrl}/me/prefs/${encodeURIComponent(key)}`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(value) }).catch(() => undefined);
+  }, 400);
+}
 export const localStore = {
   read<T>(key: string, userId: number | null, fallback: T): T {
     try { return JSON.parse(localStorage.getItem(`boogilog:v2:${key}:${userId ?? "guest"}`) ?? "null") ?? fallback; } catch { return fallback; }
   },
   write(key: string, userId: number | null, value: unknown) {
     try { localStorage.setItem(`boogilog:v2:${key}:${userId ?? "guest"}`, JSON.stringify(value)); } catch { /* 저장소를 못 쓰면 이번 화면에서만 유지 */ }
+    if (userId != null) pushPref(key, value);
+  },
+  /** 서버에 저장된 값을 먼저 읽고, 없으면 이 브라우저 값 (있으면 서버로 올려 둠) */
+  async pull<T>(key: string, userId: number | null, fallback: T): Promise<T> {
+    const local = localStore.read<T | null>(key, userId, null);
+    const token = getAuthToken();
+    if (!liveApi || !token || userId == null) return local ?? fallback;
+    try {
+      const res = await fetch(`${apiBaseUrl}/me/prefs/${encodeURIComponent(key)}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+      if (res.status === 200) {
+        const value = await res.json() as T;
+        try { localStorage.setItem(`boogilog:v2:${key}:${userId}`, JSON.stringify(value)); } catch { /* 무시 */ }
+        return value ?? fallback;
+      }
+      if (res.status === 204 && local != null) pushPref(key, local);
+    } catch { /* 서버를 못 쓰면 브라우저 값 */ }
+    return local ?? fallback;
   },
 };
 

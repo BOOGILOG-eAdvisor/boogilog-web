@@ -4,6 +4,7 @@
 import { DCLogic } from "../runtime";
 import { createPost, liveApi } from "../api/v2Api";
 import { getAuthToken } from "../../pages/auth/authApi";
+import { uploadImage, imageSrc } from "../postImages";
 
 export default class PostWriteLogic extends DCLogic {
   constructor(p){ super(p); this.n=10;
@@ -37,7 +38,8 @@ export default class PostWriteLogic extends DCLogic {
         if(liveApi){
           if(!getAuthToken()){this.setState({publishError:'게시글을 발행하려면 로그인해 주세요.'});return;}
           const title=s.title.trim();
-          const content=bl.map((block)=>block.type==='text'||block.type==='quote'?block.text:block.type==='photo'?block.cap:'').filter((text)=>text?.trim()).join('\n\n');
+          const content=bl.map((block)=>block.type==='text'||block.type==='quote'?block.text:block.type==='photo'?[...(block.urls||[]).filter(Boolean).map(u=>`![${(block.cap||'사진').replace(/[\[\]]/g,'')}](${u})`),block.cap].filter(x=>x?.trim()).join('\n'):'').filter((text)=>text?.trim()).join('\n\n');
+          if(bl.some(b=>b.uploading)){this.setState({publishError:'사진을 올리는 중이에요. 잠시 뒤 다시 눌러 주세요.'});return;}
           if(!title||!content){this.setState({publishError:'제목과 본문을 입력해 주세요.'});return;}
           const categoryMap={수업:'CLASS',해커톤:'HACKATHON',공모전:'CONTEST',자격증:'CERTIFICATE',비교과:'EXTRACURRICULAR',프로젝트:'PROJECT'};
           this.setState({publishing:true,publishError:null});
@@ -51,14 +53,20 @@ export default class PostWriteLogic extends DCLogic {
         }
         this.setState({published:true,preview:true});
       }, published:s.published,publishError:s.publishError,publishing:!!s.publishing,
-      mockData:!apiMode,localPreview:!liveApi,photoMock:apiMode,
+      mockData:!apiMode,localPreview:!liveApi,photoMock:false,
       publishedObject:s.publishedObject||objName,
       title:s.title, setTitle:(e)=>this.setState({title:e.target.value}),
       seriesLabel: s.ser===1?'운전면허 따기 · 1편':(s.ser===2?'새 시리즈 · 1편':' '),
       addText:()=>add({type:'text',text:''}), addPhoto1:()=>add({type:'photo',n:1,cap:''}), addPhoto2:()=>add({type:'photo',n:2,cap:''}), addPhoto3:()=>add({type:'photo',n:3,cap:''}), addQuote:()=>add({type:'quote',text:'인용 문구'}), addLine:()=>add({type:'line'}),
       blocks: bl.map((b,i)=>({...b,isText:b.type==='text',isPhoto:b.type==='photo',isQuote:b.type==='quote',isLine:b.type==='line',edit:ed,view:!ed,
         pad:ed?'8px':'0', ring:ed?'1px dashed #E1E6EE':'none',
-        tiles: b.type==='photo'?Array.from({length:b.n},(_,k)=>k):[], ph: b.n===1?'320px':(b.n===2?'220px':'170px'),
+        tiles: b.type==='photo'?Array.from({length:b.n},(_,k)=>({k,src:b.urls?.[k]?imageSrc(b.urls[k]):null,canUpload:ed&&apiMode,
+          pick:async(e)=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;
+            const cur=()=>this.state.blocks.find(x=>x.id===b.id);
+            this.setState({blocks:this.state.blocks.map(x=>x.id===b.id?{...x,uploading:(x.uploading||0)+1}:x),publishError:null});
+            try{const url=await uploadImage(f);const urls=[...(cur()?.urls||[])];urls[k]=url;this.setState({blocks:this.state.blocks.map(x=>x.id===b.id?{...x,urls,uploading:Math.max(0,(x.uploading||1)-1)}:x),published:false});}
+            catch(err){this.setState({blocks:this.state.blocks.map(x=>x.id===b.id?{...x,uploading:Math.max(0,(x.uploading||1)-1)}:x),publishError:err instanceof Error?err.message:'사진을 올리지 못했어요.'});}
+          }})):[], ph: b.n===1?'320px':(b.n===2?'220px':'170px'),
         layouts:[[1,'1장'],[2,'2장'],[3,'3장']].map(([n,l])=>({label:l,go:()=>upd(b.id,{n}),bg:b.n===n?'#003C8F':'#F3F4F6',fg:b.n===n?'#FFFFFF':'#4B5563'})),
         setText:(e)=>upd(b.id,{text:e.target.value}), setCap:(e)=>upd(b.id,{cap:e.target.value}),
         up:()=>move(i,-1), down:()=>move(i,1), del:()=>set(bl.filter(x=>x.id!==b.id))})),

@@ -45,11 +45,23 @@ export async function login(email: string, password: string) {
   if (typeof data.userId === "number") sessionStorage.setItem(userIdKey, String(data.userId));
   if (typeof data.displayName === "string") sessionStorage.setItem(displayNameKey, data.displayName);
 }
-export async function signup(email: string, password: string, displayName: string) {
+const pendingNicknameKey = "boogilog-pending-nickname";
+/** 회원가입 때 적은 별명. 프로필이 생긴 뒤(첫 로그인 저장) 부기홈 별명으로 저장한다 */
+export function takePendingNickname(): string | null {
+  const v = sessionStorage.getItem(pendingNicknameKey)?.trim() || null;
+  sessionStorage.removeItem(pendingNicknameKey);
+  return v;
+}
+export function peekPendingNickname(): string | null {
+  return sessionStorage.getItem(pendingNicknameKey)?.trim() || null;
+}
+/** displayName = 실명. showRealName=false 면 다른 학생에게는 별명(없으면 익명)으로 보인다 */
+export async function signup(email: string, password: string, displayName: string, nickname = "", showRealName = false) {
   const response = await fetch(`${apiBaseUrl}/auth/signup`, {
     method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" },
-    body: JSON.stringify({ email: email.trim(), password, displayName: displayName.trim() }), cache: "no-store",
+    body: JSON.stringify({ email: email.trim(), password, displayName: displayName.trim(), showRealName }), cache: "no-store",
   });
+  if (response.ok && nickname.trim()) sessionStorage.setItem(pendingNicknameKey, nickname.trim());
   const data = await response.json().catch(() => null);
   if (!response.ok) throw new Error(typeof data?.message === "string" ? data.message : "회원가입에 실패했어요.");
   if (typeof data?.token !== "string" || !data.token.trim()) throw new Error("인증 토큰이 없어요.");

@@ -57,14 +57,23 @@ export default function FirstLoginPage() {
                   </label>}
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                  <b style={{ fontSize: "14px" }}>학부</b>
-                  <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                  <b style={{ fontSize: "14px" }}>학부·학과</b>
+                  {v.deptGroups ? (v.deptGroups as any[]).map((g: any) => (
+                    <div key={g.college} style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                      <span style={{ fontSize: "12px", fontWeight: "700", color: "#6B7280" }}>{g.college}</span>
+                      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                        {g.chips.map((c: any, i_c: number) => (
+                          <button key={i_c} onClick={c.go} aria-pressed={c.bg === "#111827" || undefined} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
+                        ))}
+                      </div>
+                    </div>
+                  )) : <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                     {(v.depts ?? []).map((c: any, i_c: number) => (
                       <Fragment key={i_c}>
                         <button onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
                       </Fragment>
                     ))}
-                  </div>
+                  </div>}
                 </div>
                 {v.hasTrack ? (<>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px" }}>
@@ -128,10 +137,11 @@ export default function FirstLoginPage() {
                     <button onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
                   </Fragment>
                 ))}
+                {v.careerMore && <button onClick={v.showMoreCareers} style={ui.ghost}>전체 {v.careerCount}개 보기</button>}
               </div>
             </div>
             {v.live && <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}><input aria-label="희망 진로 직접 입력" value={v.careerText} onChange={v.setCareerText} placeholder="희망 진로 직접 입력" style={{ ...ui.input, flex: "1 1 240px", maxWidth: "360px" }} /><button disabled={v.busy} onClick={v.suggest} style={ui.outline}>관심 분야로 진로 추천</button></div>}
-            {!v.live && <div style={{ display: "flex", flexDirection: "column", gap: "8px", background: "#F7F8FA", borderRadius: "12px", padding: "12px 14px" }}>
+            {<div style={{ display: "flex", flexDirection: "column", gap: "8px", background: "#F7F8FA", borderRadius: "12px", padding: "12px 14px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                 <b style={{ fontSize: "13px" }}>흥미유형</b>
                 <span style={{ fontSize: "12px", color: "#6B7280" }}>고용24 직업선호도검사 · 선택 · 2개까지</span>

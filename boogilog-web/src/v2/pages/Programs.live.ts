@@ -39,7 +39,8 @@ export default class ProgramsLiveLogic extends DCLogic {
         if (me.profileCompleted) { const profile = await getProfile(); if (!signal?.aborted) this.setState({ keywords: [...(profile.interests ?? []), ...profile.desiredCareer.split(/\s+/).filter(k => k.length >= 2 && !/개발자|엔지니어|전문가/.test(k))] }); }
       } catch { /* 내 정보가 없어도 비교과 목록은 볼 수 있어요. */ }
     }
-    if (!signal?.aborted) this.setState({ userId, ...localStore.read<Partial<Prefs>>("programs", userId, {}) });
+    const prefs = await localStore.pull<Partial<Prefs>>("programs", userId, {});
+    if (!signal?.aborted) this.setState({ userId, ...prefs });
   }
   /** TODO(API): 관심 저장·알림 분야 구독 API가 없어서 이 브라우저에만 저장해요. */
   keep(patch: Partial<Prefs>) {

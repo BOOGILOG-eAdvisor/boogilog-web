@@ -26,7 +26,13 @@ export default function LoginPage() {
             </div>
           </div>
           <div style={{ flex: "1 1 380px", padding: "44px 40px", display: "flex", flexDirection: "column", gap: "14px" }}>
-            <h2 style={{ margin: "0 0 6px", fontSize: "22px", fontWeight: "900" }}>{v.register?"회원가입":"로그인"}</h2>{v.register && <><label htmlFor="lname">닉네임</label><input id="lname" style={{border:"1px solid #D9DEE6",borderRadius:10,padding:"13px 14px"}} value={v.name} onChange={v.setName} maxLength={80}/></>}
+            <h2 style={{ margin: "0 0 6px", fontSize: "22px", fontWeight: "900" }}>{v.register?"회원가입":"로그인"}</h2>{v.register && <>
+              <label htmlFor="lname" style={{ fontSize: "13px", fontWeight: "700", color: "#374151" }}>이름</label>
+              <input id="lname" placeholder="실명" autoComplete="name" style={{border:"1px solid #D9DEE6",borderRadius:10,padding:"13px 14px",fontFamily:"inherit",fontSize:"15px"}} value={v.name} onChange={v.setName} maxLength={40}/>
+              <label style={{ display: "flex", gap: "8px", alignItems: "center", fontSize: "13px", color: "#374151" }}><input type="checkbox" checked={v.showReal} onChange={v.toggleShowReal} />이름 공개</label>
+              <label htmlFor="lnick" style={{ fontSize: "13px", fontWeight: "700", color: "#374151" }}>별명</label>
+              <input id="lnick" placeholder="부기홈에 보일 이름" autoComplete="nickname" style={{border:"1px solid #D9DEE6",borderRadius:10,padding:"13px 14px",fontFamily:"inherit",fontSize:"15px"}} value={v.nick} onChange={v.setNick} maxLength={30}/>
+            </>}
             <label htmlFor="lid" style={{ fontSize: "13px", fontWeight: "700", color: "#374151" }}>이메일</label>
             <input id="lid" value={v.email} onChange={v.setEmail} placeholder="학교 이메일" style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "13px 14px", fontFamily: "inherit", fontSize: "15px" }} />
             <label htmlFor="lpw" style={{ fontSize: "13px", fontWeight: "700", color: "#374151" }}>비밀번호</label>

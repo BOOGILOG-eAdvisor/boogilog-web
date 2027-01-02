@@ -16,6 +16,10 @@ export interface RoomOptions {
   /** 게시글로 받은 오브젝트: 종류 → 연결된 글 제목 목록 */
   own?: Record<string, string[]>;
   storageKey?: string;
+  /** 서버에 저장된 내 방 배치 (있으면 브라우저 저장보다 먼저) */
+  saved?: unknown[];
+  /** 배치가 바뀔 때마다 (서버 저장용) */
+  onSave?: (layout: unknown[]) => void;
   maxHeight?: number;
   onPost?: (post: string) => void;
 }

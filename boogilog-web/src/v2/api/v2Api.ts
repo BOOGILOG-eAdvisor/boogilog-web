@@ -96,6 +96,11 @@ export type MinihomeCard = {
   totalVisits: number;
   postCount: number;
   lastPostAt: string | null;
+  track1Name?: string | null;
+  track2Name?: string | null;
+  classOf?: string | null;
+  desiredCareer?: string | null;
+  objectTypes?: string[];
 };
 
 export type MinihomeLikeResponse = {
@@ -423,4 +428,26 @@ export function moveRoomObject(objectId: number, x: number, y: number) {
     headers: headers(true),
     body: JSON.stringify({ x, y }),
   });
+}
+
+/** 3D 방 배치. userId 를 주면 그 사람 부기홈 것 (공개일 때만). 저장한 적 없으면 null */
+export async function fetchRoomLayout(userId?: number): Promise<unknown[] | null> {
+  const path = userId == null ? "/me/prefs/room3d" : `/users/${userId}/prefs/room3d`;
+  const data = await call<unknown>(path, { headers: headers() }).catch(() => null);
+  return Array.isArray(data) ? data : null;
+}
+
+let roomTimer: ReturnType<typeof setTimeout> | undefined;
+export function saveRoomLayout(layout: unknown[]) {
+  clearTimeout(roomTimer);
+  roomTimer = setTimeout(() => {
+    void call<void>("/me/prefs/room3d", { method: "PUT", headers: headers(true), body: JSON.stringify(layout) }).catch(() => undefined);
+  }, 500);
+}
+
+/** 방 물건(게시글로 받은 것) → 3D 방 가방: 종류 → 연결된 글 제목 */
+export function roomOwn(objects: { type: string; postTitle?: string | null }[]): Record<string, string[]> {
+  const own: Record<string, string[]> = {};
+  for (const o of objects) (own[o.type] ??= []).push(o.postTitle || "게시글");
+  return own;
 }

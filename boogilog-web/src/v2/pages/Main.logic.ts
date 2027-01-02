@@ -5,6 +5,8 @@ import { readTogether } from "../api/client";
 import { ReadLogic } from "../api/ReadLogic";
 import { fetchAcademicCalendar, fetchBanners, fetchDashboard, liveApi } from "../api/v2Api";
 import { getAuthToken } from "../../pages/auth/authApi";
+import { getCompletions } from "../api/studentApi";
+import { fetchAcademicSummary } from "../../pages/academicPlan/roadmapApi";
 
 export default class MainLogic extends ReadLogic {
   constructor(p){ super(p); this.state = { apiLoading:liveApi, i: 0, banners: null, calendar: null }; }
@@ -23,7 +25,8 @@ export default class MainLogic extends ReadLogic {
           authenticated ? fetchDashboard() : null,
           authenticated ? fetchBanners() : null
         ]);
-        return {calendar,dashboard,banners};
+        const [myCourses,summary]=authenticated?await Promise.all([getCompletions().catch(()=>null),fetchAcademicSummary(new AbortController().signal).catch(()=>null)]):[null,null];
+        return {calendar,dashboard,banners,myCourses,summary};
       });
     }
   }
@@ -92,6 +95,9 @@ export default class MainLogic extends ReadLogic {
       ?apiEnabled?null:{title:'2027학년도 1학기 교차신청',deadline:'2월 12일(금) 마감',href:'/v2/track'}
       :crossEvent?{title:crossEvent.title,deadline:crossEvent.startsOn,href:crossEvent.link||kindHref(crossEvent.kind)}:null;
     const today=new Date();
+    const kindColor=(k)=>/교양/.test(k||'')?{bg:'#E3F4EE',fg:'#0F7B6C'}:/필수|전필|전기/.test(k||'')?{bg:'#EEF3FB',fg:'#003C8F'}:{bg:'#F3F4F6',fg:'#374151'};
+    const ip=(this.state.myCourses||[]).find(c=>c.status==='IN_PROGRESS');
+    const liveTerm=ip?`${ip.academicYear}-${ip.semester}`:'';
     const calendarMonths=this.state.calendar===null?[]:[0,1].map((offset)=>{
       const first=new Date(today.getFullYear(),today.getMonth()+offset,1),year=first.getFullYear(),month=first.getMonth();
       const dayCount=new Date(year,month+1,0).getDate();
@@ -126,6 +132,10 @@ export default class MainLogic extends ReadLogic {
         {label:'교양',value:'24',total:'/ 31',pct:'77%',color:'#0F7B6C'},
         {label:'비교과',value:'200',total:'/ 800P',pct:'25%',color:'#B45309'}
       ]),
+      live:apiEnabled&&!!getAuthToken(),
+      termLabel:liveTerm,
+      liveCourses:(this.state.myCourses||[]).filter(c=>c.status==='IN_PROGRESS').map(c=>({name:c.name,kind:c.category||'과목',credit:c.credits,track:`${c.academicYear}-${c.semester}`,...kindColor(c.category)})),
+      reqGroups:Object.entries((this.state.summary?.missingRequiredCourses||[]).reduce((m,c)=>{(m[c.track||'전공']??=[]).push(c.name);return m;},{})).map(([track,names],k)=>({track,count:names.length,color:k%2?'#6D3FC0':'#003C8F',items:names.map(name=>({name,bg:'#EEF1F5',fg:'#4B5563'}))})),
       courses: [
         {name:'웹프로그래밍',kind:'전공필수',credit:3,track:'웹공학',bg:'#EEF3FB',fg:'#003C8F'},
         {name:'빅데이터기초',kind:'전공필수',credit:3,track:'빅데이터',bg:'#F1ECFA',fg:'#6D3FC0'},

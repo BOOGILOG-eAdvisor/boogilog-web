@@ -83,11 +83,12 @@ export default function MainPage() {
           <div style={{ flex: "999 1 600px", minWidth: "0", display: "flex", flexDirection: "column", gap: "24px" }}>
             <section style={{ background: "#FFFFFF", borderRadius: "20px", border: "1px solid #E5E9F0", padding: "24px 28px", display: "flex", flexDirection: "column", gap: "16px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>이번 학기 · 2026-2 (목업 · TODO: 수강 내역 연동)</h2>
+                <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>{v.live ? `이번 학기${v.termLabel ? " · " + v.termLabel : ""}` : "이번 학기 · 2026-2"}</h2>
                 <Go href="/v2/roadmap" style={{ fontSize: "13px", color: "#003C8F", fontWeight: "500" }}>로드맵에서 보기</Go>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "12px" }}>
-                {(v.courses ?? []).map((c: any, i_c: number) => (
+                {v.live && !(v.liveCourses ?? []).length && <span style={{ fontSize: "13px", color: "#6B7280" }}>듣는 중인 과목 없음 · 이수 입력에서 추가</span>}
+                {((v.live ? v.liveCourses : v.courses) ?? []).map((c: any, i_c: number) => (
                   <Fragment key={i_c}>
                     <Go href="/v2/courses" style={{ border: "1px solid #E5E9F0", borderRadius: "14px", padding: "14px 16px", display: "flex", flexDirection: "column", gap: "8px" }}>
                       <span style={{ alignSelf: "flex-start", fontSize: "11px", fontWeight: "700", padding: "3px 8px", borderRadius: "8px", background: c.bg, color: c.fg }}>{c.kind}</span>
@@ -99,8 +100,17 @@ export default function MainPage() {
               </div>
             </section>
             <section style={{ background: "#FFFFFF", borderRadius: "20px", border: "1px solid #E5E9F0", padding: "24px 28px", display: "flex", flexDirection: "column", gap: "14px" }}>
-              <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>남은 전공필수 (목업 · TODO: 트랙별 개설 정보 연동)</h2>
+              <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>남은 전공필수</h2>
               <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                {v.live ? (<>
+                  {!(v.reqGroups ?? []).length && <span style={{ fontSize: "13px", color: "#6B7280" }}>남은 전공필수 없음</span>}
+                  {(v.reqGroups ?? []).map((g: any) => (
+                    <div key={g.track} style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
+                      <span style={{ minWidth: "72px", fontSize: "13px", fontWeight: "700", color: g.color }}>{g.track} {g.count}</span>
+                      {g.items.map((r: any, i_r: number) => <Go key={i_r} href="/v2/courses" style={{ fontSize: "13px", padding: "6px 11px", borderRadius: "14px", background: r.bg, color: r.fg, fontWeight: "500" }}>{r.name}</Go>)}
+                    </div>
+                  ))}
+                </>) : (<>
                 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
                   <span style={{ width: "72px", fontSize: "13px", fontWeight: "700", color: "#003C8F" }}>웹공학 6</span>
                   {(v.webReq ?? []).map((r: any, i_r: number) => (
@@ -117,14 +127,15 @@ export default function MainPage() {
                     </Fragment>
                   ))}
                 </div>
-                <div style={{ display: "flex", gap: "14px", fontSize: "12px", color: "#4B5563" }}>
+                </>)}
+                {!v.live && <div style={{ display: "flex", gap: "14px", fontSize: "12px", color: "#4B5563" }}>
                   <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                     <span style={{ width: "10px", height: "10px", borderRadius: "5px", background: "#003C8F" }}></span>2027-1 개설
                   </span>
                   <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                     <span style={{ width: "10px", height: "10px", borderRadius: "5px", background: "#E5E9F0" }}></span>2027-2 이후
                   </span>
-                </div>
+                </div>}
               </div>
             </section>
           </div>

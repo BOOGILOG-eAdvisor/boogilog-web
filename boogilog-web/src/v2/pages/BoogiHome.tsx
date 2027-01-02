@@ -152,7 +152,7 @@ export default function BoogiHomePage() {
                     <span style={{ fontSize: "12px", color: "#6B7280" }}>물건 {v.objs.length}</span>
                     <span style={{ fontSize: "12px", color: "#6B7280" }}>· 오브젝트를 올리거나 눌러 글 미리보기</span>
                   </div>
-                  <Room3D readOnly layout={SENIOR_ROOM} own={SENIOR_OWN} charSrc="/v2/char_male.png" charName="이도윤" />
+                  {v.room3d?.live ? <Room3D readOnly layout={v.room3d.layout} own={v.room3d.own} charSrc={v.room3d.charSrc} charName={v.room3d.charName} /> : <Room3D readOnly layout={SENIOR_ROOM} own={SENIOR_OWN} charSrc="/v2/char_male.png" charName="이도윤" />}
                   <div style={{ display: "flex", flexDirection: "column" }}>
                     {(v.posts ?? []).map((p: any, i_p: number) => (
                       <Fragment key={i_p}>

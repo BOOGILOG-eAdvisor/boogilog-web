@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
+import PostBody from "../PostBody";
 import V2Header from "../V2Header";
 import { Go } from "../Go";
 import PostLogic from "./Post.logic";
@@ -117,7 +118,7 @@ export default function PostPage() {
                 </span>
               </div>
               {v.cur.plain ? (<>
-                <p style={{ margin: "0", fontSize: "15px", lineHeight: "1.8", color: "#374151" }}>{v.cur.body}</p>
+                <PostBody text={v.cur.body} style={{ fontSize: "15px", lineHeight: "1.8", color: "#374151" }} />
               </>) : null}
               {(v.cur.blocks ?? []).map((b: any, i_b: number) => (
                 <Fragment key={i_b}>

@@ -1,6 +1,7 @@
 /* eslint-disable */
 // @ts-nocheck
 // 시안 화면 로직 (가짜 데이터). API 연결 시 renderVals 안의 데이터를 API 응답으로 바꾸면 돼요.
+import { stripImages } from "../postImages";
 import { readTogether } from "../api/client";
 import { ReadLogic } from "../api/ReadLogic";
 import {
@@ -18,11 +19,15 @@ import {
   liveApi,
   moveRoomObject,
   saveHomeIntro,
+  fetchRoomLayout,
+  saveRoomLayout,
+  roomOwn,
   savePrivacy as savePrivacyApi,
   setPostOrder,
   updateGoal,
 } from "../api/v2Api";
 import { getAuthToken, getAuthUserId } from "../../pages/auth/authApi";
+import { fetchUnits } from "../../pages/academicPlan/advisingApi";
 import { getRoomTooltipPosition } from "../roomTooltip";
 
 export default class MyRoomLogic extends ReadLogic {
@@ -35,8 +40,8 @@ export default class MyRoomLogic extends ReadLogic {
     if(!liveApi || !getAuthToken())return;
     return this.loadScreen(async()=>{
       if(!userId)throw new Error('사용자 정보를 확인할 수 없습니다.');
-      const [apiMini,apiPosts,apiQuestions,introData,privacyData]=await readTogether([
-        fetchMinihome(userId),fetchUserPosts(userId),fetchQuestions(userId),fetchHomeIntro(),fetchPrivacy()
+      const [apiMini,apiPosts,apiQuestions,introData,privacyData,roomSaved,units]=await readTogether([
+        fetchMinihome(userId),fetchUserPosts(userId),fetchQuestions(userId),fetchHomeIntro(),fetchPrivacy(),fetchRoomLayout(),fetchUnits(new AbortController().signal).catch(()=>[])
       ]);
       const placed=Object.fromEntries(apiMini.objects.map((object)=>[
         object.type,
@@ -45,7 +50,7 @@ export default class MyRoomLogic extends ReadLogic {
       const scopeIndex=(scope)=>scope==='ALL'?0:scope==='TRACK'?1:2;
       const scopes=privacyData.fieldVisibility;
       return {
-        apiMini,placed,savedPlaced:placed,apiPosts,apiQuestions,introData,privacyData,
+        apiMini,placed,savedPlaced:placed,roomSaved,roomReady:true,unitNames:Object.fromEntries(units.map(u=>[u.unitId,u.name])),apiPosts,apiQuestions,introData,privacyData,
         readme:introData.intro||'',nickname:introData.nickname||'',bgmTitle:introData.bgmTitle||'',bgmUrl:introData.bgmUrl||'',
         vis:privacyData.visibility==='PRIVATE'?2:scopes.home==='TRACK'?1:0,
         fork:privacyData.visibility==='FORK',
@@ -109,7 +114,7 @@ export default class MyRoomLogic extends ReadLogic {
     const rawApiPosts=s.apiPosts ?? (m ? [...m.pinnedPosts, ...m.recentPosts].filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i) : null);
     const apiPosts=rawApiPosts ? rawApiPosts.map((p)=>({
       id:p.id,cat:p.categoryLabel,title:p.title,date:p.createdAt?.slice(0,10).replaceAll('-','.')||'',likes:p.likeCount,
-      sum:p.aiSummary||p.content?.slice(0,120)||''
+      sum:p.aiSummary||stripImages(p.content).slice(0,120)||''
     })) : null;
     const meta=(id)=>ALL.find(a=>a[0]===id);
     const setPl=(np)=>this.setState({placed:np});
@@ -217,9 +222,10 @@ export default class MyRoomLogic extends ReadLogic {
         })
         .filter((q)=>s.qf==='open'?q.open:q.answered),
       displayName:m?.owner?.displayName||(m?'이름 미설정':'김한성'),
+      room3d:m?{ready:!!this.state.roomReady,key:'boogi-room3d-v4-'+(m.owner?.userId??'me'),saved:this.state.roomSaved||undefined,own:roomOwn(m.objects||[]),charSrc:m.owner?.avatarKey==='MALE'?'/v2/char_male.png':'/v2/char_female.png',charName:m.owner?.displayName||'내 캐릭터',onSave:saveRoomLayout}:{ready:!this.state.apiLoading,key:'boogi-room3d-v4',charSrc:'/v2/char_female.png',charName:'김한성'},
       classOf:m?.owner?.classOf||(m?'':'25학번'),
       visits:m?.visits||(m?{today:0,total:0}:{today:4,total:87}),
-      profileTracks:[m?.owner?.track1,m?.owner?.track2].filter(Boolean),
+      profileTracks:[m?.owner?.track1,m?.owner?.track2].filter(Boolean).map(id=>this.state.unitNames?.[id]||id),
       profileCareer:m?.owner?.desiredCareer||'진로 미설정',
       profileIntro:s.introData?.intro??m?.owner?.intro??m?.owner?.bio??'',
       readmeView:!s.rEdit, readmeEdit:s.rEdit,
@@ -349,7 +355,7 @@ export default class MyRoomLogic extends ReadLogic {
         category:s.tipPost?.categoryLabel||meta(s.hoveredId)?.[2]||'',
         date:s.tipPost?.createdAt?.slice(0,10).replaceAll('-','.')||'',
         title:s.tipPost?.title||'게시글 상세',
-        summary:s.tipError?s.tipError:s.tipLoading?'게시글 내용을 불러오는 중…':s.tipPost?.aiSummary||s.tipPost?.content||'등록된 본문이 없습니다.',
+        summary:s.tipError?s.tipError:s.tipLoading?'게시글 내용을 불러오는 중…':s.tipPost?.aiSummary||stripImages(s.tipPost?.content)||'등록된 본문이 없습니다.',
         keep:()=>this.keepTip(),
         leave:()=>this.hideTip()
       }:null,

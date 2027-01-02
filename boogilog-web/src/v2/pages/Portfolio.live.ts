@@ -1,3 +1,4 @@
+import { stripImages } from "../postImages";
 import { DCLogic } from "../runtime";
 import { chip, kindStyle, localStore } from "../ui";
 import { fetchUnits } from "../../pages/academicPlan/advisingApi";
@@ -23,7 +24,7 @@ const clip = (value: string) => value.length > 220 ? value.slice(0, 220) + "…"
 function toItems(courses: Completion[], posts: Post[], programs: ProgramCompletion[]): Item[] {
   return [
     ...courses.filter(c => c.status === "COMPLETED").map(c => ({ id: "c" + c.id, g: "수업" as const, title: c.name, when: `${c.academicYear}-${c.semester}`, grade: c.grade ?? undefined, desc: `${kindStyle(c.category).kind} · ${c.credits}학점`, text: c.name, major: /^전/.test(c.category) })),
-    ...posts.map(p => ({ id: "p" + p.id, g: p.category === "CERTIFICATE" ? "자격증·어학" as const : "프로젝트·게시글" as const, title: p.title, when: month(p.createdAt), desc: p.achieved ? (p.category === "CERTIFICATE" ? "합격" : "수상") : p.categoryLabel, text: [p.title, p.content, p.learned].join(" "), post: p })),
+    ...posts.map(p => ({ id: "p" + p.id, g: p.category === "CERTIFICATE" ? "자격증·어학" as const : "프로젝트·게시글" as const, title: p.title, when: month(p.createdAt), desc: p.achieved ? (p.category === "CERTIFICATE" ? "합격" : "수상") : p.categoryLabel, text: [p.title, stripImages(p.content), p.learned].join(" "), post: p })),
     ...programs.map(p => ({ id: "x" + p.id, g: "비교과" as const, title: p.name, when: p.completionDate ? month(p.completionDate) : `${p.academicYear}-${p.semester}`, pts: p.points + "P", desc: "비교과 이수", text: p.name })),
   ];
 }
@@ -60,7 +61,7 @@ export default class PortfolioLiveLogic extends DCLogic {
       ]);
       if (!this.alive) return;
       const items = toItems(courses, posts, programs), target = profile?.desiredCareer || "백엔드 개발자";
-      const saved = localStore.read<Partial<Saved>>("portfolio", me.userId, {});
+      const saved = await localStore.pull<Partial<Saved>>("portfolio", me.userId, {});
       const on = saved.on ?? Object.fromEntries(recommend(items, saved.target ?? target).filter(r => r.pick).map(r => [r.id, true]));
       this.setState({ me, profile, tracks, items, summary, roadmap, units: Object.fromEntries(units.map(u => [u.unitId, u.name])), target, ...saved, on, errors, loading: false });
     } catch (e) { if (this.alive) this.setState({ errors: [errorMessage(e)], loading: false }); }
@@ -103,7 +104,7 @@ export default class PortfolioLiveLogic extends DCLogic {
       toggleGrade: () => this.keep({ grade: !s.grade }), gLabel: s.grade ? "성적 표시 켜짐" : "성적 숨김", gBg: s.grade ? "#003C8F" : "#FFFFFF", gFg: s.grade ? "#FFFFFF" : "#4B5563", pickedCount: sel.length,
       groups: GROUPS.map(g => ({ name: g, items: items.filter(i => i.g === g).map(i => { const o = !!on[i.id]; return { title: i.title, tag: i.grade ?? i.pts ?? i.when, tagFg: i.grade?.startsWith("A") ? "#003C8F" : "#6B7280", bg: o ? "#F4F8FE" : "#FFFFFF", box: o ? "1px solid #003C8F" : "1px solid #CBD2DC", fill: o ? "#003C8F" : "#FFFFFF", mark: o ? "✓" : "", toggle: () => this.keep({ on: { ...on, [i.id]: !o } }) }; }) })).filter(g => g.items.length),
       skills: skills.length ? skills : ["없음"],
-      projects: sel.filter(isProject).map(i => ({ title: i.title, meta: [i.post!.categoryLabel, i.post!.myRole, i.when, i.post!.achieved ? "수상" : ""].filter(Boolean).join(" · "), lines: [{ k: "한 일", v: clip(i.post!.content ?? "") }, { k: "배운 점", v: clip(i.post!.learned ?? "") }, { k: "결과물", v: i.post!.resultUrl ?? "" }].filter(l => l.v) })), hasProj: sel.some(isProject),
+      projects: sel.filter(isProject).map(i => ({ title: i.title, meta: [i.post!.categoryLabel, i.post!.myRole, i.when, i.post!.achieved ? "수상" : ""].filter(Boolean).join(" · "), lines: [{ k: "한 일", v: clip(stripImages(i.post!.content)) }, { k: "배운 점", v: clip(i.post!.learned ?? "") }, { k: "결과물", v: i.post!.resultUrl ?? "" }].filter(l => l.v) })), hasProj: sel.some(isProject),
       courses: sel.filter(i => i.g === "수업").map(i => ({ title: i.title, learn: `${i.when} · ${i.desc}`, gradeShown: s.grade ? i.grade ?? "" : "" })), hasCourse: sel.some(i => i.g === "수업"),
       exps: exps.map(i => ({ date: i.when, title: i.title, desc: i.desc, tag: i.pts ?? i.g })), hasExp: exps.length > 0,
       school: `한성대학교 ${unit(profile?.admissionUnitId)}`.trim(), schoolMeta: `${trackText} · ${profile ? `${profile.admissionYear}.03 ~ 재학 (${profile.currentGrade}학년)` : "학적 정보 없음"}`,

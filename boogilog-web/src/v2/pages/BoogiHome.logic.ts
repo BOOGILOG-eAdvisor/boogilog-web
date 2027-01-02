@@ -1,9 +1,11 @@
 /* eslint-disable */
 // @ts-nocheck
 // 시안 화면 로직 (가짜 데이터). API 연결 시 renderVals 안의 데이터를 API 응답으로 바꾸면 돼요.
+import { stripImages } from "../postImages";
 import { readTogether } from "../api/client";
 import { ReadLogic } from "../api/ReadLogic";
-import { createQuestion, fetchMinihome, fetchPost, fetchQuestions, likeMinihome, unlikeMinihome, liveApi } from "../api/v2Api";
+import { fetchUnits } from "../../pages/academicPlan/advisingApi";
+import { createQuestion, fetchRoomLayout, roomOwn, fetchMinihome, fetchPost, fetchQuestions, likeMinihome, unlikeMinihome, liveApi } from "../api/v2Api";
 import { getAuthToken } from "../../pages/auth/authApi";
 import { getRoomTooltipPosition } from "../roomTooltip";
 
@@ -13,8 +15,8 @@ export default class BoogiHomeLogic extends ReadLogic {
     if (liveApi) {
       const userId=Number(new URLSearchParams(window.location.search).get("userId")) || 2;
       return this.loadScreen(async()=>{
-        const [apiMini,apiQuestions]=await readTogether([fetchMinihome(userId),fetchQuestions(userId)]);
-        return {apiMini,apiQuestions,sel:apiMini.objects[0]?.id??null};
+        const [apiMini,apiQuestions,roomLayout,units]=await readTogether([fetchMinihome(userId),fetchQuestions(userId),fetchRoomLayout(userId),fetchUnits(new AbortController().signal).catch(()=>[])]);
+        return {apiMini,apiQuestions,roomLayout,unitNames:Object.fromEntries(units.map(u=>[u.unitId,u.name])),sel:apiMini.objects[0]?.id??null};
       });
     }
   }
@@ -29,6 +31,7 @@ export default class BoogiHomeLogic extends ReadLogic {
     const apiEnabled=liveApi&&!this.state.fallback;
     const B='/v2/';
     const m=this.state.apiMini;
+    const tn=(id)=>this.state.unitNames?.[id]||id;
     const mockObjects = [
       {id:'trophy',label:'트로피',img:B+'obj_TROPHY.png',x:170,y:42,w:52,flip:false,cat:'공모전',date:'2025.05',title:'SW중심대학 경진대회 우수상',sum:'스터디 매칭 서비스로 우수상. 기획부터 배포까지 팀장으로 참여.',tx:230,ty:30},
       {id:'books',label:'책 더미',img:B+'obj_BOOK_STACK.png',x:168,y:140,w:58,flip:false,cat:'수업',date:'2025.06',title:'데이터베이스 기말 프로젝트',sum:'수강신청 시스템 ERD 설계와 MySQL 구현. 정규화를 직접 적용.',tx:236,ty:120},
@@ -64,7 +67,7 @@ export default class BoogiHomeLogic extends ReadLogic {
       return [{
         ...art,id:object.id,type:object.type,postId:object.postId,x:object.x,y:object.y,flip:object.x>420,
         cat:post?.categoryLabel||art.cat,date:post?.createdAt?.slice(0,10).replaceAll('-','.')||'',
-        title:post?.title||object.postTitle||'연결된 게시글',sum:post?.aiSummary||post?.content?.slice(0,120)||''
+        title:post?.title||object.postTitle||'연결된 게시글',sum:post?.aiSummary||stripImages(post?.content).slice(0,120)||''
       }];
     }) : mockObjects;
     const sel = O.find(o=>o.id===this.state.sel) || O[0] || {id:null};
@@ -91,7 +94,7 @@ export default class BoogiHomeLogic extends ReadLogic {
     };
     const apiPosts=m ? miniPosts.map((p)=>({
       cat:p.categoryLabel,title:p.title,date:p.createdAt?.slice(0,10).replaceAll('-','.')||'',
-      bg:'#EEF3FB',fg:'#003C8F',likes:p.likeCount,sum:p.aiSummary||p.content?.slice(0,120)||''
+      bg:'#EEF3FB',fg:'#003C8F',likes:p.likeCount,sum:p.aiSummary||stripImages(p.content).slice(0,120)||''
     })) : null;
     return {
       rings:[1,2,3,4],
@@ -100,7 +103,8 @@ export default class BoogiHomeLogic extends ReadLogic {
       isHome:t===0,isProfile:t===1,isRoadmap:t===2,isPosts:t===3,isGuest:t===4,
       displayName:m?.owner?.displayName||(m?'이름 미설정':'이도윤 선배'),
       classOf:m?.owner?.classOf||(m?'':'23학번'),
-      profileTracks:[m?.owner?.track1,m?.owner?.track2].filter(Boolean),
+      profileTracks:[m?.owner?.track1,m?.owner?.track2].filter(Boolean).map(tn),
+      room3d:m?{live:true,layout:this.state.roomLayout||undefined,own:roomOwn(m.objects||[]),charSrc:m.owner?.avatarKey==='FEMALE'?'/v2/char_female.png':'/v2/char_male.png',charName:m.owner?.displayName||'부기'}:{live:false},
       profileCareer:m?.owner?.desiredCareer||'진로 미설정',
       visits:m?.visits||(m?{today:0,total:0}:{today:63,total:1280}),
       objs: O.map(o=>({
@@ -115,7 +119,7 @@ export default class BoogiHomeLogic extends ReadLogic {
       tip:hovered?{
         position:this.state.tipPos,
         cat:this.state.tipPost?.categoryLabel||hovered.cat,date:this.state.tipPost?.createdAt?.slice(0,10).replaceAll('-','.')||hovered.date,
-        title:this.state.tipPost?.title||hovered.title,sum:this.state.tipPost?.aiSummary||this.state.tipPost?.content?.slice(0,120)||hovered.sum,
+        title:this.state.tipPost?.title||hovered.title,sum:this.state.tipPost?.aiSummary||stripImages(this.state.tipPost?.content).slice(0,120)||hovered.sum,
         loading:this.state.tipLoading,error:this.state.tipError,
         keep:()=>this.keepTip(),leave:()=>this.hideTip()
       }:null,
@@ -130,7 +134,7 @@ export default class BoogiHomeLogic extends ReadLogic {
       anon:this.state.anon, toggleAnon:()=>this.setState({anon:!this.state.anon}), anonBg:this.state.anon?'#003C8F':'#FFFFFF', anonFg:this.state.anon?'#FFFFFF':'#4B5563',
       readme:m ? [
         {t:`${m.owner.displayName}${m.owner.desiredCareer ? ` · ${m.owner.desiredCareer}` : ''}`,size:'15px',weight:900,color:'#111827'},
-        {t:[m.owner.classOf,[m.owner.track1,m.owner.track2].filter(Boolean).join(' · ')].filter(Boolean).join(' · '),size:'13px',weight:400,color:'#4B5563'},
+        {t:[m.owner.classOf,[m.owner.track1,m.owner.track2].filter(Boolean).map(tn).join(' · ')].filter(Boolean).join(' · '),size:'13px',weight:400,color:'#4B5563'},
         {t:m.owner.bio||'',size:'13px',weight:400,color:'#374151'}
       ].filter((line)=>line.t) : [{t:'이도윤 · 백엔드 개발자',size:'15px',weight:900,color:'#111827'}],
       togglePlay:()=>this.setState({play:!this.state.play}), playIcon:this.state.play?'❚❚':'▶', playLabel:this.state.play?'일시정지':'재생',       song:{t:m?.owner?.bgmTitle||(m?'BGM 미설정':'출근길 플레이리스트'),a:m?.owner?.bgmUrl||(m?'':'Spotify · 이도윤')},
