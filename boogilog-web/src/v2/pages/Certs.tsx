@@ -26,13 +26,14 @@ export default function CertsPage() {
           </div>
         </div>
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
-          <span style={{ fontSize: "13px", fontWeight: "700", color: "#6B7280" }}>분야</span>
+          <span style={{ fontSize: "13px", fontWeight: "700", color: "#6B7280" }}>트랙</span>
           {(v.fs ?? []).map((c: any, i_c: number) => (
             <Fragment key={i_c}>
               <button onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
             </Fragment>
           ))}
           <span style={{ flex: "1" }}></span>
+          {v.setQ && <input aria-label="자격증 검색" value={v.q ?? ""} onChange={v.setQ} placeholder="자격증 검색" style={{ border: "1px solid #D9DEE6", borderRadius: "10px", padding: "8px 12px", fontFamily: "inherit", fontSize: "13px", width: "180px" }} />}
           <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.source}</span>
         </div>
         <div style={{ display: "flex", gap: "20px", flexWrap: "wrap", alignItems: "flex-start" }}>

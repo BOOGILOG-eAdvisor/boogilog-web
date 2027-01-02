@@ -3,7 +3,7 @@ import { fetchAiPortfolio } from "../api/v2Api";
 import { DCLogic } from "../runtime";
 import { chip, kindStyle, localStore } from "../ui";
 import { fetchUnits } from "../../pages/academicPlan/advisingApi";
-import { fetchAcademicSummary, fetchRoadmapDetail } from "../../pages/academicPlan/roadmapApi";
+import { fetchAcademicSummary, fetchRoadmapDetail, request } from "../../pages/academicPlan/roadmapApi";
 import type { AcademicSummary, RoadmapDetail } from "../../pages/academicPlan/roadmapApi";
 import { errorMessage, getCompletions, getMe, getPosts, getProfile, getProgramCompletions, getTracks, listRoadmaps } from "../api/studentApi";
 import type { Completion, Me, Post, Profile, ProgramCompletion, Tracks } from "../api/studentApi";
@@ -29,7 +29,7 @@ function toItems(courses: Completion[], posts: Post[], programs: ProgramCompleti
     ...programs.map(p => ({ id: "x" + p.id, g: "비교과" as const, title: p.name, when: p.completionDate ? month(p.completionDate) : `${p.academicYear}-${p.semester}`, pts: p.points + "P", desc: "비교과 이수", text: p.name })),
   ];
 }
-/** TODO(API): AI 추천 API가 없어서 직무 단어·성적·수상 여부로 골라요. */
+/** 서버 추천(/me/portfolio/recommendations)을 못 받을 때만 쓰는 간단 규칙: 직무 단어·성적·수상 여부 */
 function recommend(items: Item[], job: string) {
   const words = wordsFor(job);
   return items.map(i => {
@@ -88,7 +88,9 @@ export default class PortfolioLiveLogic extends DCLogic {
     const unit = (id?: string | null) => id ? (s.units as Record<string, string>)[id] ?? id : "";
     const trackNames = [unit(tracks?.track1), unit(tracks?.track2)].filter(Boolean).map(n => n.replace(/\s*트랙$/, "")), trackText = trackNames.join(" / ") || "트랙 미정";
     const isProject = (i: Item) => !!i.post && ["PROJECT", "HACKATHON", "CONTEST"].includes(i.post.category);
-    const recs = recommend(items, s.target).sort((a, b) => Number(b.pick) - Number(a.pick)), exps = sel.filter(i => i.g !== "수업" && !isProject(i));
+    const server = s.serverRecs as null | { job: string; items: { type: string; id: number; title: string; pick: boolean; reason: string }[] };
+    const pre: Record<string, string> = { COURSE: "c", POST: "p", PROGRAM: "x" };
+    const recs = (server && server.job === s.target ? server.items.map(r => ({ id: pre[r.type] + r.id, title: r.title, pick: r.pick, why: r.reason })) : recommend(items, s.target)).sort((a, b) => Number(b.pick) - Number(a.pick)), exps = sel.filter(i => i.g !== "수업" && !isProject(i));
     const text = sel.map(i => i.text).join(" "), skills = SKILLS.filter(([, p]) => p.test(text)).map(([n]) => n);
     const missing = summary?.missingRequiredCourses ?? [];
     const gaps = [
@@ -104,7 +106,7 @@ export default class PortfolioLiveLogic extends DCLogic {
     return {
       live: true, loading: s.loading, errors: s.errors, reload: () => void this.load(), needProfile: !s.loading && !!s.me && !profile, noItems: !s.loading && !items.length,
       targets: [...new Set([profile?.desiredCareer, s.target, "데이터 분석가", "공공기관 전산직"].filter(Boolean) as string[])].map(k => chip(k, k === s.target, () => { this.keep({ target: k }); this.setState({ ai: false, applied: false }); })),
-      aiBadge: "기록 추천", runAi: () => this.setState({ ai: true, applied: false }), aiLabel: s.ai ? "다시 추천" : "추천 받기", aiOn: s.ai,
+      aiBadge: "직무별 추천", runAi: () => { this.setState({ ai: true, applied: false }); void request(`/me/portfolio/recommendations?job=${encodeURIComponent(s.target)}`).then(r => { if (this.alive) this.setState({ serverRecs: r }); }).catch(() => undefined); }, aiLabel: s.ai ? "다시 추천" : "추천 받기", aiOn: s.ai,
       aiList: recs.map(r => ({ verb: r.pick ? "담기" : "빼기", fg: r.pick ? "#003C8F" : "#9CA3AF", title: r.title, why: r.why })),
       applyAi: () => { this.keep({ on: Object.fromEntries(recs.filter(r => r.pick).map(r => [r.id, true])) }); this.setState({ applied: true }); }, applyLabel: s.applied ? "추천대로 담음" : "추천대로 담기",
       name: s.me?.displayName ?? "이름 없음", role: s.target, intro: s.aiIntro || profile?.bio || `${trackText}에서 공부하며 ${s.target} 진로를 준비하고 있습니다.`, aiStrengths: s.aiStrengths ?? [], aiBusy: !!s.aiBusy, aiError: s.aiError || "", aiWrite: () => void this.aiWrite(sel.map(i => [i.title, i.desc].filter(Boolean).join(" · "))), aiClear: s.aiIntro ? () => this.keep({ aiIntro: undefined, aiStrengths: undefined }) : null, links: ["부기홈"], address: "공유 주소 준비 중", verified: "내 기록 미리보기",

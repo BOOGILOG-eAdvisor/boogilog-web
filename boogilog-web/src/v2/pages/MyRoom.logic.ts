@@ -3,7 +3,7 @@
 // 시안 화면 로직 (가짜 데이터). API 연결 시 renderVals 안의 데이터를 API 응답으로 바꾸면 돼요.
 import { stripImages } from "../postImages";
 import { bgmKind } from "../bgm";
-import { readTogether } from "../api/client";
+import { readTogether, call, headers } from "../api/client";
 import { ReadLogic } from "../api/ReadLogic";
 import {
   answerQuestion,
@@ -131,11 +131,14 @@ export default class MyRoomLogic extends ReadLogic {
       {id:2,title:POSTS[2],categoryLabel:'프로젝트',createdAt:'2026.12',aiSummary:'학교 식단을 크롤링해 매일 아침 메뉴를 알려주는 웹 서비스를 구현했습니다.',content:'React 화면과 Spring Boot API를 연결해 첫 배포까지 진행했습니다.'}
     ];
     const s=this.state, ed=s.editing, pl=s.placed;
+    const pinnedIds=s.pinned ?? (m?.pinnedPosts||[]).map((p)=>p.id);
     const rawApiPosts=s.apiPosts ?? (m ? [...m.pinnedPosts, ...m.recentPosts].filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i) : null);
     const apiPosts=rawApiPosts ? rawApiPosts.map((p)=>({
       id:p.id,cat:p.categoryLabel,title:p.title,date:p.createdAt?.slice(0,10).replaceAll('-','.')||'',likes:p.likeCount,
-      sum:p.aiSummary||stripImages(p.content).slice(0,120)||''
-    })) : null;
+      sum:p.aiSummary||stripImages(p.content).slice(0,120)||'',
+      pinned:pinnedIds.includes(p.id),pinLabel:pinnedIds.includes(p.id)?'고정됨':'고정',
+      togglePin:(e)=>{e.preventDefault();e.stopPropagation();const on=pinnedIds.includes(p.id);const next=on?pinnedIds.filter(x=>x!==p.id):[...pinnedIds,p.id];if(next.length>3){this.setState({pinError:'고정은 3개까지예요.'});return;}this.setState({pinned:next,pinError:null});call('/me/pinned-posts',{method:'PUT',headers:headers(true),body:JSON.stringify(next)}).catch((err)=>this.setState({pinned:pinnedIds,pinError:err instanceof Error?err.message:'고정하지 못했어요.'}));}
+    })).sort((a,b)=>Number(b.pinned)-Number(a.pinned)) : null;
     const meta=(id)=>ALL.find(a=>a[0]===id);
     const setPl=(np)=>this.setState({placed:np});
     const showTip=(id,event)=>{
@@ -176,6 +179,7 @@ export default class MyRoomLogic extends ReadLogic {
     const availablePosts=s.apiPosts??(m?[...m.pinnedPosts,...m.recentPosts].filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i):apiEnabled&&getAuthToken()?[]:POSTS.map((title,i)=>({id:null,title,link:i})));
     const sel=s.sel&&pl[s.sel]?s.sel:null;
     return {
+      pinError:s.pinError,
       mockData:!apiEnabled||!getAuthToken(),
       rings:[1,2,3,4],
       tabs:['홈','프로필','로드맵','게시글','질문함','설정'].map((l,i)=>({label:l,go:()=>this.setState({tab:i,editing:false,sel:null,hoveredId:null}),bg:i===s.tab?'#FFFFFF':'#7D879A',fg:i===s.tab?'#003C8F':'#FFFFFF',weight:i===s.tab?700:500})),

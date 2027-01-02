@@ -216,14 +216,16 @@ export default function MyRoomPage() {
               </>) : null}
               {v.isAct ? (<>
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                  {v.pinError && <span role="alert" style={{ fontSize: "12px", color: "#B91C1C" }}>{v.pinError}</span>}
                   {(v.acts ?? []).map((p: any, i_p: number) => (
                     <Fragment key={i_p}>
-                      <Go href="/v2/posts" style={{ border: "1px solid #E5E9F0", borderRadius: "12px", padding: "12px 14px", display: "flex", flexDirection: "column", gap: "6px" }}>
+                      <Go href={p.id ? `/v2/posts?post=${p.id}` : "/v2/posts"} style={{ border: p.pinned ? "1px solid #F5D98E" : "1px solid #E5E9F0", background: p.pinned ? "#FFFBEB" : undefined, borderRadius: "12px", padding: "12px 14px", display: "flex", flexDirection: "column", gap: "6px" }}>
                         <span style={{ display: "flex", gap: "8px", alignItems: "center" }}>
                           <span style={{ fontSize: "11px", fontWeight: "700", padding: "3px 8px", borderRadius: "8px", background: "#F3F4F6", color: "#374151" }}>{p.cat}</span>
                           <b style={{ fontSize: "14px" }}>{p.title}</b>
                           <span style={{ flex: "1" }}></span>
                           <span style={{ fontSize: "12px", color: "#6B7280" }}>♥ {p.likes} · {p.date}</span>
+                          {p.togglePin && <button onClick={p.togglePin} aria-pressed={p.pinned} style={{ border: "1px solid #E5E9F0", background: p.pinned ? "#FFF4D6" : "#FFFFFF", color: p.pinned ? "#92400E" : "#6B7280", fontSize: "11px", fontWeight: 700, padding: "3px 8px", borderRadius: "8px", cursor: "pointer" }}>{p.pinLabel}</button>}
                         </span>
                         <span style={{ display: "flex", gap: "6px", alignItems: "flex-start" }}>
                           <span style={{ flexShrink: "0", fontSize: "10px", fontWeight: "700", padding: "2px 6px", borderRadius: "6px", background: "#EEF3FB", color: "#003C8F" }}>AI 요약</span>
