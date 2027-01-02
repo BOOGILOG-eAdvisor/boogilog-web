@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import SourceNote from "../SourceNote";
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
@@ -100,6 +101,7 @@ export default function ExplorePage() {
           <span style={{ color: "#4B5563" }}>{v.page} / {v.pages}</span>
           <button onClick={v.next ?? undefined} disabled={!v.next} aria-label="다음" style={{ border: "1px solid #E5E9F0", background: "#FFFFFF", borderRadius: "10px", padding: "8px 14px", fontWeight: 700, color: v.next ? "#111827" : "#C5CAD3" }}>다음</button>
         </div>}
+      <SourceNote k="explore" />
       </main>
     </div>
   );

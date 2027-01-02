@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import SourceNote from "../SourceNote";
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
@@ -253,6 +254,7 @@ export default function PortfolioPage() {
             </>) : null}
           </section>
         </div>
+      <SourceNote k="portfolio" />
       </main>
     </div>
   );

@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import SourceNote from "../SourceNote";
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
@@ -476,6 +477,7 @@ export default function MainPage() {
           </div>
           </>}
         </section>
+      <SourceNote k="main" />
       </main>
       <footer style={{ borderTop: "1px solid #E5E9F0", background: "#FFFFFF" }}>
         <div style={{ maxWidth: "1240px", margin: "0 auto", padding: "18px 24px", display: "flex", gap: "20px", flexWrap: "wrap", fontSize: "13px", color: "#4B5563" }}>

@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import SourceNote from "../SourceNote";
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
 import PostBody from "../PostBody";
@@ -162,6 +163,7 @@ export default function PostPage() {
             </article>
           </>) : null}
         </div>
+      <SourceNote k="posts" />
       </main>
     </div>
   );

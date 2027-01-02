@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import SourceNote from "../SourceNote";
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
@@ -213,6 +214,7 @@ export default function RoadmapPage() {
           {v.checkError && <div role="alert" style={ui.error}>{v.checkError}</div>}
           {v.checkItems.map((c: any, i: number) => <div key={i} style={{ display: "flex", gap: "10px", alignItems: "center", fontSize: "13px", padding: "6px 0", borderTop: "1px solid #F0F2F5" }}><span style={{ fontSize: "11px", fontWeight: "700", padding: "3px 8px", borderRadius: "8px", background: c.bg, color: c.fg, flexShrink: "0" }}>{c.l}</span>{c.m}</div>)}
         </section>}
+      <SourceNote k="roadmap" />
       </main>
       <div style={{ position: "sticky", bottom: "0", background: "#00164F", color: "#FFFFFF" }}>
         <div style={{ maxWidth: "1240px", margin: "0 auto", padding: "14px 24px", display: "flex", gap: "28px", alignItems: "center", flexWrap: "wrap", fontSize: "14px" }}>

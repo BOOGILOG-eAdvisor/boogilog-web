@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import SourceNote from "../SourceNote";
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
@@ -68,6 +69,7 @@ export default function CertsPage() {
             <Go href="/v2/posts/write" style={{ textAlign: "center", background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "10px", borderRadius: "10px" }}>합격 후기 쓰기</Go>
           </aside>
         </div>
+      <SourceNote k="certs" />
       </main>
     </div>
   );

@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import SourceNote from "../SourceNote";
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
@@ -108,6 +109,7 @@ export default function OnboardingPage() {
             </div>
           </section>
         </div>
+      <SourceNote k="track" />
       </main>
     </div>
   );

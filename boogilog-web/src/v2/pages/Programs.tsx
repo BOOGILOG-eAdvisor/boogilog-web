@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import SourceNote from "../SourceNote";
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
@@ -95,6 +96,7 @@ export default function ProgramsPage() {
           ))}
         </div>
         {v.more && <button onClick={v.more} style={{ ...ui.outline, alignSelf: "center" }}>더 보기 ({v.list.length} / {v.total})</button>}
+      <SourceNote k="programs" />
       </main>
     </div>
   );

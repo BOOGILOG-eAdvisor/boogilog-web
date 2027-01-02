@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import SourceNote from "../SourceNote";
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
@@ -53,6 +54,7 @@ function MockRecordPage() {
             <button onClick={v.confirm} style={{ border: "none", background: v.cBg, color: "#FFFFFF", fontSize: "15px", fontWeight: "700", padding: "12px 22px", borderRadius: "10px" }}>이수 확정</button>
           </div>
         </section>
+      <SourceNote k="record" />
       </main>
     </div>
   );

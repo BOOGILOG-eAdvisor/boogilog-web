@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import SourceNote from "../SourceNote";
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
@@ -354,6 +355,7 @@ export default function FirstLoginPage() {
             <button disabled={v.loading||v.busy} onClick={v.next} style={{ border: "none", background: "#003C8F", color: "#FFFFFF", fontSize: "15px", fontWeight: "700", padding: "12px 26px", borderRadius: "12px" }}>{v.nextLabel}</button>
           </>) : null}
         </div>
+      <SourceNote k="start" />
       </main>
     </div>
   );
