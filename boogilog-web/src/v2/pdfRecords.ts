@@ -9,7 +9,7 @@ export type GradeReport = { studentNumber: string | null; grade: number | null; 
 export type ExtraRow = { year: number; semester: number; type: string; name: string; points: number; end: string };
 export type ExtraReport = { studentNumber: string | null; grade: number | null; rows: ExtraRow[]; total: number | null };
 
-const CAT = /^(교필|선필교|교선|일교|전기|전필|전지|전선|일선|교직|교직선|부전\S*|복전\S*|연전\S*)$/;
+const CAT = /^[가-힣]{1,4}$/;
 const GRADE = /^(A\+|A0|A|B\+|B0|B|C\+|C0|C|D\+|D0|D|F|P|NP|S|U)$/;
 const TYPES = /^(상담·심리지원|학습역량강화|진로·취업지원|전공역량강화|창업지원|봉사|글로벌역량강화|비교과|[가-힣·]+지원|[가-힣·]+강화)$/;
 
@@ -42,6 +42,8 @@ const line = (r: Row) => r.toks.map(t => t.s).join(" ");
 export function parseGradeReport(pages: PdfItem[][]): GradeReport {
   let studentNumber: string | null = null, grade: number | null = null, status: string | null = null, totalCredits: number | null = null;
   const out: GradeRow[] = [];
+  // 다음 페이지 맨 위 과목은 앞 페이지 같은 칸의 마지막 학기에 이어진다
+  const lastTerm: ({ year: number; semester: number } | null)[] = [null, null];
   for (const items of pages) {
     const all = rows(items);
     for (const r of all) {
@@ -49,8 +51,8 @@ export function parseGradeReport(pages: PdfItem[][]): GradeReport {
       if (m && !studentNumber) { studentNumber = m[1]; grade = Number(m[2]); status = m[3]; }
     }
     const mid = 420;
-    for (const [a, b] of [[-1, mid], [mid, 1e9]] as const) {
-      let term: { year: number; semester: number } | null = null;
+    for (const [col, [a, b]] of ([[-1, mid], [mid, 1e9]] as const).entries()) {
+      let term: { year: number; semester: number } | null = lastTerm[col];
       for (const r of rows(items, a, b)) {
         for (const t of r.toks) { const h = /^(\d{4})\s*학년도\s*(\d)\s*학기$/.exec(t.s); if (h) term = { year: Number(h[1]), semester: Number(h[2]) }; }
         if (!term) continue;
@@ -60,6 +62,7 @@ export function parseGradeReport(pages: PdfItem[][]): GradeReport {
           out.push({ ...term, category: toks[i].s, name: toks[i + 1].s.replace(/^\(R\)\s*/, ""), credits: Number(toks[i + 2].s), grade: toks[i + 3].s });
         }
       }
+      lastTerm[col] = term;
     }
     const first = all.find(r => r.toks.some(t => t.s === "취득학점"));
     if (first && totalCredits == null) { const next = all[all.indexOf(first) + 1]; const n = Number(next?.toks[1]?.s); if (Number.isFinite(n)) totalCredits = n; }
@@ -72,15 +75,24 @@ const termOf = (y: number, m: number) => m >= 3 && m <= 8 ? { year: y, semester:
 
 export function parseExtraReport(pages: PdfItem[][]): ExtraReport {
   let studentNumber: string | null = null, grade: number | null = null, total: number | null = null;
-  const out: ExtraRow[] = [];
-  for (const items of pages) {
+  type Raw = { page: number; type: string; name: string; points: number; end: string; cands: string[] };
+  const raws: Raw[] = [];
+  const heads: { page: number; term: string }[] = []; // 왼쪽 "2026년 / 1학기" 머리글, 읽는 순서대로
+  pages.forEach((items, page) => {
     const all = rows(items);
     for (const r of all) {
       const l = line(r);
       const sn = /학\s*번\s*:\s*(\d{7,10})/.exec(l); if (sn && !studentNumber) studentNumber = sn[1];
       const g = /학\s*년\s*:\s*(\d)/.exec(l); if (g && grade == null) grade = Number(g[1]);
-      const tt = /합\s*계\s+[\d.]+\s*시간\s+[\d.]+\s+(\d+)/.exec(l); if (tt) total = Number(tt[1]);
+      const tt = /합\s*계.*?([\d.]+)\s+(\d+)\s*$/.exec(l); if (tt) total = Number(tt[2]);
     }
+    const hr = rows(items, 30, 90);
+    hr.forEach((r, i) => {
+      const y = r.toks.map(t => /^(\d{4})\s*년$/.exec(t.s)).find(Boolean);
+      if (!y) return;
+      const sem = [r, hr[i + 1]].flatMap(x => x ? x.toks : []).map(t => /^([12])\s*학기$/.exec(t.s)).find(Boolean);
+      if (sem) heads.push({ page, term: `${y[1]}-${sem[1]}` });
+    });
     const prog = rows(items, 150, 366);
     const dates = prog.flatMap(r => r.toks.filter(t => /^\[\s*\d{4}\./.test(t.s)).map(t => ({ y: r.y, s: t.s })));
     const types = rows(items, 90, 165), pts = rows(items, 480, 530);
@@ -90,11 +102,24 @@ export function parseExtraReport(pages: PdfItem[][]): ExtraReport {
       const above = i > 0 ? dates[i - 1].y : 1e9;
       const name = prog.filter(r => r.y > d.y && r.y < Math.min(above, d.y + 40)).map(r => r.toks.filter(t => !/^\[\s*\d{4}\./.test(t.s) && !/^[\d.]+시$/.test(t.s)).map(t => t.s).join("")).filter(Boolean).join("").replace(/\s+/g, " ").trim();
       const near = (rs: Row[], test: (s: string) => boolean) => rs.filter(r => r.y > d.y - 14 && r.y < Math.min(above, d.y + 40)).flatMap(r => r.toks.filter(t => test(t.s)).map(t => ({ y: r.y, s: t.s }))).sort((a, b) => Math.abs(a.y - d.y - 6) - Math.abs(b.y - d.y - 6))[0]?.s;
-      const type = near(types, s => TYPES.test(s)) ?? "";
       const p = near(pts, s => /^(\d+|-)$/.test(s));
-      out.push({ ...termOf(Number(dm[4]), Number(dm[5])), type, name, points: p && p !== "-" ? Number(p) : 0, end: `${dm[4]}-${dm[5]}-${dm[6]}` });
+      const te = termOf(Number(dm[4]), Number(dm[5])), ts = termOf(Number(dm[1]), Number(dm[2]));
+      raws.push({ page, type: near(types, s => TYPES.test(s)) ?? "", name, points: p && p !== "-" ? Number(p) : 0,
+        end: `${dm[4]}-${dm[5]}-${dm[6]}`, cands: [...new Set([`${te.year}-${te.semester}`, `${ts.year}-${ts.semester}`])] });
     });
-  }
+  });
+  // 머리글은 학기 칸 가운데에 있어서 위치만으로는 못 정한다 → 학기 순서(최근→과거)를 따라가며 날짜로 맞춘다
+  let hi = 0;
+  const out: ExtraRow[] = raws.map(r => {
+    if (heads.length) {
+      const cur = heads[hi]?.term, next = heads[hi + 1];
+      if (next && r.cands.includes(next.term) && (next.page === r.page || !r.cands.includes(cur))) hi++;
+      else if (!r.cands.includes(cur)) { const j = heads.findIndex((h, k) => k > hi && r.cands.includes(h.term)); if (j > 0) hi = j; }
+    }
+    const term = heads[hi]?.term ?? r.cands[0];
+    const [year, semester] = term.split("-").map(Number);
+    return { year, semester, type: r.type, name: r.name, points: r.points, end: r.end };
+  });
   return { studentNumber, grade, rows: out, total };
 }
 

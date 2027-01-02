@@ -3,7 +3,7 @@ import { fetchCourses } from "../pages/academicPlan/roadmapApi";
 import type { CourseOption } from "../pages/academicPlan/roadmapApi";
 import { fetchCurriculum } from "../pages/academicPlan/advisingApi";
 import { request } from "../pages/academicPlan/roadmapApi";
-import { addCompletion, deleteCompletion, errorMessage, getCompletions, getProfile, getProgramCompletions, getTracks } from "./api/studentApi";
+import { addCompletion, deleteCompletion, errorMessage, getCompletions, getProfile, getProgramCompletions, getTracks, listRoadmaps } from "./api/studentApi";
 import type { Completion } from "./api/studentApi";
 import { fetchGeCourses } from "./api/geApi";
 import { parseExtraReport, parseGradeReport, readPdf } from "./pdfRecords";
@@ -80,24 +80,39 @@ export default function PdfImport({ onDone }: { onDone?: () => void }) {
     if (!plan) return;
     setBusy("저장하는 중"); setErr("");
     let n = 0;
-    try {
-      if (plan.kind === "grade") {
-        for (const it of plan.items) {
-          if (it.action === "skip") continue;
+    const failed: string[] = [];
+    // 한 과목이 안 들어가도 나머지는 계속 넣는다
+    if (plan.kind === "grade") {
+      for (const it of plan.items) {
+        if (it.action === "skip") continue;
+        try {
           if (it.action === "update" && it.existing) await deleteCompletion(it.existing.id);
-          const failed = it.row.grade === "F" || it.row.grade === "NP";
-          await addCompletion({ courseCode: it.code, courseName: it.row.name, academicYear: it.row.year, semester: it.row.semester, category: CAT[it.row.category] ?? it.row.category, credits: it.row.credits, grade: it.row.grade, status: failed ? "FAILED" : "COMPLETED" });
+          const fail = it.row.grade === "F" || it.row.grade === "NP";
+          await addCompletion({ courseCode: it.code, courseName: it.row.name, academicYear: it.row.year, semester: it.row.semester, category: CAT[it.row.category] ?? it.row.category, credits: it.row.credits, grade: it.row.grade, status: fail ? "FAILED" : "COMPLETED" });
           n++;
-        }
-      } else {
-        for (const it of plan.items) {
-          if (it.action === "skip") continue;
+        } catch (e) { failed.push(`${it.row.name}: ${errorMessage(e)}`); }
+      }
+      setBusy("로드맵에 넣는 중");
+      let synced = 0;
+      try {
+        const rms = await listRoadmaps();
+        const main = rms.find(r => r.isPrimary) ?? rms[0];
+        if (main) { await request(`/roadmaps/${main.id}/sync-completions`, { method: "POST" }); synced = 1; }
+      } catch (e) { failed.push(`로드맵 반영: ${errorMessage(e)}`); }
+      setMsg(`${n}과목을 넣었어요${synced ? " · 대표 로드맵 지난 학기에도 넣었어요" : ""}`);
+    } else {
+      for (const it of plan.items) {
+        if (it.action === "skip") continue;
+        try {
           await request("/me/program-completions", { method: "POST", body: JSON.stringify({ programId: null, name: it.row.name.slice(0, 255), academicYear: it.row.year, semester: it.row.semester, points: it.row.points, completionDate: it.row.end }) });
           n++;
-        }
+        } catch (e) { failed.push(`${it.row.name}: ${errorMessage(e)}`); }
       }
-      setMsg(`${n}개를 넣었어요${plan.kind === "grade" ? " · 로드맵의 지난 학기에도 반영돼요" : ""}`); setPlan(null); setWarn([]); onDone?.();
-    } catch (e) { setErr(`${n}개 넣은 뒤 멈췄어요: ${errorMessage(e)}`); } finally { setBusy(""); }
+      setMsg(`${n}개를 넣었어요`);
+    }
+    if (failed.length) setErr(`못 넣은 것 ${failed.length}개 · ${failed.slice(0, 3).join(" / ")}${failed.length > 3 ? " …" : ""}`);
+    setPlan(null); setWarn([]); setBusy("");
+    if (!failed.length) onDone?.();
   };
 
   const pick = (fn: (f: File) => Promise<void>) => (e: React.ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void fn(f); };
