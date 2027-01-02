@@ -152,7 +152,7 @@ export default function BoogiHomePage() {
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <span style={{ fontSize: "14px", fontWeight: "700" }}>부기룸</span>
                     <span style={{ fontSize: "12px", color: "#6B7280" }}>물건 {v.objs.length}</span>
-                    <span style={{ fontSize: "12px", color: "#6B7280" }}>· 말풍선을 누르면 그 글로 가요</span>
+                    <span style={{ fontSize: "12px", color: "#6B7280" }}>· 반짝이는 물건을 누르면 글 말풍선이 나와요</span>
                   </div>
                   {v.room3d?.live ? <Room3D readOnly postIds={v.room3d.postIds} layout={v.room3d.layout} own={v.room3d.own} charSrc={v.room3d.charSrc} charName={v.room3d.charName} /> : <Room3D readOnly layout={SENIOR_ROOM} own={SENIOR_OWN} charSrc="/v2/char_male.png" charName="이도윤" />}
                   <div style={{ display: "flex", flexDirection: "column" }}>
