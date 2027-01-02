@@ -5,6 +5,7 @@ import { stripImages } from "../postImages";
 import { ReadLogic } from "../api/ReadLogic";
 import { createPost, fetchFeed, fetchPost, fetchUserPosts, likePost, liveApi, unlikePost } from "../api/v2Api";
 import { charSrc } from "../ui";
+import { myCharNow } from "../myAvatar";
 import { getAuthDisplayName, getAuthToken, getAuthUserId } from "../../pages/auth/authApi";
 
 export default class PostLogic extends ReadLogic {
@@ -43,7 +44,7 @@ export default class PostLogic extends ReadLogic {
     ];
     const apiPosts=st.apiPosts?.map((f)=>({...f.post?f:{post:f,authorName:getAuthDisplayName()||'나'}})).map((f)=>({p:f.post,f})).map(({p,f})=>({
       id:p.id,api:true,category:p.category,likeCount:p.likeCount,likedByMe:p.likedByMe,
-      cat:p.categoryLabel,title:p.title,who:f.authorName||'익명',track:'',char:f.avatarKey?charSrc(f.avatarKey):F,
+      cat:p.categoryLabel,title:p.title,who:f.authorName||'익명',track:'',char:f.avatarKey?charSrc(f.avatarKey):(f.mine||String(p.userId)===String(getAuthUserId())?(myCharNow()||M):F),
       date:p.createdAt?.slice(0,10).replaceAll('-','.')||'',obj:B+'obj_'+(f.objectType||'PROJECT_BOARD')+'.png',objName:f.objectLabel||'방 물건',
       room:String(p.userId)===String(getAuthUserId())?'/v2/home':`/v2/home/senior?userId=${p.userId}`,sum:p.aiSummary?[p.aiSummary]:[stripImages(p.content).slice(0,120)||''],
       tags:[p.categoryLabel],body:p.content||'',blocks:null

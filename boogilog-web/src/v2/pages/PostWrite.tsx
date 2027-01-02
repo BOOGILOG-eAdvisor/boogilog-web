@@ -64,6 +64,7 @@ export default function PostWritePage() {
     if (!live) { setErr("사진은 로그인하면 올릴 수 있어요."); return; }
     setErr(""); setUploading(n => n + files.length);
     for (const f of [...files]) {
+      if (f.type === "image/gif" && f.size > 5 * 1024 * 1024) { setErr("GIF는 5MB까지 올릴 수 있어요."); setUploading(n => n - 1); continue; }
       try { const url = await uploadImage(f); insert(`<figure><img data-src="${url}" src="${apiBaseUrl}${url}" alt="사진"></figure><p><br></p>`); }
       catch (e) { setErr(e instanceof Error ? e.message : "사진을 올리지 못했어요."); }
       finally { setUploading(n => n - 1); }
@@ -115,6 +116,9 @@ export default function PostWritePage() {
       const res = await createPost({ category: code as never, title: title.trim(), content: full, achieved: (cat === "공모전" || cat === "자격증") && ach, visibility: vis as never });
       try { localStorage.removeItem(DRAFT); } catch { /* 없음 */ }
       setDone({ label: res.grantedObject.typeLabel, type: res.grantedObject.type }); setPanel(false);
+      // 발행 뒤에는 새 글을 바로 쓸 수 있게 비운다
+      setTitle(""); setTags([]); setCat(""); setAch(false); setPreview(null); range.current = null;
+      if (ed.current) ed.current.innerHTML = "";
     } catch (e) { setErr(e instanceof Error ? e.message : "발행하지 못했어요."); }
     finally { setBusy(false); }
   };
@@ -143,7 +147,7 @@ export default function PostWritePage() {
           {preview == null && <button onClick={saveDraft} style={{ border: "1px solid #D9DEE6", background: "#FFFFFF", color: "#374151", fontSize: "14px", fontWeight: 700, padding: "8px 14px", borderRadius: "8px", marginRight: 4 }}>저장</button>}
           <button onClick={() => setPreview(preview == null ? toStorage(html()) : null)} style={{ border: "1px solid #D9DEE6", background: "#FFFFFF", color: "#374151", fontSize: "14px", fontWeight: 700, padding: "8px 14px", borderRadius: "8px", marginRight: 4 }}>{preview == null ? "미리보기" : "편집"}</button>
           <div style={{ position: "relative" }}>
-            <button onClick={() => { setPanel(!panel); setErr(""); }} disabled={busy || !!done} style={{ border: "none", background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: 700, padding: "8px 18px", borderRadius: "8px" }}>발행</button>
+            <button onClick={() => { setPanel(!panel); setErr(""); }} disabled={busy} style={{ border: "none", background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: 700, padding: "8px 18px", borderRadius: "8px" }}>발행</button>
             {panel && (
               <div style={{ position: "absolute", right: 0, top: "44px", width: "340px", background: "#FFFFFF", border: "1px solid #D9DEE6", borderRadius: "12px", boxShadow: "0 12px 30px rgba(0,0,0,.14)", padding: "18px", display: "flex", flexDirection: "column", gap: "14px", zIndex: 30 }}>
                 <div style={{ display: "grid", gridTemplateColumns: "70px 1fr", gap: "12px", alignItems: "start" }}>
@@ -194,7 +198,7 @@ export default function PostWritePage() {
         {done && (
           <div style={{ background: "#E3F4EE", border: "1px solid #BFE8D6", borderRadius: 14, padding: "14px 18px", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <img src={`/v2/obj_${done.type}.png`} alt="" style={{ width: 44, height: 38, objectFit: "contain" }} />
-            <b style={{ fontSize: 14, color: "#0F5B4F" }}>{live ? `발행 완료 · AI가 고른 물건 ${done.label}` : "로그인하면 발행할 수 있어요"}</b>
+            <b style={{ fontSize: 14, color: "#0F5B4F" }}>{live ? `발행 완료 · AI가 고른 물건 ${done.label} · 새 글을 이어서 쓸 수 있어요` : "로그인하면 발행할 수 있어요"}</b>
             <span style={{ flex: 1 }} />
             {live && <Go href="/v2/home" style={{ fontSize: 13, fontWeight: 700, color: "#003C8F", background: "#FFFFFF", border: "1px solid #C9D6EA", padding: "8px 12px", borderRadius: 10 }}>방에서 보기</Go>}
             <Go href="/v2/posts" style={{ fontSize: 13, fontWeight: 700, color: "#003C8F" }}>글 목록</Go>

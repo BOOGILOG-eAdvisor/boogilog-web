@@ -2,6 +2,7 @@
 import SourceNote from "../SourceNote";
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
+import { useNavigate } from "react-router-dom";
 import V2Header from "../V2Header";
 import { liveMock } from "../ui";
 import { Go } from "../Go";
@@ -11,7 +12,7 @@ import { liveApi } from "../../pages/auth/authApi";
 import { ui } from "../ui";
 
 export default function FirstLoginPage() {
-  const v: any = useLogic(liveApi ? FirstLoginLiveLogic : FirstLoginLogic);
+  const v: any = useLogic(liveApi ? FirstLoginLiveLogic : FirstLoginLogic, { navigate: useNavigate() });
   return (
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>
       <V2Header mock={liveMock()} variant={v.editMode ? "user" : "bare"} active="" />

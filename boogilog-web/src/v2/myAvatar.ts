@@ -52,3 +52,6 @@ export async function removeMyPhoto() {
   await call<void>("/me/prefs/avatar-photo", { method: "PUT", headers: headers(true), body: JSON.stringify({}) });
   keep({ ...cached(), photo: null });
 }
+
+/** 로직 파일(훅을 못 쓰는 곳)에서 쓰는 내 캐릭터 그림 (아직 모르면 null) */
+export function myCharNow(): string | null { const a = cached(); return a.key ? charSrc(a.key) : null; }

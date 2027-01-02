@@ -6,7 +6,7 @@ import { spotifyEmbed } from "../spotify";
 import { readTogether } from "../api/client";
 import { ReadLogic } from "../api/ReadLogic";
 import { fetchUnits } from "../../pages/academicPlan/advisingApi";
-import { createQuestion, fetchRoomLayout, roomOwn, roomPostIds, fetchMinihome, fetchPost, fetchQuestions, likeMinihome, unlikeMinihome, liveApi, fetchUserRoadmap, fetchUserPosts } from "../api/v2Api";
+import { createQuestion, fetchRoomLayout, roomOwn, roomPostIds, fetchMinihome, fetchPost, fetchQuestions, likeMinihome, unlikeMinihome, liveApi, fetchUserRoadmap, fetchUserPosts, forkRoadmap } from "../api/v2Api";
 import { getAuthToken } from "../../pages/auth/authApi";
 import { getRoomTooltipPosition } from "../roomTooltip";
 import { charSrc } from "../ui";
@@ -129,6 +129,15 @@ export default class BoogiHomeLogic extends ReadLogic {
       apiError:this.state.apiError,offline:!apiEnabled,mockData:!apiEnabled,
       posts: (apiPosts || (apiEnabled?[]:all)).slice(0,3),
       allPosts: apiPosts || (apiEnabled?[]:all),
+      forkBusy:!!this.state.forkBusy, forkMsg:this.state.forkMsg||'',
+      fork:async()=>{
+        if(!getAuthToken()){this.props.navigate?.('/v2/login');return;}
+        const rm=this.state.userRoadmap;
+        if(!rm){this.setState({forkMsg:'이 학우는 로드맵을 공개하지 않았어요.'});return;}
+        this.setState({forkBusy:true,forkMsg:''});
+        try{const r=await forkRoadmap(rm.roadmapId);this.props.navigate?.(`/v2/roadmap?rm=${r.roadmapId}`);}
+        catch(e){this.setState({forkBusy:false,forkMsg:e instanceof Error?e.message:'로드맵을 가져오지 못했어요.'});}
+      },
       realRoadmap:!!this.state.userRoadmap,topPostTitle:this.state.topPost?.title||'',fiveYear:(this.state.userRoadmap?.postgradPlan||'').split('\n').map(l=>l.replace(/^\d년차:\s*/,'').trim()).filter(Boolean).join(' → '),
       sems:this.state.userRoadmap?this.state.userRoadmap.semesters.filter(x=>x.blocks.length).map(x=>({name:`${x.year}학년 ${x.semester}학기`,credit:`${x.credits}학점`,list:x.blocks.map(b=>b.title)})):
 [{name:'3학년 1학기',credit:'15학점',list:['웹프레임워크1','웹서버프로그래밍','데이터베이스설계','빅데이터프로그래밍','AI 응용']},{name:'3학년 2학기',credit:'12학점',list:['웹프레임워크2','클라우드 컴퓨팅','데이터마이닝','인공지능']}],

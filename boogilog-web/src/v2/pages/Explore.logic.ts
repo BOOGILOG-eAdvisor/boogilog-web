@@ -67,8 +67,8 @@ export default class ExploreLogic extends ReadLogic {
         badge:'',hasBadge:false
       };
     });
-    const hasLiveApi=apiEnabled&&!!s.apiHomes;
-    const source=hasLiveApi?(apiHomes??[]):H;
+    const hasLiveApi=apiEnabled;
+    const source=hasLiveApi?(apiHomes??[]):H; // 서버 모드에서는 불러오는 동안에도 예시(2D) 카드를 보여 주지 않는다
     let list=source.filter(h=>(s.tr==='전체'||h.tags.includes(s.tr))&&(!q||h.name.includes(q)||String(h.career||'').includes(q)||String(h.bio||'').includes(q)||h.track.includes(q)));
     list=list.slice().sort((a,b)=>s.sort==='likes'?(b.likes??b.fork)-(a.likes??a.fork):b.visit-a.visit);
     const freq={};(hasLiveApi?(apiHomes??[]):[]).forEach(h=>h.tags.forEach(t=>{freq[t]=(freq[t]||0)+1;}));

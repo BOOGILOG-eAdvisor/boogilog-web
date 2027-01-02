@@ -510,3 +510,9 @@ export type SeniorRoadmap = { roadmapId: number; userId: number; displayName: st
 export function fetchUserRoadmap(userId: number) {
   return call<SeniorRoadmap>(`/users/${userId}/roadmap`, { headers: headers() });
 }
+
+/** 학우 대표 로드맵을 내 로드맵으로 가져오기 (Fork) */
+export type ForkResult = { forkId: number; roadmapId: number; sourceRoadmapId: number; changes: unknown[]; warnings: string[] };
+export function forkRoadmap(roadmapId: number, body: { title?: string; fromYear?: number } = {}) {
+  return call<ForkResult>(`/roadmaps/${roadmapId}/fork`, { method: "POST", headers: headers(true), body: JSON.stringify(body) });
+}

@@ -2,6 +2,7 @@
 import SourceNote from "../SourceNote";
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
+import { useNavigate } from "react-router-dom";
 import V2Header from "../V2Header";
 import SpotifyPlayer from "../SpotifyPlayer";
 import { Go } from "../Go";
@@ -34,7 +35,7 @@ const SENIOR_ROOM = [
 ];
 
 export default function BoogiHomePage() {
-  const v: any = useLogic(BoogiHomeLogic);
+  const v: any = useLogic(BoogiHomeLogic, { navigate: useNavigate() });
   if (v.apiLoading || v.apiError) return (
     <>
       <V2Header mock={false} />
@@ -129,7 +130,8 @@ export default function BoogiHomePage() {
               </div>
               {v.likeError && <span role="alert" style={{ fontSize: "12px", color: "#B91C1C" }}>{v.likeError}</span>}
               <div style={{ flex: "1" }}></div>
-              <Go href="/v2/roadmap" style={{ textAlign: "center", background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "12px", borderRadius: "10px" }}>로드맵 가져오기</Go>
+              {v.forkMsg && <span role="alert" style={{ fontSize: "12px", color: "#B91C1C" }}>{v.forkMsg}</span>}
+              <button onClick={v.fork} disabled={v.forkBusy} style={{ border: "none", textAlign: "center", background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "12px", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>{v.forkBusy && <span className="v2-spin v2-spinner" style={{ borderColor: "rgba(255,255,255,.35)", borderTopColor: "#FFFFFF" }} />}{v.forkBusy ? "가져오는 중" : "로드맵 가져오기"}</button>
               <button onClick={v.openAsk} style={{ border: "1px solid #003C8F", background: "#FFFFFF", color: "#003C8F", fontSize: "14px", fontWeight: "700", padding: "11px", borderRadius: "10px" }}>{v.askLabel}</button>
             </section>
             <div aria-hidden="true" style={{ width: "28px", display: "flex", flexDirection: "column", justifyContent: "space-around", alignItems: "center", padding: "60px 0" }}>

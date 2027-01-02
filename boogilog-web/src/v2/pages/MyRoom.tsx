@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Fragment } from "react";
+import { useMyAvatar } from "../myAvatar";
 import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
 import SpotifyPlayer from "../SpotifyPlayer";
@@ -9,6 +10,7 @@ import Room3D from "../room3d/Room3D";
 
 export default function MyRoomPage() {
   const v: any = useLogic(MyRoomLogic);
+  const av = useMyAvatar();
   if (v.apiLoading || v.apiError) return (
     <>
       <V2Header mock={false} />
@@ -29,7 +31,7 @@ export default function MyRoomPage() {
                 <span style={{ color: "#374151" }}>{v.visits.total}</span>
               </div>
               <div style={{ background: "#EEF3FB", borderRadius: "12px", height: "230px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <img src="/v2/char_female.png" alt="김한성 캐릭터" style={{ width: "106px", height: "206px", objectFit: "contain" }} />
+                {av.photo ? <img src={av.face} alt="내 프로필 사진" style={{ width: "180px", height: "180px", borderRadius: "90px", objectFit: "cover", border: "4px solid #FFFFFF" }} /> : <img src={v.mockData ? "/v2/char_female.png" : av.char || "/v2/char_male.png"} alt="내 캐릭터" style={{ width: "106px", height: "206px", objectFit: "contain", visibility: v.mockData || av.char ? "visible" : "hidden" }} />}
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <span style={{ fontSize: "19px", fontWeight: "900" }}>{v.displayName}</span>

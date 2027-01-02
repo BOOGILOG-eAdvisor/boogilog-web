@@ -35,7 +35,7 @@ export default class RoadmapLiveLogic extends DCLogic {
   didMount() {
     this.lifecycle = new AbortController();
     const signal = this.lifecycle.signal;
-    void this.load();
+    void this.load(Number(new URLSearchParams(window.location.search).get("rm")) || undefined);
     getMe().then(me => { if (!signal.aborted) this.setState({ me, sem: Math.min(7, currentSemesterIndex(me.currentGrade) + 1) }); }).catch(() => { /* 학년을 모르면 1학년 1학기부터 보여요. */ });
     fetchAcademicSummary(signal).then(summary => { if (!signal.aborted) this.setState({ summary }); }).catch(e => { if (!signal.aborted) this.setState({ summaryError: errorMessage(e) }); });
   }
