@@ -6,7 +6,7 @@ import { spotifyEmbed } from "../spotify";
 import { readTogether } from "../api/client";
 import { ReadLogic } from "../api/ReadLogic";
 import { fetchUnits } from "../../pages/academicPlan/advisingApi";
-import { createQuestion, fetchRoomLayout, roomOwn, roomPostIds, fetchMinihome, fetchPost, fetchQuestions, likeMinihome, unlikeMinihome, liveApi } from "../api/v2Api";
+import { createQuestion, fetchRoomLayout, roomOwn, roomPostIds, fetchMinihome, fetchPost, fetchQuestions, likeMinihome, unlikeMinihome, liveApi, fetchUserRoadmap, fetchUserPosts } from "../api/v2Api";
 import { getAuthToken } from "../../pages/auth/authApi";
 import { getRoomTooltipPosition } from "../roomTooltip";
 import { charSrc } from "../ui";
@@ -18,7 +18,8 @@ export default class BoogiHomeLogic extends ReadLogic {
       const userId=Number(new URLSearchParams(window.location.search).get("userId")) || 2;
       return this.loadScreen(async()=>{
         const [apiMini,apiQuestions,roomLayout,units]=await readTogether([fetchMinihome(userId),fetchQuestions(userId),fetchRoomLayout(userId),fetchUnits(new AbortController().signal).catch(()=>[])]);
-        return {apiMini,apiQuestions,roomLayout,unitNames:Object.fromEntries(units.map(u=>[u.unitId,u.name])),sel:apiMini.objects[0]?.id??null};
+        const [userRoadmap,userPosts]=await Promise.all([fetchUserRoadmap(userId).catch(()=>null),fetchUserPosts(userId,undefined,'like').catch(()=>[])]);
+        return {apiMini,apiQuestions,roomLayout,userRoadmap,topPost:userPosts[0]||null,unitNames:Object.fromEntries(units.map(u=>[u.unitId,u.name])),sel:apiMini.objects[0]?.id??null};
       });
     }
   }
@@ -128,7 +129,9 @@ export default class BoogiHomeLogic extends ReadLogic {
       apiError:this.state.apiError,offline:!apiEnabled,mockData:!apiEnabled,
       posts: (apiPosts || (apiEnabled?[]:all)).slice(0,3),
       allPosts: apiPosts || (apiEnabled?[]:all),
-      sems:[{name:'3학년 1학기',credit:'15학점',list:['웹프레임워크1','웹서버프로그래밍','데이터베이스설계','빅데이터프로그래밍','AI 응용']},{name:'3학년 2학기',credit:'12학점',list:['웹프레임워크2','클라우드 컴퓨팅','데이터마이닝','인공지능']}],
+      realRoadmap:!!this.state.userRoadmap,topPostTitle:this.state.topPost?.title||'',fiveYear:(this.state.userRoadmap?.postgradPlan||'').split('\n').map(l=>l.replace(/^\d년차:\s*/,'').trim()).filter(Boolean).join(' → '),
+      sems:this.state.userRoadmap?this.state.userRoadmap.semesters.filter(x=>x.blocks.length).map(x=>({name:`${x.year}학년 ${x.semester}학기`,credit:`${x.credits}학점`,list:x.blocks.map(b=>b.title)})):
+[{name:'3학년 1학기',credit:'15학점',list:['웹프레임워크1','웹서버프로그래밍','데이터베이스설계','빅데이터프로그래밍','AI 응용']},{name:'3학년 2학기',credit:'12학점',list:['웹프레임워크2','클라우드 컴퓨팅','데이터마이닝','인공지능']}],
       askLabel:'학우에게 질문', openAsk:()=>this.setState({tab:4}),
       askTags:['3학년 1학기 과목','인턴 준비','캡스톤 팀'].map(t=>({label:t,go:()=>this.setState({draft:t+' 관련해서 궁금해요. '})})),
       goRoad:()=>this.setState({tab:2}), goPosts:()=>this.setState({tab:3}), goGuest:()=>this.setState({tab:4}),

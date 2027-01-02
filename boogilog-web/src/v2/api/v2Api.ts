@@ -503,3 +503,10 @@ export function roomPostIds(objects: RoomObjectResponse[]) {
   for (const o of objects) if (o.postTitle && o.postId != null) out[o.postTitle] = o.postId;
   return out;
 }
+
+/** 다른 학생의 대표 로드맵 (공개 설정이 FORK 일 때, 로그인 필요) */
+export type SeniorRoadmap = { roadmapId: number; userId: number; displayName: string; title: string; postgradPlan: string | null;
+  semesters: { year: number; semester: number; credits: number; blocks: { title: string; blockType: string; category: string | null; credits: number | null; status: string | null }[] }[] };
+export function fetchUserRoadmap(userId: number) {
+  return call<SeniorRoadmap>(`/users/${userId}/roadmap`, { headers: headers() });
+}

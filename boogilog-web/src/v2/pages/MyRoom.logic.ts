@@ -33,6 +33,8 @@ import {
 import { getAuthToken, getAuthUserId } from "../../pages/auth/authApi";
 import { fetchUnits } from "../../pages/academicPlan/advisingApi";
 import { getRoomTooltipPosition } from "../roomTooltip";
+import { listRoadmaps } from "../api/studentApi";
+import { fetchRoadmapDetail } from "../../pages/academicPlan/roadmapApi";
 import { charSrc } from "../ui";
 
 export default class MyRoomLogic extends ReadLogic {
@@ -40,9 +42,21 @@ export default class MyRoomLogic extends ReadLogic {
     const placed={BOOK_STACK:{x:168,y:140,link:0},ACTIVITY_BADGE:{x:610,y:92,link:1}};
     this.state = { apiLoading:liveApi&&!!getAuthToken(), editing: false, savedPlaced:placed, placed, sel: null, hoveredId: null, tipPos: null, tipPost: null, tipLoading: false, tipError: false, drag: null, tab: 0, readme: '안녕하세요, 김한성입니다\n웹공학·빅데이터 트랙 2학년\n관심: 백엔드, 크롤링\n요즘: Spring Boot 공부 중', rEdit: false, introData: null, introError: null, bgmEditing: false, bgmTitle: '', bgmUrl: '', play: false, adding: false, gName: '', gDate: '', goalError: null, myGoals: [], tcat: '전체', vis: 1, fork: true, anon: false, nm: 1, pv: {sid:1,trk:0,road:0,grade:2,pts:1,goal:0,post:0}, gd: {small:true,grade:true,port:true}, privacyData: null, privacyError: null, apiQuestions: null, questionsError: null, viewer: 1, sort: 'new', order: [2,0,1], qf: 'open', ans: {}, drafts: {}, hidden: {} };
   }
+  async loadMyRoad(){
+    try{
+      const list=await listRoadmaps();
+      const pick=list.find(r=>r.isPrimary)??list[0];
+      if(!pick){this.setState({myRoad:[]});return;}
+      const d=await fetchRoadmapDetail(pick.id);
+      const names=['1학년 1학기','1학년 2학기','2학년 1학기','2학년 2학기','3학년 1학기','3학년 2학기','4학년 1학기','4학년 2학기'];
+      this.setState({myRoad:d.plan.map((blocks,i)=>({name:names[i],credit:blocks.reduce((n,b)=>n+(b.credits??0),0)+'학점',list:blocks.map(b=>b.name)})).filter(r=>r.list.length),
+        myFiveYear:(d.postgradPlan||'').split('\n').map(l=>l.replace(/^\d년차:\s*/,'').trim()).filter(Boolean).join(' → ')});
+    }catch{this.setState({myRoad:[]});}
+  }
   didMount(){
     const userId=getAuthUserId();
     if(!liveApi || !getAuthToken())return;
+    void this.loadMyRoad();
     return this.loadScreen(async()=>{
       if(!userId)throw new Error('사용자 정보를 확인할 수 없습니다.');
       const [apiMini,apiPosts,apiQuestions,introData,privacyData,roomSaved,roomThumb,units]=await readTogether([
@@ -164,6 +178,7 @@ export default class MyRoomLogic extends ReadLogic {
       mockData:!apiEnabled||!getAuthToken(),
       rings:[1,2,3,4],
       tabs:['홈','프로필','로드맵','게시글','질문함','설정'].map((l,i)=>({label:l,go:()=>this.setState({tab:i,editing:false,sel:null,hoveredId:null}),bg:i===s.tab?'#FFFFFF':'#7D879A',fg:i===s.tab?'#003C8F':'#FFFFFF',weight:i===s.tab?700:500})),
+      myRoad:s.myRoad,myRoadLoading:!s.myRoad&&!!m,myFiveYear:s.myFiveYear||'',
       isHome:s.tab===0,isProfile:s.tab===1,isRoad:s.tab===2,isAct:s.tab===3,isGuest:s.tab===4,isSet:s.tab===5,
       showEditBtn:s.tab===0&&!ed,
       acts:apiPosts || (apiEnabled&&getAuthToken()?[]:[{cat:'프로젝트',title:'학식 메뉴 알림 웹 프로젝트',date:'2026.12',likes:21,sum:'식단 크롤링으로 매일 아침 메뉴 알림. React·Spring Boot 첫 배포.'},{cat:'수업',title:'웹프로그래밍 과제 회고',date:'2026.10',likes:6,sum:'동아리 소개 페이지 구현. 반응형 레이아웃을 flex·grid로 해결.'},{cat:'비교과',title:'프로그래머스 코딩특강 완주',date:'2026.08',likes:11,sum:'4주 알고리즘 특강 수료, 비교과 30P 적립.'}]),
@@ -317,7 +332,7 @@ export default class MyRoomLogic extends ReadLogic {
         const pv={...s.pv,[k]:i},next={...s,pv};this.setState({pv});
         if(apiEnabled&&getAuthToken())this.persistPrivacy(next,s);
       },bg:on?'#003C8F':locked?'#F3F4F6':'#FFFFFF',fg:on?'#FFFFFF':'#9CA3AF',border:on?'1px solid #003C8F':'1px solid #E5E9F0'};})})),
-      guards:[['small','소수 조합 보호','같은 학번·트랙이 5명 미만이면 학번을 "20학번대"로'],['grade','성적은 항상 나만','API에서 성적은 항상 나만 공개돼요'],['port','포트폴리오 링크는 실명','이 항목은 아직 API가 없어 미리보기용입니다']].map(([k,t,d])=>({t,d,disabled:k==='grade',go:()=>{
+      guards:[['small','소수 조합 보호','같은 학번·트랙이 5명 미만이면 학번을 "20학번대"로'],['grade','성적은 항상 나만','성적은 누구에게도 보이지 않아요'],['port','포트폴리오 링크는 실명','이 항목은 아직 API가 없어 미리보기용입니다']].map(([k,t,d])=>({t,d,disabled:k==='grade',go:()=>{
         if(k==='grade')return;
         const gd={...s.gd,[k]:!s.gd[k]},next={...s,gd};this.setState({gd});
         if(k==='small'&&apiEnabled&&getAuthToken())this.persistPrivacy(next,s);
@@ -371,10 +386,10 @@ export default class MyRoomLogic extends ReadLogic {
       removeDisabled:!!m||(apiEnabled&&!!getAuthToken()),
       postOpts: availablePosts.map((post,i)=>{const postId=m?post.id:null,link=m?post.id:i,on=sel&&(m?pl[sel].postId===post.id:pl[sel].link===i);return {title:post.title,bg:on?'#EEF3FB':'#FFFFFF',fg:on?'#003C8F':'#374151',weight:on?700:400,dot:on?'5px solid #003C8F':'1px solid #CBD2DC',fill:'#FFFFFF',pick:()=>{const np={...pl};np[sel]={...pl[sel],link,postId,postTitle:post.title};setPl(np);}};}),
       removeSel:()=>{
-        if(m){this.setState({roomError:'오브젝트 삭제 API가 없어 방에서 빼기는 아직 저장할 수 없습니다.'});return;}
+        if(m){this.setState({roomError:'글로 받은 물건은 글을 지우면 같이 빠져요.'});return;}
         const np={...pl};delete np[sel];this.setState({placed:np,sel:null});
       },
-      trayNote:apiEnabled&&getAuthToken()?m?'TODO: 오브젝트 추가·삭제 API가 없어 기존 오브젝트의 위치와 게시글 연결만 저장할 수 있습니다.':'부기홈 데이터를 불러오면 편집할 수 있습니다.':'',
+      trayNote:apiEnabled&&getAuthToken()?m?'글을 쓰면 물건을 받아요. 물건을 누르면 연결된 글로 가요.':'부기홈 데이터를 불러오면 편집할 수 있습니다.':'',
       tray: apiEnabled&&getAuthToken()?[]:ALL.filter(a=>s.tcat==='전체'||a[2]===s.tcat).map(a=>{const own=owned.includes(a[0]),on=!!pl[a[0]];return {label:a[1],img:B+a[3],op:own?1:0.25,state:own?(on?'놓음':a[1]):'잠김',fg:own?'#374151':'#9CA3AF',border:own&&!on?'2px solid #2C82C9':'1px solid #E5E9F0',
         add:()=>{ if(!own||on) return; const np={...pl}; np[a[0]]={x:120,y:290,link:null}; this.setState({placed:np,sel:a[0]}); }};})
     };

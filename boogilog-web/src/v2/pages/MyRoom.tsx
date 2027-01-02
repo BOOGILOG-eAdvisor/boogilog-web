@@ -194,27 +194,25 @@ export default function MyRoomPage() {
                     <div style={{ fontSize: "15px", fontWeight: "700", marginTop: "4px" }}>{v.mockData ? "3학년 계획을 아직 못 세웠어요" : v.profileIntro || "미설정"}</div>
                   </div>
                   <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "16px" }}>
-                    <div style={{ fontSize: "12px", color: "#6B7280" }}>졸업 후 5년 (목업 · TODO: 진로 계획 연동)</div>
-                    <div style={{ fontSize: "15px", fontWeight: "700", marginTop: "4px" }}>백엔드 신입 → 클라우드 자격증</div>
+                    <div style={{ fontSize: "12px", color: "#6B7280" }}>졸업 후 5년 계획</div>
+                    <div style={{ fontSize: "15px", fontWeight: "700", marginTop: "4px" }}>{v.myFiveYear || "로드맵의 졸업 후 5년 칸에 적으면 보여요"}</div>
                   </div>
                 </div>
               </>) : null}
               {v.isRoad ? (<>
-                <p>목업 로드맵입니다. (TODO: 로드맵 조회 연동)</p>
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                  <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "12px 14px", display: "flex", flexDirection: "column", gap: "8px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between" }}>
-                      <b style={{ fontSize: "14px" }}>3학년 1학기 · 계획</b>
-                      <span style={{ fontSize: "12px", color: "#6B7280" }}>15학점</span>
+                  {!v.myRoad?.length && <p style={{ margin: 0, fontSize: "13px", color: "#6B7280" }}>{v.myRoadLoading ? "로드맵 불러오는 중" : "아직 로드맵이 없어요"}</p>}
+                  {(v.myRoad ?? []).map((r: any, i_r: number) => (
+                    <div key={i_r} style={{ background: "#F7F8FA", borderRadius: "12px", padding: "12px 14px", display: "flex", flexDirection: "column", gap: "8px" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between" }}>
+                        <b style={{ fontSize: "14px" }}>{r.name}</b>
+                        <span style={{ fontSize: "12px", color: "#6B7280" }}>{r.credit}</span>
+                      </div>
+                      <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                        {r.list.map((c: string, i_c: number) => <span key={i_c} style={{ fontSize: "12px", padding: "5px 10px", borderRadius: "10px", background: "#FFFFFF", border: "1px solid #E5E9F0" }}>{c}</span>)}
+                      </div>
                     </div>
-                    <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-                      <span style={{ fontSize: "12px", padding: "5px 10px", borderRadius: "10px", background: "#FFFFFF", border: "1px solid #E5E9F0" }}>웹프레임워크1</span>
-                      <span style={{ fontSize: "12px", padding: "5px 10px", borderRadius: "10px", background: "#FFFFFF", border: "1px solid #E5E9F0" }}>웹서버프로그래밍</span>
-                      <span style={{ fontSize: "12px", padding: "5px 10px", borderRadius: "10px", background: "#FFFFFF", border: "1px solid #E5E9F0" }}>데이터베이스설계</span>
-                      <span style={{ fontSize: "12px", padding: "5px 10px", borderRadius: "10px", background: "#FFFFFF", border: "1px solid #E5E9F0" }}>빅데이터프로그래밍</span>
-                      <span style={{ fontSize: "12px", padding: "5px 10px", borderRadius: "10px", background: "#FFFFFF", border: "1px solid #E5E9F0" }}>인공지능</span>
-                    </div>
-                  </div>
+                  ))}
                   <Go href="/v2/roadmap" style={{ alignSelf: "flex-start", background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "11px 18px", borderRadius: "10px" }}>로드맵 열기</Go>
                 </div>
               </>) : null}
@@ -337,7 +335,7 @@ export default function MyRoomPage() {
                     ))}
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                    <b style={{ fontSize: "14px" }}>미리보기 (목업 · TODO: 공개 프로필 연동)</b>
+                    <b style={{ fontSize: "14px" }}>다른 사람에게 보이는 모습</b>
                     <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                       {(v.viewers ?? []).map((v: any, i_v: number) => (
                         <Fragment key={i_v}>

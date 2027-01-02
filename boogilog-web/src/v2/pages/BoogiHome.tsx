@@ -179,18 +179,18 @@ export default function BoogiHomePage() {
                     <div style={{ fontSize: "18px", fontWeight: "700", marginTop: "4px" }}>{v.profileTracks.join(" · ") || "트랙 미설정"}</div>
                   </div>
                   <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "16px" }}>
-                    <div style={{ fontSize: "12px", color: "#6B7280" }}>대표 활동 (목업 · TODO: 대표 활동 연동)</div>
-                    <div style={{ fontSize: "15px", fontWeight: "700", marginTop: "4px" }}>SW중심대학 경진대회 우수상</div>
+                    <div style={{ fontSize: "12px", color: "#6B7280" }}>대표 활동 · 좋아요 많은 글</div>
+                    <div style={{ fontSize: "15px", fontWeight: "700", marginTop: "4px" }}>{v.topPostTitle || "아직 글이 없어요"}</div>
                   </div>
                   <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "16px" }}>
-                    <div style={{ fontSize: "12px", color: "#6B7280" }}>졸업 후 5년 (목업 · TODO: 진로 계획 연동)</div>
-                    <div style={{ fontSize: "15px", fontWeight: "700", marginTop: "4px" }}>인턴 → 백엔드 신입 → 클라우드 자격증</div>
+                    <div style={{ fontSize: "12px", color: "#6B7280" }}>졸업 후 5년 계획</div>
+                    <div style={{ fontSize: "15px", fontWeight: "700", marginTop: "4px" }}>{v.fiveYear || "아직 안 적었어요"}</div>
                   </div>
                 </div>
               </>) : null}
               {v.isRoadmap ? (<>
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                  <p style={{ margin: 0, fontSize: "12px", color: "#6B7280" }}>로드맵 목록 API가 아직 없어 아래는 예시 목업입니다. (TODO: 로드맵 조회/가져오기 API 연결)</p>
+                  {!v.realRoadmap && <p style={{ margin: 0, fontSize: "12px", color: "#6B7280" }}>로그인하고, 이 학생이 로드맵을 공개했으면 실제 로드맵이 보여요. 아래는 예시예요.</p>}
                   {(v.sems ?? []).map((s: any, i_s: number) => (
                     <Fragment key={i_s}>
                       <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "12px 14px", display: "flex", flexDirection: "column", gap: "8px" }}>

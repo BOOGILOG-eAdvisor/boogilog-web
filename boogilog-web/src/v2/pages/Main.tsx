@@ -232,7 +232,7 @@ export default function MainPage() {
               <span style={{ fontSize: "12px", color: "#92400E" }}>{v.crossApply.deadline} · 신청 전 트랙을 비교해 보세요.</span>
             </span>
             <Go href={v.crossApply.href} style={{ background: "#92400E", color: "#FFFFFF", fontSize: "13px", fontWeight: "700", padding: "9px 13px", borderRadius: "9px" }}>트랙 비교하기</Go>
-          </div> : v.calendarLive && <p style={{ margin: 0, fontSize: "12px", color: "#6B7280" }}>교차신청 일정 API 데이터가 없습니다. (TODO: 일정 등록 시 배너 자동 표시)</p>}
+          </div> : v.calendarLive && <p style={{ margin: 0, fontSize: "12px", color: "#6B7280" }}>교차신청 일정이 나오면 여기에 보여요</p>}
           {v.calendarLive ? <div style={{ display: "flex", gap: "28px", flexWrap: "wrap" }}>
             {(v.calendarMonths ?? []).map((month: any) => (
               <div key={month.title} style={{ flex: "1 1 420px", display: "flex", flexDirection: "column", gap: "8px" }}>
