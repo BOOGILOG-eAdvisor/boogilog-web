@@ -85,7 +85,7 @@ export default function ExplorePage() {
                       <span style={{ fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: "#003C8F", color: "#FFFFFF" }}>같은 트랙</span>
                     </>) : null}
                   </div>
-                  {h.bio && <span style={{ fontSize: "12px", color: "#6B7280", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{h.bio}</span>}
+                  {h.bio && <span style={{ fontSize: "12px", color: "#6B7280", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>자기소개 · {h.bio}</span>}
                   <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", color: "#4B5563" }}>
                     {(h.stats ?? [{label:"물건",value:h.count},{label:"가져감",value:h.fork},{label:"방문",value:h.visit}]).map((stat: any, i_stat: number) => (
                       <span key={i_stat}>{stat.label} {stat.value}</span>

@@ -496,3 +496,10 @@ export function fetchFeed(page = 0, category?: string) {
   if (category) params.set("category", category);
   return call<FeedItem[]>(`/posts?${params}`, { headers: headers() });
 }
+
+/** 방 물건 → {글 제목: 글 번호} (말풍선 링크용) */
+export function roomPostIds(objects: RoomObjectResponse[]) {
+  const out: Record<string, number> = {};
+  for (const o of objects) if (o.postTitle && o.postId != null) out[o.postTitle] = o.postId;
+  return out;
+}

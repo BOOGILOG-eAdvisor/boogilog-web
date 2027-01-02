@@ -2,6 +2,7 @@
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
+import SpotifyPlayer from "../SpotifyPlayer";
 import { Go } from "../Go";
 import MyRoomLogic from "./MyRoom.logic";
 import Room3D from "../room3d/Room3D";
@@ -60,18 +61,19 @@ export default function MyRoomPage() {
                 </>) : null}
                 {v.introError && <span role="alert" style={{ fontSize: "12px", color: "#B91C1C" }}>{v.introError}</span>}
               </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "10px", background: "#111827", borderRadius: "12px", padding: "9px 12px" }}>
+              {v.songEmbed ? <SpotifyPlayer url={v.songUrl} title={v.song.t} /> : <div style={{ display: "flex", alignItems: "center", gap: "10px", background: "#111827", borderRadius: "12px", padding: "9px 12px" }}>
                 <button onClick={v.togglePlay} aria-label={v.playLabel} style={{ width: "30px", height: "30px", borderRadius: "15px", border: "none", background: "#1ED760", color: "#111827", fontSize: "12px", fontWeight: "900", padding: "0" }}>{v.playIcon}</button>
                 <span style={{ flex: "1", minWidth: "0", display: "flex", flexDirection: "column" }}>
                   <b style={{ fontSize: "12px", color: "#FFFFFF", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{v.song.t}</b>
                   <span style={{ fontSize: "11px", color: "#9CA3AF" }}>{v.song.a}</span>
                 </span>
                 <span style={{ fontSize: "10px", color: "#9CA3AF" }}>BGM</span>
-              </div>
+              </div>}
               <button onClick={v.editBgm} style={{ alignSelf: "flex-start", border: "none", background: "none", color: "#003C8F", fontSize: "12px", fontWeight: "700", padding: "0" }}>BGM 설정</button>
               {v.bgmEditing && <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                <input value={v.bgmTitle} onChange={v.setBgmTitle} placeholder="곡/플레이리스트 제목" style={{ border: "1px solid #D9DEE6", borderRadius: "8px", padding: "7px 9px", fontFamily: "inherit", fontSize: "12px" }} />
-                <input value={v.bgmUrl} onChange={v.setBgmUrl} placeholder="https://..." style={{ border: "1px solid #D9DEE6", borderRadius: "8px", padding: "7px 9px", fontFamily: "inherit", fontSize: "12px" }} />
+                <input value={v.bgmTitle} onChange={v.setBgmTitle} placeholder="곡·플레이리스트 제목" style={{ border: "1px solid #D9DEE6", borderRadius: "8px", padding: "7px 9px", fontFamily: "inherit", fontSize: "12px" }} />
+                <a href={`https://open.spotify.com/search/${encodeURIComponent(v.bgmTitle || "")}`} target="_blank" rel="noreferrer" style={{ fontSize: "12px", color: "#1DB954", fontWeight: 700 }}>Spotify에서 찾기 · 공유 → 링크 복사</a>
+                <input value={v.bgmUrl} onChange={v.setBgmUrl} placeholder="Spotify 링크 붙여넣기 (open.spotify.com/…)" style={{ border: "1px solid #D9DEE6", borderRadius: "8px", padding: "7px 9px", fontFamily: "inherit", fontSize: "12px" }} />
                 <button onClick={v.saveBgm} style={{ border: "none", background: "#003C8F", color: "#FFFFFF", fontSize: "12px", fontWeight: "700", padding: "7px", borderRadius: "8px" }}>저장</button>
               </div>}
               {v.introError && <span role="alert" style={{ fontSize: "12px", color: "#B91C1C" }}>{v.introError}</span>}
@@ -143,7 +145,7 @@ export default function MyRoomPage() {
               </div>
               {v.isHome ? (<>
                 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                  {v.room3d?.ready ? <Room3D key={v.room3d.key} editing={v.editing} cancelN={v.cancelN} charSrc={v.room3d.charSrc} charName={v.room3d.charName} storageKey={v.room3d.key} saved={v.room3d.saved} own={v.room3d.own} onSave={v.room3d.onSave} onShot={v.room3d.onShot} shotOnLoad={v.room3d.shotOnLoad} /> : <div style={{ height: "360px", display: "flex", alignItems: "center", justifyContent: "center", color: "#6B7280", fontSize: "13px" }}>방 불러오는 중</div>}
+                  {v.room3d?.ready ? <Room3D key={v.room3d.key} postIds={v.room3d.postIds} editing={v.editing} cancelN={v.cancelN} charSrc={v.room3d.charSrc} charName={v.room3d.charName} storageKey={v.room3d.key} saved={v.room3d.saved} own={v.room3d.own} onSave={v.room3d.onSave} onShot={v.room3d.onShot} shotOnLoad={v.room3d.shotOnLoad} /> : <div style={{ height: "360px", display: "flex", alignItems: "center", justifyContent: "center", color: "#6B7280", fontSize: "13px" }}>방 불러오는 중</div>}
                   {v.notEditing ? (<>
                     <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>

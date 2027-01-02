@@ -3,7 +3,7 @@
 // 시안 화면 로직 (가짜 데이터). API 연결 시 renderVals 안의 데이터를 API 응답으로 바꾸면 돼요.
 import { stripImages } from "../postImages";
 import { ReadLogic } from "../api/ReadLogic";
-import { createPost, fetchFeed, fetchUserPosts, likePost, liveApi, unlikePost } from "../api/v2Api";
+import { createPost, fetchFeed, fetchPost, fetchUserPosts, likePost, liveApi, unlikePost } from "../api/v2Api";
 import { charSrc } from "../ui";
 import { getAuthDisplayName, getAuthToken, getAuthUserId } from "../../pages/auth/authApi";
 
@@ -20,7 +20,12 @@ export default class PostLogic extends ReadLogic {
   async loadPosts(scope=this.state.scope||'all'){
     const userId=getAuthUserId();
     if(scope==='mine'&&userId)return (await fetchUserPosts(userId)).map(p=>({post:p,authorName:getAuthDisplayName()||'나',avatarKey:null,objectType:null,objectLabel:null,mine:true}));
-    return await fetchFeed(0);
+    const list=await fetchFeed(0);
+    const want=Number(new URLSearchParams(window.location.search).get('post'));
+    if(!want)return list;
+    const hit=list.find(f=>f.post.id===want);
+    if(hit)return [hit,...list.filter(f=>f!==hit)];
+    try{const p=await fetchPost(want);return [{post:p,authorName:'',avatarKey:null,objectType:null,objectLabel:null},...list];}catch{return list;}
   }
   renderVals() {
     const apiEnabled=liveApi&&!this.state.fallback;

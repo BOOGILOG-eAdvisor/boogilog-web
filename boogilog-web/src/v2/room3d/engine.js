@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import './room3d.css';
 
-const TEMPLATE = '<div data-r="bar"><span data-r="hint">끌어서 옮기기 · 바닥, 가구 위·안, 벽에 놓기 · R 회전</span><button class="btn" data-r="grid" aria-pressed="false">칸 보기</button><button class="btn" data-r="rot" disabled>회전</button><button class="btn" data-r="out" disabled>방에서 빼기</button><button class="btn" data-r="reset">처음 배치</button></div><div data-r="wrap"><div data-r="load">방 불러오는 중</div><canvas data-r="stage" aria-label="3D 미니룸"></canvas><canvas data-r="over" aria-hidden="true"></canvas><div data-r="card"><b data-r="cName">오브젝트를 눌러보세요</b><p data-r="cInfo"></p></div><div data-r="msg" role="status"></div></div><div data-r="tray"><div data-r="trayN"></div><div data-r="chips"></div></div>';
+const TEMPLATE = '<div data-r="bar"><span data-r="hint">끌어서 옮기기 · 바닥, 가구 위·안, 벽에 놓기 · R 회전</span><button class="btn" data-r="grid" aria-pressed="false">칸 보기</button><button class="btn" data-r="rot" disabled>회전</button><button class="btn" data-r="out" disabled>방에서 빼기</button><button class="btn" data-r="reset">처음 배치</button></div><div data-r="wrap"><div data-r="load">방 불러오는 중</div><canvas data-r="stage" aria-label="3D 미니룸"></canvas><canvas data-r="over" aria-hidden="true"></canvas><div data-r="card"><b data-r="cName">오브젝트를 눌러보세요</b><p data-r="cInfo"></p></div><div data-r="msg" role="status"></div><div data-r="bubbles"></div></div><div data-r="tray"><div data-r="trayN"></div><div data-r="chips"></div></div>';
 
 export function createRoom(root, opts = {}) {
 const W = 8, D = 8, WALL_H = 3, KEY = opts.storageKey || 'boogi-room3d-v4';
@@ -384,11 +384,34 @@ function build(list) {
     else if (byId(s.on)?.furn?.slots && it.place === 'small' && !slotTaken(byId(s.on), s.slot, it)) toSlot(it, byId(s.on), s.slot);
     else toTray(it);
   }
+  autoPlace();
+}
+/** 배치에 없는 물건(새로 받은 물건 등)을 빈자리에 알아서 놓는다: 작은 건 가구 위, 벽걸이는 벽, 나머지는 바닥 */
+function autoPlace() {
+  for (const it of items.filter(i => i.obj && i.on == null)) {
+    let done = false;
+    if (it.place === 'small') {
+      for (const f of items.filter(i => i.furn?.slots && i.on === 'floor')) {
+        const free = f.furn.slots.findIndex((_, n) => !slotTaken(f, n, it));
+        if (free >= 0) { toSlot(it, f, free); done = true; break; }
+      }
+    }
+    if (!done && it.place === 'wall') {
+      for (const wall of ['back', 'left']) {
+        for (let v = 2; v >= 0 && !done; v--) for (let u = 0; u < W && !done; u++) if (wallValid(it, wall, u, v)) { toWall(it, wall, u, v, true); done = true; }
+        if (done) break;
+      }
+    }
+    if (!done && it.place !== 'wall') {
+      for (let z = 0; z < D && !done; z++) for (let x = W - 1; x >= 0 && !done; x--) if (valid(it, x, z, 0)) { toFloor(it, x, z, 0, true); done = true; }
+    }
+  }
 }
 function load() { if (opts.readOnly) return null; if (Array.isArray(opts.saved) && opts.saved.some(s => s.type === 'boogi')) return opts.saved; try { const l = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(l) && l.some(s => s.type === 'boogi') ? l : null; } catch { return null; } }
 let shotTimer = 0;
 function snapImage() {
   renderer.render(scene, camera);
+  placeBubbles();
   r2.clear();
   scene.overrideMaterial = depthOnly; r2.render(scene, camera); scene.overrideMaterial = null;
   camera.layers.set(1); r2.render(scene, camera); camera.layers.set(0);
@@ -607,7 +630,8 @@ function select(it) {
   $('rot').disabled = !canRot(it);
   $('out').disabled = !it || it.type === 'boogi';
   hideMarks();
-  if (!it) { $('cName').textContent = '오브젝트를 눌러보세요'; $('cInfo').textContent = editable ? '' : '눌러서 연결된 글 보기'; return; }
+  $('card').style.display = it || editable ? '' : 'none';
+  if (!it) { $('cName').textContent = '가구나 물건을 고르세요'; $('cInfo').textContent = ''; return; }
   if (isWall(it.on)) showWall(it, it.on, it.u, it.v, true, SEL);
   else if (it.on === 'floor') showFoot(it, it.x, it.z, it.rot || 0, true, SEL);
   else if (it.on) { it.g.getWorldPosition(v3); showSpot(v3, true, SEL); }
@@ -637,6 +661,38 @@ addEventListener('keydown', onKey);
 $('grid').onclick = () => { showGrid = !showGrid; grid.visible = wgrid.visible = showGrid; $('grid').classList.toggle('on', showGrid); $('grid').setAttribute('aria-pressed', showGrid); };
 $('reset').onclick = () => { build(START); save(); select(null); };
 
+/** 글과 연결된 물건 위에 말풍선 (누르면 그 글). 꾸미는 중에는 숨김 */
+const bubbleEls = new Map();
+const bv = new THREE.Vector3();
+function placeBubbles() {
+  const box = $('bubbles');
+  if (!box) return;
+  const show = !editable;
+  const live = new Set();
+  const rect = canvas.getBoundingClientRect();
+  for (const it of items) {
+    if (!it.post || it.g.parent == null || it.on == null && !it.g.parent) continue;
+    if (!show) continue;
+    live.add(it.id);
+    let el = bubbleEls.get(it.id);
+    if (!el) {
+      el = document.createElement('button');
+      el.className = 'r3-bubble';
+      el.textContent = it.post.length > 14 ? it.post.slice(0, 13) + '…' : it.post;
+      el.title = it.post;
+      el.onclick = ev => { ev.stopPropagation(); if (opts.onPost) opts.onPost(it.post); else toast(it.post, true); };
+      box.appendChild(el);
+      bubbleEls.set(it.id, el);
+    }
+    it.g.getWorldPosition(bv); bv.y += (it.h || 1) * 0.9 + 0.35;
+    bv.project(camera);
+    const x = (bv.x + 1) / 2 * rect.width, y = (1 - bv.y) / 2 * rect.height;
+    el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
+    el.style.display = bv.z > 1 ? 'none' : '';
+  }
+  for (const [id, el] of bubbleEls) if (!live.has(id)) { el.remove(); bubbleEls.delete(id); }
+}
+
 let tt;
 function toast(t, info) { const m = $('msg'); m.textContent = t; m.style.background = info ? '#6f93d8' : '#d06552'; m.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => m.classList.remove('show'), 1600); }
 
@@ -658,7 +714,7 @@ tick();
 if (opts.onShot && opts.shotOnLoad) shotTimer = setTimeout(() => { if (!destroyed) try { opts.onShot(snapImage()); } catch {} }, 2000);
 select(null);
 return {
-  setEditable(on) { editable = !!on; root.classList.toggle('r3-view', !editable); if (!editable) { drag = null; select(null); } },
+  setEditable(on) { editable = !!on; root.classList.toggle('r3-view', !editable); if (!editable) { drag = null; select(null); } else select(sel); },
   snapshot() { return JSON.stringify(items.map(({ id, type, deco, kind, on, x, z, rot, slot, u, v }) => ({ id, type: type || undefined, deco: deco ? kind : undefined, on: on ?? null, x, z, rot, slot, u, v }))); },
   /** 지금 모습을 그림으로 (탐색 카드용) */
   image() { return snapImage(); },

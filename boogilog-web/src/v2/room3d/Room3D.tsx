@@ -8,19 +8,23 @@ type Props = Omit<RoomOptions, "editable" | "onPost"> & {
   editing?: boolean;
   /** 값이 바뀌면 꾸미기 시작 전 배치로 되돌림 (취소) */
   cancelN?: number;
+  /** 글 제목 → 글 번호 (말풍선을 누르면 그 글로) */
+  postIds?: Record<string, number>;
 };
 
-export default function Room3D({ editing = false, cancelN = 0, ...opts }: Props) {
+export default function Room3D({ editing = false, cancelN = 0, postIds, ...opts }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const room = useRef<RoomHandle | null>(null);
   const before = useRef<string | null>(null);
   const navigate = useNavigate();
   const optsRef = useRef(opts);
   const editRef = useRef(editing);
+  const idsRef = useRef(postIds);
+  useEffect(() => { idsRef.current = postIds; }, [postIds]);
 
   useEffect(() => {
     if (!box.current) return;
-    const r = createRoom(box.current, { ...optsRef.current, editable: editRef.current, onPost: () => navigate("/v2/posts") });
+    const r = createRoom(box.current, { ...optsRef.current, editable: editRef.current, onPost: (title: string) => { const id = idsRef.current?.[title]; navigate(id ? `/v2/posts?post=${id}` : "/v2/posts"); } });
     room.current = r;
     return () => { r.destroy(); room.current = null; };
   }, [navigate]);

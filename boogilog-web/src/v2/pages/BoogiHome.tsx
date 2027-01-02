@@ -3,6 +3,7 @@ import SourceNote from "../SourceNote";
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
+import SpotifyPlayer from "../SpotifyPlayer";
 import { Go } from "../Go";
 import BoogiHomeLogic from "./BoogiHome.logic";
 import Room3D from "../room3d/Room3D";
@@ -78,14 +79,14 @@ export default function BoogiHomePage() {
                   ))}
                 </div>
               </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "10px", background: "#111827", borderRadius: "12px", padding: "9px 12px" }}>
+              {v.songEmbed ? <SpotifyPlayer url={v.songUrl} title={v.song.t} /> : <div style={{ display: "flex", alignItems: "center", gap: "10px", background: "#111827", borderRadius: "12px", padding: "9px 12px" }}>
                 <button onClick={v.togglePlay} aria-label={v.playLabel} style={{ width: "30px", height: "30px", borderRadius: "15px", border: "none", background: "#1ED760", color: "#111827", fontSize: "12px", fontWeight: "900", padding: "0" }}>{v.playIcon}</button>
                 <span style={{ flex: "1", minWidth: "0", display: "flex", flexDirection: "column" }}>
                   <b style={{ fontSize: "12px", color: "#FFFFFF", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{v.song.t}</b>
                   <span style={{ fontSize: "11px", color: "#9CA3AF" }}>{v.song.a}</span>
                 </span>
                 <span style={{ fontSize: "10px", color: "#9CA3AF" }}>BGM</span>
-              </div>
+              </div>}
               <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                 <div style={{ display: "flex", alignItems: "center" }}>
                   <b style={{ fontSize: "12px", color: "#6B7280" }}>목표</b>
@@ -153,7 +154,7 @@ export default function BoogiHomePage() {
                     <span style={{ fontSize: "12px", color: "#6B7280" }}>물건 {v.objs.length}</span>
                     <span style={{ fontSize: "12px", color: "#6B7280" }}>· 오브젝트를 올리거나 눌러 글 미리보기</span>
                   </div>
-                  {v.room3d?.live ? <Room3D readOnly layout={v.room3d.layout} own={v.room3d.own} charSrc={v.room3d.charSrc} charName={v.room3d.charName} /> : <Room3D readOnly layout={SENIOR_ROOM} own={SENIOR_OWN} charSrc="/v2/char_male.png" charName="이도윤" />}
+                  {v.room3d?.live ? <Room3D readOnly postIds={v.room3d.postIds} layout={v.room3d.layout} own={v.room3d.own} charSrc={v.room3d.charSrc} charName={v.room3d.charName} /> : <Room3D readOnly layout={SENIOR_ROOM} own={SENIOR_OWN} charSrc="/v2/char_male.png" charName="이도윤" />}
                   <div style={{ display: "flex", flexDirection: "column" }}>
                     {(v.posts ?? []).map((p: any, i_p: number) => (
                       <Fragment key={i_p}>

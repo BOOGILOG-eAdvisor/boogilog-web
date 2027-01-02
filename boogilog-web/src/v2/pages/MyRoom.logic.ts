@@ -2,6 +2,7 @@
 // @ts-nocheck
 // 시안 화면 로직 (가짜 데이터). API 연결 시 renderVals 안의 데이터를 API 응답으로 바꾸면 돼요.
 import { stripImages } from "../postImages";
+import { spotifyEmbed } from "../spotify";
 import { readTogether } from "../api/client";
 import { ReadLogic } from "../api/ReadLogic";
 import {
@@ -27,6 +28,7 @@ import {
   savePrivacy as savePrivacyApi,
   setPostOrder,
   updateGoal,
+  roomPostIds,
 } from "../api/v2Api";
 import { getAuthToken, getAuthUserId } from "../../pages/auth/authApi";
 import { fetchUnits } from "../../pages/academicPlan/advisingApi";
@@ -225,7 +227,7 @@ export default class MyRoomLogic extends ReadLogic {
         })
         .filter((q)=>s.qf==='open'?q.open:q.answered),
       displayName:m?.owner?.displayName||(m?'이름 미설정':'김한성'),
-      room3d:m?{ready:!!this.state.roomReady,key:'boogi-room3d-v4-'+(m.owner?.userId??'me'),saved:this.state.roomSaved||undefined,own:roomOwn(m.objects||[]),charSrc:charSrc(m.owner?.avatarKey),charName:m.owner?.displayName||'내 캐릭터',onSave:saveRoomLayout,onShot:(url)=>void saveRoomThumb(url).catch(()=>undefined),shotOnLoad:true}:{ready:!this.state.apiLoading,key:'boogi-room3d-v4',charSrc:'/v2/char_female.png',charName:'김한성'},
+      room3d:m?{ready:!!this.state.roomReady,postIds:roomPostIds(m.objects||[]),key:'boogi-room3d-v4-'+(m.owner?.userId??'me'),saved:this.state.roomSaved||undefined,own:roomOwn(m.objects||[]),charSrc:charSrc(m.owner?.avatarKey),charName:m.owner?.displayName||'내 캐릭터',onSave:saveRoomLayout,onShot:(url)=>void saveRoomThumb(url).catch(()=>undefined),shotOnLoad:true}:{ready:!this.state.apiLoading,key:'boogi-room3d-v4',charSrc:'/v2/char_female.png',charName:'김한성'},
       classOf:m?.owner?.classOf||(m?'':'25학번'),
       visits:m?.visits||(m?{today:0,total:0}:{today:4,total:87}),
       profileTracks:[m?.owner?.track1,m?.owner?.track2].filter(Boolean).map(id=>this.state.unitNames?.[id]||id),
@@ -263,6 +265,7 @@ export default class MyRoomLogic extends ReadLogic {
           .catch((error)=>this.setState({play:false,introError:error instanceof Error?error.message:'이 URL은 오디오로 재생할 수 없습니다.'}));
       }, playIcon:s.play?'❚❚':'▶', playLabel:s.play?'일시정지':'재생',
       song:{t:s.bgmTitle||s.introData?.bgmTitle||(m?'BGM 미설정':'공부할 때 듣는 플레이리스트'),a:s.bgmUrl||s.introData?.bgmUrl||'BGM을 설정해 주세요'},
+      songUrl:s.introData?.bgmUrl||s.bgmUrl||null,songEmbed:!!spotifyEmbed(s.introData?.bgmUrl||s.bgmUrl),
       bgmEditing:s.bgmEditing,bgmTitle:s.bgmTitle,bgmUrl:s.bgmUrl,
       setBgmTitle:(e)=>this.setState({bgmTitle:e.target.value}),
       setBgmUrl:(e)=>this.setState({bgmUrl:e.target.value}),
