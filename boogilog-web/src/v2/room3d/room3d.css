@@ -41,3 +41,7 @@
 .r3 .r3-bubble{position:absolute;left:0;top:0;pointer-events:auto;border:1px solid var(--line);background:#fff;color:#1f2937;font:700 12px/1.2 inherit;font-family:inherit;padding:6px 10px;border-radius:12px;box-shadow:0 4px 14px rgba(60,40,30,.14);white-space:nowrap;cursor:pointer;max-width:180px;overflow:hidden;text-overflow:ellipsis}
 .r3 .r3-bubble::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
 .r3 .r3-bubble:hover{border-color:#6f93d8;color:#003C8F}
+
+.r3 .r3-spark{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:#FFD54A;box-shadow:0 0 0 3px rgba(255,213,74,.35),0 0 12px 4px rgba(255,200,40,.55);pointer-events:none;animation:r3spark 1.6s ease-in-out infinite}
+@keyframes r3spark{0%,100%{opacity:.55;box-shadow:0 0 0 2px rgba(255,213,74,.3),0 0 8px 2px rgba(255,200,40,.4)}50%{opacity:1;box-shadow:0 0 0 6px rgba(255,213,74,.25),0 0 18px 8px rgba(255,200,40,.6)}}
+@media (prefers-reduced-motion: reduce){.r3 .r3-spark{animation:none}}

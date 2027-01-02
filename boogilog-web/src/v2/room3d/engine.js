@@ -629,7 +629,7 @@ function select(it) {
   $('rot').disabled = !canRot(it);
   $('out').disabled = !it || it.type === 'boogi';
   hideMarks();
-  $('card').style.display = it || editable ? '' : 'none';
+  $('card').style.display = editable ? '' : 'none';
   if (!it) { $('cName').textContent = '가구나 물건을 고르세요'; $('cInfo').textContent = ''; return; }
   if (isWall(it.on)) showWall(it, it.on, it.u, it.v, true, SEL);
   else if (it.on === 'floor') showFoot(it, it.x, it.z, it.rot || 0, true, SEL);
@@ -660,7 +660,7 @@ addEventListener('keydown', onKey);
 $('grid').onclick = () => { showGrid = !showGrid; grid.visible = wgrid.visible = showGrid; $('grid').classList.toggle('on', showGrid); $('grid').setAttribute('aria-pressed', showGrid); };
 $('reset').onclick = () => { build(START); save(); select(null); };
 
-/** 글과 연결된 물건 위에 말풍선 (누르면 그 글). 꾸미는 중에는 숨김 */
+/** 글로 받은 물건은 반짝이는 점으로 표시하고, 그 물건을 누르면 위에 말풍선(누르면 그 글). 꾸미는 중에는 숨김 */
 const bubbleEls = new Map();
 const bv = new THREE.Vector3();
 function placeBubbles() {
@@ -669,33 +669,32 @@ function placeBubbles() {
   const show = !editable;
   const live = new Set();
   const rect = canvas.getBoundingClientRect();
-  const taken = [];
   for (const it of items) {
-    if (!it.post || it.g.parent == null || it.on == null && !it.g.parent) continue;
-    if (!show) continue;
+    if (!show || !it.post || !it.g.visible || it.on == null) continue;
     live.add(it.id);
-    let el = bubbleEls.get(it.id);
-    if (!el) {
-      el = document.createElement('button');
+    let pair = bubbleEls.get(it.id);
+    if (!pair) {
+      const spark = document.createElement('span');
+      spark.className = 'r3-spark';
+      const el = document.createElement('button');
       el.className = 'r3-bubble';
-      el.textContent = it.post.length > 14 ? it.post.slice(0, 13) + '…' : it.post;
+      el.textContent = it.post.length > 16 ? it.post.slice(0, 15) + '…' : it.post;
       el.title = it.post;
       el.onclick = ev => { ev.stopPropagation(); if (opts.onPost) opts.onPost(it.post); else toast(it.post, true); };
-      box.appendChild(el);
-      bubbleEls.set(it.id, el);
+      box.append(spark, el);
+      pair = { spark, el };
+      bubbleEls.set(it.id, pair);
     }
-    it.g.getWorldPosition(bv); bv.y += (it.h || 1) * 0.9 + 0.35;
+    it.g.getWorldPosition(bv); bv.y += (it.h || 1) * 0.55 + 0.2;
     bv.project(camera);
-    const x = (bv.x + 1) / 2 * rect.width;
-    let y = (1 - bv.y) / 2 * rect.height;
-    // 같은 가구 위 물건끼리 말풍선이 겹치면 위로 비켜 쌓는다
-    const w = el.offsetWidth || 120;
-    while (taken.some(t => Math.abs(t.x - x) < (t.w + w) / 2 && Math.abs(t.y - y) < 28)) y -= 30;
-    taken.push({ x, y, w });
-    el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
-    el.style.display = bv.z > 1 ? 'none' : '';
+    const x = Math.round((bv.x + 1) / 2 * rect.width), y = Math.round((1 - bv.y) / 2 * rect.height);
+    const hidden = bv.z > 1;
+    pair.spark.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+    pair.spark.style.display = hidden || sel === it ? 'none' : '';
+    pair.el.style.transform = `translate(${x}px, ${y - 6}px) translate(-50%, -100%)`;
+    pair.el.style.display = !hidden && sel === it ? '' : 'none';
   }
-  for (const [id, el] of bubbleEls) if (!live.has(id)) { el.remove(); bubbleEls.delete(id); }
+  for (const [id, pair] of bubbleEls) if (!live.has(id)) { pair.spark.remove(); pair.el.remove(); bubbleEls.delete(id); }
 }
 
 let tt;
