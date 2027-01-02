@@ -4,6 +4,7 @@ import { useLogic } from "../runtime";
 import V2Header from "../V2Header";
 import { Go } from "../Go";
 import MyRoomLogic from "./MyRoom.logic";
+import Room3D from "../room3d/Room3D";
 
 export default function MyRoomPage() {
   const v: any = useLogic(MyRoomLogic);
@@ -142,85 +143,7 @@ export default function MyRoomPage() {
               </div>
               {v.isHome ? (<>
                 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                    <b style={{ fontSize: "14px" }}>부기룸</b>
-                    <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.editing ? "저장 후 게시물이 연결된 오브젝트를 눌러 미리볼 수 있어요." : "게시물이 연결된 오브젝트를 올리거나 눌러 내용을 확인하세요."}</span>
-                  </div>
-                  <div data-boogi-room style={{ position: "relative", width: "760px", maxWidth: "100%", height: "420px", overflow: "visible" }}>
-                    <div onPointerMove={v.move} onPointerUp={v.up} onPointerLeave={v.up} style={{ position: "relative", width: "100%", height: "100%", border: v.roomBorder, borderRadius: "8px", overflow: "hidden", background: "#FAF7F4", touchAction: "none" }}>
-                      <svg width="760" height="420" viewBox="0 0 760 420" aria-hidden="true" style={{ position: "absolute", left: "0", top: "0" }}>
-                      <polygon points="0,0 380,0 380,170 0,276" fill="#F4F6FA" />
-                      <polygon points="380,0 760,0 760,276 380,170" fill="#EEF1F7" />
-                      <polygon points="0,276 380,170 760,276 760,420 0,420" fill="#FAF7F4" />
-                      <g stroke="#BEB9BE" strokeWidth="2">
-                        <line x1="380" y1="0" x2="380" y2="170" />
-                        <line x1="0" y1="276" x2="380" y2="170" />
-                        <line x1="380" y1="170" x2="760" y2="276" />
-                      </g>
-                      </svg>
-                      <img src="/v2/base_bookshelf.webp" alt="책장" style={{ position: "absolute", left: "120px", top: "8px", width: "165px", pointerEvents: "none" }} />
-                      <img src="/v2/base_desk.webp" alt="책상" style={{ position: "absolute", left: "420px", top: "70px", width: "320px", pointerEvents: "none" }} />
-                      <img src="/v2/char_female.png" alt="내 캐릭터" style={{ position: "absolute", left: "470px", top: "252px", width: "78px", pointerEvents: "none" }} />
-                      {(v.placed ?? []).map((o: any, i_o: number) => (
-                      <Fragment key={i_o}>
-                        <button onPointerDown={o.down} onClick={o.pick} onMouseEnter={o.hover} onMouseLeave={o.leave} onFocus={o.hover} onBlur={o.leave} aria-label={`${o.label} 게시물 미리보기`} title={`${o.label} 게시물 미리보기`} style={{ position: "absolute", left: o.x, top: o.y, width: o.w, padding: "0", border: "none", background: "none", outline: o.ring, outlineOffset: "3px", borderRadius: "6px", cursor: o.cursor, filter: o.active ? "drop-shadow(0 0 5px rgba(44,130,201,.8))" : "none" }}>
-                          <img src={o.img} alt="" draggable="false" style={{ display: "block", width: "100%", transform: o.flip, pointerEvents: "none" }} />
-                        </button>
-                      </Fragment>
-                    ))}
-                    {v.showPop ? (<>
-                      <div style={{ position: "absolute", right: "14px", top: "14px", width: "250px", background: "#FFFFFF", border: "1px solid #D9DEE6", borderRadius: "12px", padding: "14px", boxShadow: "0 6px 18px rgba(0,22,79,.14)", display: "flex", flexDirection: "column", gap: "8px" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                          <b style={{ fontSize: "14px" }}>{v.selLabel}</b>
-                          <span style={{ fontSize: "10px", fontWeight: "700", padding: "2px 7px", borderRadius: "8px", background: "#F3F4F6", color: "#374151" }}>{v.selCat}</span>
-                        </div>
-                        <span style={{ fontSize: "11px", color: "#6B7280" }}>연결할 글</span>
-                        {(v.postOpts ?? []).map((p: any, i_p: number) => (
-                          <Fragment key={i_p}>
-                            <button onClick={p.pick} style={{ display: "flex", alignItems: "center", gap: "8px", border: "none", textAlign: "left", background: p.bg, borderRadius: "8px", padding: "7px 8px" }}>
-                              <span style={{ width: "16px", height: "16px", borderRadius: "8px", border: p.dot, background: p.fill, flexShrink: "0" }}></span>
-                              <span style={{ fontSize: "12px", fontWeight: p.weight, color: p.fg }}>{p.title}</span>
-                            </button>
-                          </Fragment>
-                        ))}
-                        <button onClick={v.removeSel} disabled={v.removeDisabled} style={{ alignSelf: "flex-start", border: "none", background: "#FEF2F2", color: "#B91C1C", fontSize: "11px", fontWeight: "700", padding: "6px 10px", borderRadius: "8px", opacity: v.removeDisabled ? 0.5 : 1, cursor: v.removeDisabled ? "not-allowed" : "pointer" }}>방에서 빼기</button>
-                        {v.removeDisabled && <span style={{ fontSize: "11px", color: "#6B7280" }}>오브젝트 제거 API가 없어 이 작업은 저장되지 않습니다.</span>}
-                      </div>
-                    </>) : null}
-                  </div>
-                  {v.roomError && <span role="alert" style={{ fontSize: "12px", color: "#B91C1C" }}>{v.roomError}</span>}
-                  {v.tip && <div onMouseEnter={v.tip.keep} onMouseLeave={v.tip.leave} style={{ position: "absolute", left: v.tip.position?.left, top: v.tip.position?.top, width: v.tip.position?.width || "250px", maxHeight: v.tip.position?.maxHeight || "190px", overflowY: "auto", zIndex: 20, background: "#FFFFFF", border: "1px solid #D9DEE6", borderRadius: "12px", padding: "12px 14px", boxShadow: "0 6px 18px rgba(0,22,79,.14)", display: "flex", flexDirection: "column", gap: "6px" }}>
-                    <span style={{ fontSize: "11px", color: "#6B7280" }}>{v.tip.category}{v.tip.date ? ` · ${v.tip.date}` : ""}</span>
-                    <b style={{ fontSize: "14px", color: "#111827" }}>{v.tip.title}</b>
-                    <span style={{ fontSize: "12px", color: "#374151", lineHeight: "1.5" }}>{v.tip.summary}</span>
-                    <Go href="/v2/posts" style={{ alignSelf: "flex-end", fontSize: "12px", fontWeight: "700", color: "#003C8F" }}>게시글 보기</Go>
-                  </div>}
-                </div>
-                  {v.editing ? (<>
-                    <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "12px 14px", display: "flex", flexDirection: "column", gap: "10px" }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                        <b style={{ fontSize: "14px" }}>내 물건</b>
-                        <span style={{ fontSize: "12px", color: "#6B7280" }}>3 / 18</span>
-                        {v.trayNote && <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.trayNote}</span>}
-                        <span style={{ flex: "1" }}></span>
-                        {(v.tcats ?? []).map((c: any, i_c: number) => (
-                          <Fragment key={i_c}>
-                            <button onClick={c.go} style={{ border: "none", fontSize: "11px", fontWeight: "700", padding: "5px 10px", borderRadius: "12px", background: c.bg, color: c.fg }}>{c.label}</button>
-                          </Fragment>
-                        ))}
-                      </div>
-                      <div style={{ display: "grid", gridTemplateColumns: "repeat(9, minmax(0, 1fr))", gap: "8px" }}>
-                        {(v.tray ?? []).map((t: any, i_t: number) => (
-                          <Fragment key={i_t}>
-                            <button onClick={t.add} aria-label={t.label} style={{ position: "relative", height: "72px", borderRadius: "10px", background: "#FFFFFF", border: t.border, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "2px", padding: "4px" }}>
-                              <img src={t.img} alt="" style={{ width: "44px", height: "38px", objectFit: "contain", opacity: t.op }} />
-                              <span style={{ fontSize: "10px", color: t.fg }}>{t.state}</span>
-                            </button>
-                          </Fragment>
-                        ))}
-                      </div>
-                    </div>
-                  </>) : null}
+                  <Room3D editing={v.editing} cancelN={v.cancelN} charSrc="/v2/char_female.png" charName="김한성" storageKey="boogi-room3d-v4" />
                   {v.notEditing ? (<>
                     <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>

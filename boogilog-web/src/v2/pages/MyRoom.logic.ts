@@ -338,30 +338,9 @@ export default class MyRoomLogic extends ReadLogic {
       modeLabel: ed?'꾸미는 중':'부기룸',
       roomBorder: ed?'2px dashed #003C8F':'1px solid #DDE2EA',
       startEdit:()=>this.setState({editing:true}),
-      cancel:()=>this.setState({editing:false,placed:s.savedPlaced,sel:null}),
-      save:()=>{
-        const userId=getAuthUserId();
-        if(apiEnabled&&getAuthToken()){
-          if(!m||!userId){this.setState({roomError:'부기홈 데이터를 불러오지 못해 변경 내용을 저장할 수 없습니다.'});return;}
-          this.setState({roomError:null});
-          const persist=async()=>{
-            for(const [type,position] of Object.entries(pl)){
-              const original=m.objects.find((object)=>object.type===type);
-              if(!original)continue;
-              if(position.x!==original.x||position.y!==original.y)await moveRoomObject(original.id,Math.round(position.x),Math.round(position.y));
-              if(position.postId!=null&&position.postId!==original.postId)await linkRoomObjectPost(original.id,position.postId);
-            }
-            const apiMini=await fetchMinihome(userId);
-            const placed=Object.fromEntries(apiMini.objects.map((object)=>[
-              object.type,{id:object.id,x:object.x,y:object.y,link:object.postId,postId:object.postId,postTitle:object.postTitle}
-            ]));
-            this.setApiState({apiMini,savedPlaced:placed,placed,editing:false,sel:null});
-          };
-          persist().catch((error)=>this.setApiState({roomError:error instanceof Error?error.message:'방 설정을 저장하지 못했습니다.'}));
-          return;
-        }
-        this.setState({savedPlaced:pl,editing:false,sel:null});
-      },
+      cancel:()=>this.setState({editing:false,placed:this.start.placed,sel:null,cancelN:(s.cancelN||0)+1}),
+      cancelN:s.cancelN||0,
+      save:()=>{this.start={placed:pl};this.setState({editing:false,sel:null});},
       move:(e)=>{const d=s.drag; if(!d) return; const np={...pl}; np[d.id]={...pl[d.id],x:Math.max(0,Math.min(700,d.ox+e.clientX-d.sx)),y:Math.max(0,Math.min(370,d.oy+e.clientY-d.sy))}; this.setState({placed:np});},
       up:()=>{ if(s.drag) this.setState({drag:null}); },
       placed,
