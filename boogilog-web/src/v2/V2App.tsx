@@ -27,11 +27,9 @@ export default function V2App() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
-  const mockOnly = ["/v2", "/v2/", "/v2/home", "/v2/home/senior", "/v2/posts", "/v2/posts/write", "/v2/explore"].includes(pathname);
   const protectedScreen = (screen: React.ReactNode) => liveApi && !getAuthToken() ? <Navigate to="/v2/login" replace /> : screen;
   return (
     <div className="v2">
-      {liveApi && mockOnly && <div role="status" style={{ background:"#FFF7E0",color:"#92400E",padding:"8px 24px",textAlign:"center",fontSize:13 }}>이 화면은 아직 시연 데이터예요. 서버 저장 기능은 연결 중이에요.</div>}
       <Routes>
         <Route index element={protectedScreen(<MainPage />)} />
         <Route path="login" element={<LoginPage />} />
