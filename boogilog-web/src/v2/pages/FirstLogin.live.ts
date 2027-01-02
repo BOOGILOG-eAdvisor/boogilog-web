@@ -60,11 +60,13 @@ export default class FirstLoginLiveLogic extends DCLogic {
     await saveProfile({studentNumber:s.sid.trim(),admissionYear,currentGrade:s.g,admissionUnitId:s.dept,desiredCareer:s.car,interests:s.ints,bio:s.profile?.bio??null,admissionType:s.profile?.admissionType??null,avatarKey:s.ch?"FEMALE":"MALE"});
     // Existing completions are never deleted implicitly during onboarding.
     const saved=await getCompletions();
-    for(const [key,course] of Object.entries(s.took) as [string,CurriculumCourse][]){
+    const done=new Set(saved.map(c=>c.courseCode)); // 같은 과목을 두 학기에 중복 저장하지 않기
+    for(const [key,course] of (Object.entries(s.took) as [string,CurriculumCourse][]).sort((a,b)=>Number(a[0].split("|")[0])-Number(b[0].split("|")[0]))){
       const term=Number(key.split("|")[0]);
       const year=admissionYear+Math.floor(term/2),semester=term%2+1;
       if(year>academicYear||(year===academicYear&&semester>academicSemester))continue;
-      if(saved.some(c=>c.courseCode===course.code&&c.academicYear===year&&c.semester===semester))continue;
+      if(done.has(course.code))continue;
+      done.add(course.code);
       await addCompletion({courseCode:course.code,courseName:course.name,academicYear:year,semester,category:course.category,credits:course.credits,status:year===academicYear&&semester===academicSemester?"IN_PROGRESS":"COMPLETED"});
     }
     this.setState({savedCourses:await getCompletions(),took:{}});
@@ -134,7 +136,7 @@ export default class FirstLoginLiveLogic extends DCLogic {
       recs:(s.choices as Choice[]).map((c,i)=>({name:c.name,score:c.score,why:c.reason,rank:i+1,go:()=>this.setState({pick:i}),border:i===s.pick?"2px solid #2C82C9":"1px solid #E5E9F0"})),
       sems:terms.slice(0,maxTerm+1).map((name,i)=>chip(name,i===term,()=>this.setState({sem:i}))),
       courseRows:(term<=maxTerm?courseRows:[]).map(c=>{const key=term+"|"+c.code,on=!!s.took[key]||saved(c);return {name:c.name,kind:kindStyle(c.category).kind+(saved(c)?" · 저장됨":""),bg:on?"#F4F8FE":"#FFFFFF",box:"1px solid #CBD2DC",fill:on?"#003C8F":"#FFFFFF",mark:on?"✓":"",go:()=>{if(saved(c))return;const next={...s.took};if(next[key])delete next[key];else next[key]=c;this.setState({took:next});}};}),
-      checkAll:()=>{if(term>maxTerm)return;const next={...s.took};courseRows.filter(c=>!saved(c)).forEach(c=>next[term+"|"+c.code]=c);this.setState({took:next});},
+      checkAll:()=>{if(term>maxTerm)return;const next={...s.took};const picked=new Set([...Object.keys(next).filter(k=>!k.startsWith(term+"|")).map(k=>k.split("|")[1]),...(s.savedCourses as Completion[]).map(c=>c.courseCode)]);courseRows.filter(c=>!saved(c)&&!picked.has(c.code)).forEach(c=>next[term+"|"+c.code]=c);this.setState({took:next});},
       isFresh:!upper,none:()=>void this.next(),doneCount:s.savedCourses.length+Object.keys(s.took).length,doneCredit:(s.savedCourses as Completion[]).reduce((n,c)=>n+c.credits,0)+(Object.values(s.took) as CurriculumCourse[]).reduce((n,c)=>n+(c.credits??0),0),
       trackPair:[unitName(s.t1),unitName(s.t2)].filter(Boolean).join(" · "),summary:[{k:"트랙",v:upper?[unitName(s.t1),unitName(s.t2)].filter(Boolean).join(" · "):selected?.name??"—"},{k:"희망 진로",v:s.car},{k:"학년",v:s.g+"학년"}],
       visOpts:s.privacy?([["나만","PRIVATE"],["부기홈 공개","HOMEPAGE"],["로드맵도 공개","FORK"]] as const).map(([label,visibility])=>chip(label,s.privacy.visibility===visibility,()=>void this.run(async()=>{const privacy={...s.privacy,visibility};await savePrivacy(privacy);this.setState({privacy});}))):[],canBack:s.step>0&&kind!=="done",back:()=>this.setState({step:s.step-1}),canNext:kind!=="done",nextLabel:s.busy?"저장 중":s.step===labels.length-2?"로드맵 만들기":"다음",next:()=>void this.next(),
