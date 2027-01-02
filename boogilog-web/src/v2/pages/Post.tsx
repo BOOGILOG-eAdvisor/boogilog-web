@@ -9,12 +9,14 @@ export default function PostPage() {
   const v: any = useLogic(PostLogic);
   return (
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>
-      <V2Header variant="user" active="게시글" />
+      <V2Header mock={v.mockData} variant="user" active="게시글" />
       <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "28px 24px 64px", display: "flex", flexDirection: "column", gap: "18px" }}>
+        {v.apiError && <p role="alert" style={{ margin: 0, color: "#B91C1C" }}>{v.apiError}</p>}
+        {v.likeError && <p role="alert" style={{ margin: 0, color: "#B91C1C" }}>{v.likeError}</p>}
         <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
           <h1 style={{ margin: "0", fontSize: "26px", fontWeight: "900" }}>게시글</h1>
           <span style={{ flex: "1" }}></span>
-          <Go href="/v2/posts/write" style={{ background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "11px 18px", borderRadius: "10px" }}>글쓰기</Go>
+          {v.localWrite ? <button onClick={v.openWrite} style={{ background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "11px 18px", borderRadius: "10px" }}>목업 글쓰기</button> : <Go href="/v2/posts/write" style={{ background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "11px 18px", borderRadius: "10px" }}>글쓰기</Go>}
         </div>
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
           {(v.cats ?? []).map((c: any, i_c: number) => (
@@ -25,6 +27,8 @@ export default function PostPage() {
         </div>
         <div style={{ display: "flex", gap: "20px", flexWrap: "wrap", alignItems: "flex-start" }}>
           <section aria-label="글 목록" style={{ flex: "1 1 380px", display: "flex", flexDirection: "column", gap: "10px" }}>
+            {v.apiLoading && <p style={{ color: "#6B7280" }}>게시글 불러오는 중…</p>}
+            {!v.apiLoading && !v.apiError && v.empty && <p style={{ color: "#6B7280" }}>등록된 게시글이 없습니다.</p>}
             {(v.list ?? []).map((p: any, i_p: number) => (
               <Fragment key={i_p}>
                 <button onClick={p.pick} style={{ textAlign: "left", background: "#FFFFFF", border: p.border, borderRadius: "14px", padding: "14px 16px", display: "flex", gap: "12px", alignItems: "center" }}>
@@ -45,6 +49,7 @@ export default function PostPage() {
           {v.writing ? (<>
             <section aria-label="글쓰기" style={{ flex: "999 1 560px", minWidth: "0", background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "20px", padding: "26px 28px", display: "flex", flexDirection: "column", gap: "16px" }}>
               <h2 style={{ margin: "0", fontSize: "22px", fontWeight: "900" }}>새 글</h2>
+              {v.submitError && <p role="alert" style={{ margin: 0, color: "#B91C1C", fontSize: "13px" }}>{v.submitError}</p>}
               <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                 <span style={{ fontSize: "13px", fontWeight: "700" }}>카테고리</span>
                 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
@@ -66,14 +71,14 @@ export default function PostPage() {
               <div style={{ display: "flex", gap: "14px", alignItems: "center", background: "#F7F8FA", borderRadius: "14px", padding: "12px 16px" }}>
                 <img src={v.wObj} alt="" style={{ width: "56px", height: "48px", objectFit: "contain" }} />
                 <span style={{ flex: "1", display: "flex", flexDirection: "column", gap: "2px" }}>
-                  <span style={{ fontSize: "12px", color: "#6B7280" }}>등록하면 받는 물건</span>
+                  <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.localWrite ? "목업 보상" : "등록하면 받는 물건"}</span>
                   <b style={{ fontSize: "15px" }}>{v.wObjName}</b>
                 </span>
                 <button onClick={v.toggleAch} style={{ border: "none", fontSize: "12px", fontWeight: "700", padding: "7px 12px", borderRadius: "12px", background: v.achBg, color: v.achFg }}>{v.achLabel}</button>
               </div>
               <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
                 <button onClick={v.closeWrite} style={{ border: "none", background: "#F3F4F6", color: "#374151", fontSize: "14px", fontWeight: "700", padding: "11px 18px", borderRadius: "10px" }}>취소</button>
-                <button onClick={v.submit} style={{ border: "none", background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "11px 18px", borderRadius: "10px" }}>등록</button>
+                <button onClick={v.submit} disabled={v.submitting} style={{ border: "none", background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "11px 18px", borderRadius: "10px", opacity: v.submitting ? 0.6 : 1 }}>{v.submitting ? "등록 중..." : v.localWrite ? "브라우저에만 추가" : "등록"}</button>
               </div>
             </section>
           </>) : null}
@@ -84,7 +89,7 @@ export default function PostPage() {
                 <span style={{ fontSize: "13px", color: "#6B7280" }}>{v.cur.date}</span>
               </div>
               <h2 style={{ margin: "0", fontSize: "26px", fontWeight: "900", lineHeight: "1.3" }}>{v.cur.title}</h2>
-              <Go href="/v2/home/senior" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+              <Go href={v.cur.room} style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                 <span style={{ width: "36px", height: "36px", borderRadius: "18px", background: "#EEF3FB", overflow: "hidden", display: "flex", justifyContent: "center" }}>
                   <img src={v.cur.char} alt="" style={{ width: "28px", height: "54px", objectFit: "cover", objectPosition: "top" }} />
                 </span>
@@ -143,7 +148,7 @@ export default function PostPage() {
                 </Fragment>
               ))}
               <div style={{ display: "flex", justifyContent: "center" }}>
-                <button onClick={v.cur.like} aria-pressed={v.cur.liked} style={{ border: `1px solid ${v.cur.likeBd}`, background: "#FFFFFF", color: v.cur.likeFg, fontSize: "15px", fontWeight: "700", padding: "10px 22px", borderRadius: "22px" }}>{v.cur.heart} 좋아요 {v.cur.likeN}</button>
+                <button onClick={v.cur.like} disabled={!v.cur.hasPost} aria-pressed={v.cur.liked} style={{ border: `1px solid ${v.cur.likeBd}`, background: "#FFFFFF", color: v.cur.likeFg, fontSize: "15px", fontWeight: "700", padding: "10px 22px", borderRadius: "22px", opacity: v.cur.hasPost ? 1 : 0.5 }}>{v.cur.heart} 좋아요 {v.cur.likeN}</button>
               </div>
               <div style={{ display: "flex", gap: "14px", alignItems: "center", background: "#F7F8FA", borderRadius: "14px", padding: "14px 16px", flexWrap: "wrap" }}>
                 <img src={v.cur.obj} alt="" style={{ width: "64px", height: "56px", objectFit: "contain" }} />

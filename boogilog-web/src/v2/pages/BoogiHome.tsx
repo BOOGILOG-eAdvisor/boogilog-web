@@ -33,31 +33,36 @@ const SENIOR_ROOM = [
 
 export default function BoogiHomePage() {
   const v: any = useLogic(BoogiHomeLogic);
+  if (v.apiLoading || v.apiError) return (
+    <>
+      <V2Header mock={false} />
+      <main style={{ padding: 24 }} role={v.apiError ? "alert" : "status"}>{v.apiError || "불러오는 중…"}</main>
+    </>
+  );
   return (
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#E7EBF1", minHeight: "100vh" }}>
-      <V2Header variant="user" active="부기홈 탐색" />
+      <V2Header mock={v.mockData} offline={v.offline} variant="user" active="부기홈 탐색" />
       <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "36px 24px 64px" }}>
         <div style={{ display: "flex", alignItems: "flex-start" }}>
           <div style={{ flex: "1", minWidth: "0", background: "#23304D", borderRadius: "28px", padding: "18px", display: "flex", gap: "0", flexWrap: "wrap", boxShadow: "0 10px 24px rgba(0,16,52,.22)" }}>
             <section aria-label="프로필" style={{ flex: "1 1 260px", background: "#FFFFFF", borderRadius: "14px", padding: "18px 20px", display: "flex", flexDirection: "column", gap: "14px" }}>
               <div style={{ display: "flex", gap: "6px", alignItems: "center", fontSize: "11px", fontWeight: "700", color: "#6B7280" }}>오늘 
-                <span style={{ color: "#C2410C" }}>63</span>
+                <span style={{ color: "#C2410C" }}>{v.visits.today}</span>
                 <span style={{ color: "#CBD2DC" }}>|</span>전체 
-                <span style={{ color: "#374151" }}>1,280</span>
+                <span style={{ color: "#374151" }}>{v.visits.total}</span>
               </div>
               <div style={{ background: "#EEF3FB", borderRadius: "12px", height: "230px", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <img src="/v2/char_male.png" alt="이도윤 선배 캐릭터" style={{ width: "108px", height: "206px", objectFit: "contain" }} />
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <span style={{ fontSize: "19px", fontWeight: "900" }}>이도윤 선배</span>
-                <span style={{ fontSize: "11px", fontWeight: "700", padding: "3px 9px", borderRadius: "10px", background: "#EEF3FB", color: "#003C8F" }}>23학번</span>
+                <span style={{ fontSize: "19px", fontWeight: "900" }}>{v.displayName}</span>
+                <span style={{ fontSize: "11px", fontWeight: "700", padding: "3px 9px", borderRadius: "10px", background: "#EEF3FB", color: "#003C8F" }}>{v.classOf}</span>
               </div>
               <span style={{ alignSelf: "flex-start", fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: "#FFF4D6", color: "#92400E", border: "1px solid #F5D98E" }}>우수 졸업생 추천 로드맵</span>
               <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
-                <span style={{ fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: "#EEF3FB", color: "#003C8F" }}>웹공학</span>
-                <span style={{ fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: "#F1ECFA", color: "#6D3FC0" }}>빅데이터</span>
+                {(v.profileTracks ?? []).map((track: string, index: number) => <span key={track} style={{ fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: index === 0 ? "#EEF3FB" : "#F1ECFA", color: index === 0 ? "#003C8F" : "#6D3FC0" }}>{track}</span>)}
                 <span style={{ color: "#9CA3AF" }}>→</span>
-                <span style={{ fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: "#FFF4D6", color: "#92400E" }}>백엔드 개발자</span>
+                <span style={{ fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "12px", background: "#FFF4D6", color: "#92400E" }}>{v.profileCareer}</span>
               </div>
               <div style={{ borderTop: "1px solid #EEF1F5", paddingTop: "12px", display: "flex", flexDirection: "column", gap: "6px" }}>
                 <div style={{ display: "flex", alignItems: "center" }}>
@@ -120,6 +125,7 @@ export default function BoogiHomePage() {
                   <span style={{ fontSize: "11px", color: "#6B7280" }}>좋아요</span>
                 </button>
               </div>
+              {v.likeError && <span role="alert" style={{ fontSize: "12px", color: "#B91C1C" }}>{v.likeError}</span>}
               <div style={{ flex: "1" }}></div>
               <Go href="/v2/roadmap" style={{ textAlign: "center", background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "12px", borderRadius: "10px" }}>로드맵 가져오기</Go>
               <button onClick={v.openAsk} style={{ border: "1px solid #003C8F", background: "#FFFFFF", color: "#003C8F", fontSize: "14px", fontWeight: "700", padding: "11px", borderRadius: "10px" }}>{v.askLabel}</button>
@@ -136,14 +142,15 @@ export default function BoogiHomePage() {
             </div>
             <section style={{ flex: "999 1 640px", minWidth: "0", background: "#FFFFFF", borderRadius: "14px", padding: "18px 22px", display: "flex", flexDirection: "column", gap: "12px" }}>
               <div style={{ display: "flex", alignItems: "baseline", gap: "10px", borderBottom: "1px solid #E5E9F0", paddingBottom: "10px" }}>
-                <span style={{ fontSize: "16px", fontWeight: "700" }}>이도윤의 부기홈</span>
+                <span style={{ fontSize: "16px", fontWeight: "700" }}>{v.displayName}의 부기홈</span>
                 <span style={{ fontSize: "12px", color: "#6B7280" }}>{v.tabTitle}</span>
               </div>
               {v.isHome ? (<>
                 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <span style={{ fontSize: "14px", fontWeight: "700" }}>부기룸</span>
-                    <span style={{ fontSize: "12px", color: "#6B7280" }}>물건 5</span>
+                    <span style={{ fontSize: "12px", color: "#6B7280" }}>물건 {v.objs.length}</span>
+                    <span style={{ fontSize: "12px", color: "#6B7280" }}>· 오브젝트를 올리거나 눌러 글 미리보기</span>
                   </div>
                   <Room3D readOnly layout={SENIOR_ROOM} own={SENIOR_OWN} charSrc="/v2/char_male.png" charName="이도윤" />
                   <div style={{ display: "flex", flexDirection: "column" }}>
@@ -163,24 +170,25 @@ export default function BoogiHomePage() {
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px" }}>
                   <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "16px" }}>
                     <div style={{ fontSize: "12px", color: "#6B7280" }}>희망 진로</div>
-                    <div style={{ fontSize: "18px", fontWeight: "700", marginTop: "4px" }}>백엔드 개발자</div>
+                    <div style={{ fontSize: "18px", fontWeight: "700", marginTop: "4px" }}>{v.profileCareer}</div>
                   </div>
                   <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "16px" }}>
                     <div style={{ fontSize: "12px", color: "#6B7280" }}>트랙</div>
-                    <div style={{ fontSize: "18px", fontWeight: "700", marginTop: "4px" }}>웹공학 · 빅데이터</div>
+                    <div style={{ fontSize: "18px", fontWeight: "700", marginTop: "4px" }}>{v.profileTracks.join(" · ") || "트랙 미설정"}</div>
                   </div>
                   <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "16px" }}>
-                    <div style={{ fontSize: "12px", color: "#6B7280" }}>대표 활동</div>
+                    <div style={{ fontSize: "12px", color: "#6B7280" }}>대표 활동 (목업 · TODO: 대표 활동 연동)</div>
                     <div style={{ fontSize: "15px", fontWeight: "700", marginTop: "4px" }}>SW중심대학 경진대회 우수상</div>
                   </div>
                   <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "16px" }}>
-                    <div style={{ fontSize: "12px", color: "#6B7280" }}>졸업 후 5년</div>
+                    <div style={{ fontSize: "12px", color: "#6B7280" }}>졸업 후 5년 (목업 · TODO: 진로 계획 연동)</div>
                     <div style={{ fontSize: "15px", fontWeight: "700", marginTop: "4px" }}>인턴 → 백엔드 신입 → 클라우드 자격증</div>
                   </div>
                 </div>
               </>) : null}
               {v.isRoadmap ? (<>
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                  <p style={{ margin: 0, fontSize: "12px", color: "#6B7280" }}>로드맵 목록 API가 아직 없어 아래는 예시 목업입니다. (TODO: 로드맵 조회/가져오기 API 연결)</p>
                   {(v.sems ?? []).map((s: any, i_s: number) => (
                     <Fragment key={i_s}>
                       <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "12px 14px", display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -223,6 +231,7 @@ export default function BoogiHomePage() {
               </>) : null}
               {v.isGuest ? (<>
                 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                  {v.questionError && <p role="alert" style={{ margin: 0, fontSize: "12px", color: "#B91C1C" }}>{v.questionError}</p>}
                   <div style={{ border: "1px solid #D9DEE6", borderRadius: "12px", padding: "12px", display: "flex", flexDirection: "column", gap: "8px" }}>
                     <label htmlFor="qa" style={{ position: "absolute", left: "-9999px" }}>질문 남기기</label>
                     <textarea id="qa" value={v.draft} onChange={v.setDraft} rows={2} placeholder="선배에게 궁금한 것" style={{ border: "none", outline: "none", fontFamily: "inherit", fontSize: "14px", resize: "none" }}></textarea>

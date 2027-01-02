@@ -7,12 +7,18 @@ import MainLogic from "./Main.logic";
 
 export default function MainPage() {
   const v: any = useLogic(MainLogic);
+  if (v.apiLoading || v.apiError) return (
+    <>
+      <V2Header mock={false} />
+      <main style={{ padding: 24 }} role={v.apiError ? "alert" : "status"}>{v.apiError || "불러오는 중…"}</main>
+    </>
+  );
   return (
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>
-      <V2Header variant="user" active="" />
+      <V2Header mock={v.mockData} offline={v.offline} variant="user" active="" />
       <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "28px 24px 64px", display: "flex", flexDirection: "column", gap: "24px" }}>
         <section aria-label="부기 알림" style={{ background: v.slide.bg, borderRadius: "20px", padding: "36px 64px 28px 40px", display: "flex", gap: "24px", alignItems: "center", flexWrap: "wrap", position: "relative" }}>
-          <button onClick={v.next} aria-label="다음 추천" style={{ position: "absolute", right: "14px", top: "50%", transform: "translateY(-50%)", width: "40px", height: "40px", borderRadius: "20px", border: "1px solid #C9D6EA", background: "rgba(255,255,255,.9)", color: "#003C8F", fontSize: "22px", fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 0 3px 2px" }}>›</button>
+          {v.rank !== "1 / 1" && <button onClick={v.next} aria-label="다음 추천" style={{ position: "absolute", right: "14px", top: "50%", transform: "translateY(-50%)", width: "40px", height: "40px", borderRadius: "20px", border: "1px solid #C9D6EA", background: "rgba(255,255,255,.9)", color: "#003C8F", fontSize: "22px", fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 0 3px 2px" }}>›</button>}
           <div style={{ flex: "999 1 520px", minWidth: "0", display: "flex", flexDirection: "column", gap: "14px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               <span style={{ background: "#00164F", color: "#FFFFFF", fontSize: "12px", fontWeight: "700", padding: "5px 10px", borderRadius: "12px" }}>AI 추천 {v.rank}</span>
@@ -21,7 +27,7 @@ export default function MainPage() {
             <h1 style={{ margin: "0", fontSize: "38px", lineHeight: "1.25", fontWeight: "900", color: "#00164F", whiteSpace: "pre-line" }}>{v.slide.title}</h1>
             <p style={{ margin: "0", fontSize: "15px", color: "#374151" }}>{v.slide.why}</p>
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "6px" }}>
-              <Go href={v.slide.href} style={{ background: "#003C8F", color: "#FFFFFF", fontWeight: "700", fontSize: "15px", padding: "13px 22px", borderRadius: "12px" }}>{v.slide.cta}</Go>
+              {v.slide.cta && <Go href={v.slide.href} style={{ background: "#003C8F", color: "#FFFFFF", fontWeight: "700", fontSize: "15px", padding: "13px 22px", borderRadius: "12px" }}>{v.slide.cta}</Go>}
             </div>
           </div>
           <div style={{ flex: "1 1 260px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
@@ -77,7 +83,7 @@ export default function MainPage() {
           <div style={{ flex: "999 1 600px", minWidth: "0", display: "flex", flexDirection: "column", gap: "24px" }}>
             <section style={{ background: "#FFFFFF", borderRadius: "20px", border: "1px solid #E5E9F0", padding: "24px 28px", display: "flex", flexDirection: "column", gap: "16px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>이번 학기 · 2026-2</h2>
+                <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>이번 학기 · 2026-2 (목업 · TODO: 수강 내역 연동)</h2>
                 <Go href="/v2/roadmap" style={{ fontSize: "13px", color: "#003C8F", fontWeight: "500" }}>로드맵에서 보기</Go>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "12px" }}>
@@ -93,7 +99,7 @@ export default function MainPage() {
               </div>
             </section>
             <section style={{ background: "#FFFFFF", borderRadius: "20px", border: "1px solid #E5E9F0", padding: "24px 28px", display: "flex", flexDirection: "column", gap: "14px" }}>
-              <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>남은 전공필수</h2>
+              <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>남은 전공필수 (목업 · TODO: 트랙별 개설 정보 연동)</h2>
               <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
                   <span style={{ width: "72px", fontSize: "13px", fontWeight: "700", color: "#003C8F" }}>웹공학 6</span>
@@ -128,16 +134,14 @@ export default function MainPage() {
                 <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>비교과 알림</h2>
                 <Go href="/v2/programs" style={{ fontSize: "13px", color: "#003C8F", fontWeight: "500" }}>전체</Go>
               </div>
-              <Go href="/v2/programs" style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-                <span style={{ fontSize: "12px", fontWeight: "700", padding: "5px 8px", borderRadius: "10px", background: "#FDE7DA", color: "#9A3412" }}>D-3</span>
-                <span style={{ flex: "1", fontSize: "14px", fontWeight: "500" }}>겨울 AI Vibe Coding 특강</span>
-                <span style={{ fontSize: "12px", color: "#6B7280" }}>45P</span>
-              </Go>
-              <Go href="/v2/programs" style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-                <span style={{ fontSize: "12px", fontWeight: "700", padding: "5px 8px", borderRadius: "10px", background: "#FDE7DA", color: "#9A3412" }}>D-7</span>
-                <span style={{ flex: "1", fontSize: "14px", fontWeight: "500" }}>트랙연계 취업멘토링</span>
-                <span style={{ fontSize: "12px", color: "#6B7280" }}>10~40P</span>
-              </Go>
+              {(v.programAlerts ?? []).map((program: any, i_program: number) => (
+                <Fragment key={i_program}>
+                  <Go href="/v2/programs" style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+                    <span style={{ flex: "1", fontSize: "14px", fontWeight: "500" }}>{program.name}</span>
+                    <span style={{ fontSize: "12px", color: "#6B7280" }}>{program.points}</span>
+                  </Go>
+                </Fragment>
+              ))}
             </section>
             <section style={{ background: "#FFFFFF", borderRadius: "20px", border: "1px solid #E5E9F0", padding: "22px 24px", display: "flex", flexDirection: "column", gap: "12px" }}>
               <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>다가오는 일정</h2>
@@ -166,7 +170,7 @@ export default function MainPage() {
                       <span style={{ fontSize: "14px", fontWeight: "700" }}>{p.name}</span>
                       <span style={{ fontSize: "12px", color: "#6B7280" }}>{p.info}</span>
                     </span>
-                    <span style={{ fontSize: "12px", fontWeight: "700", color: "#003C8F" }}>Fork {p.fork}</span>
+                    <span style={{ fontSize: "12px", fontWeight: "700", color: "#003C8F" }}>{p.metricLabel ?? "Fork"} {p.metricValue ?? p.fork}</span>
                   </Go>
                 </Fragment>
               ))}
@@ -175,10 +179,34 @@ export default function MainPage() {
         </div>
         <section aria-label="학사일정" style={{ background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "18px", padding: "20px 22px", display: "flex", flexDirection: "column", gap: "12px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <b style={{ fontSize: "16px" }}>학사일정</b>
+            <b style={{ fontSize: "16px" }}>학사일정{v.mockData && v.calendarLive ? " (서버 데이터)" : ""}</b>
             <span style={{ flex: "1" }}></span>
             <Go href="https://www.hansung.ac.kr" style={{ fontSize: "13px", color: "#003C8F", fontWeight: "700" }}>학교 학사일정</Go>
           </div>
+          {v.crossApply ? <div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap", padding: "14px 16px", borderRadius: "14px", background: "#FFF7E6", border: "1px solid #F3D28B" }}>
+            <span style={{ fontSize: "12px", fontWeight: "800", color: "#92400E", background: "#FDE7DA", padding: "5px 9px", borderRadius: "9px" }}>신청 마감 안내</span>
+            <span style={{ flex: "1", minWidth: "180px", display: "flex", flexDirection: "column", gap: "3px" }}>
+              <b style={{ fontSize: "14px", color: "#78350F" }}>{v.crossApply.title}</b>
+              <span style={{ fontSize: "12px", color: "#92400E" }}>{v.crossApply.deadline} · 신청 전 트랙을 비교해 보세요.</span>
+            </span>
+            <Go href={v.crossApply.href} style={{ background: "#92400E", color: "#FFFFFF", fontSize: "13px", fontWeight: "700", padding: "9px 13px", borderRadius: "9px" }}>트랙 비교하기</Go>
+          </div> : v.calendarLive && <p style={{ margin: 0, fontSize: "12px", color: "#6B7280" }}>교차신청 일정 API 데이터가 없습니다. (TODO: 일정 등록 시 배너 자동 표시)</p>}
+          {v.calendarLive ? <div style={{ display: "flex", gap: "28px", flexWrap: "wrap" }}>
+            {(v.calendarMonths ?? []).map((month: any) => (
+              <div key={month.title} style={{ flex: "1 1 420px", display: "flex", flexDirection: "column", gap: "8px" }}>
+                <b style={{ fontSize: "14px" }}>{month.title}</b>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: "4px" }}>
+                  {["일", "월", "화", "수", "목", "금", "토"].map((day) => <span key={day} style={{ fontSize: "11px", color: "#6B7280", textAlign: "center" }}>{day}</span>)}
+                  {month.cells.map((cell: any, index: number) => cell ? (
+                    <div key={cell.day} style={{ minHeight: "58px", borderRadius: "8px", padding: "4px 6px", display: "flex", flexDirection: "column", gap: "2px", background: cell.events.length ? "#F4F8FE" : "transparent" }}>
+                      <span style={{ fontSize: "12px", color: "#374151" }}>{cell.day}</span>
+                      {cell.events.map((event: any) => <Go key={event.id} href={event.link || "/v2"} title={event.title} style={{ fontSize: "10px", color: "#003C8F", fontWeight: "700", lineHeight: "1.2", overflow: "hidden" }}>{event.title}</Go>)}
+                    </div>
+                  ) : <span key={`empty-${month.title}-${index}`} />)}
+                </div>
+              </div>
+            ))}
+          </div> : <>
           <div style={{ display: "flex", gap: "28px", flexWrap: "wrap" }}>
             <div style={{ flex: "1 1 420px", display: "flex", flexDirection: "column", gap: "8px" }}>
               <b style={{ fontSize: "14px" }}>2027.01</b>
@@ -407,6 +435,7 @@ export default function MainPage() {
               </div>
             </div>
           </div>
+          </>}
         </section>
       </main>
       <footer style={{ borderTop: "1px solid #E5E9F0", background: "#FFFFFF" }}>

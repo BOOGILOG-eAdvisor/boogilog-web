@@ -1,4 +1,5 @@
 // 관리자 API (boogilog-api /admin/*). VITE_API_BASE_URL 이 없으면 시안 가짜 데이터로 보여 줌
+import { call, headers, V2ApiError as ApiError } from "./client";
 import { apiBaseUrl, getAuthToken, liveApi } from "../../pages/auth/authApi";
 
 export type AdminRange = "MONTH" | "SEMESTER" | "ALL";
@@ -30,32 +31,7 @@ export type AdminStats = {
   }[];
 };
 
-export class ApiError extends Error {
-  status: number;
-  constructor(status: number, message: string) {
-    super(message);
-    this.status = status;
-  }
-}
-
-export { liveApi };
-
-function headers(json = false): HeadersInit {
-  const h: Record<string, string> = { Accept: "application/json" };
-  const token = getAuthToken();
-  if (token) h.Authorization = `Bearer ${token}`;
-  if (json) h["Content-Type"] = "application/json";
-  return h;
-}
-
-async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const res = await fetch(`${apiBaseUrl}${path}`, { cache: "no-store", ...init });
-  if (!res.ok) {
-    const body = await res.json().catch(() => null);
-    throw new ApiError(res.status, typeof body?.message === "string" ? body.message : `요청 실패 (${res.status})`);
-  }
-  return (res.status === 204 ? undefined : await res.json()) as T;
-}
+export { liveApi, ApiError };
 
 export function fetchAdminStats(range: AdminRange) {
   return call<AdminStats>(`/admin/stats?range=${range}`, { headers: headers() });

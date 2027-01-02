@@ -1,6 +1,7 @@
 /* eslint-disable */
 // @ts-nocheck
 // 관리자 화면. API(VITE_API_BASE_URL)가 있으면 /admin/stats, 없으면 시안 가짜 데이터
+import { unavailable } from "../api/client";
 import { DCLogic } from "../runtime";
 import { liveApi, fetchAdminStats, setRoadmapBadge, downloadAdminCsv } from "../api/adminApi";
 import { getAuthToken, login } from "../../pages/auth/authApi";
@@ -23,20 +24,26 @@ const DEMO_SCALE = { MONTH: 0.4, SEMESTER: 1, ALL: 3.2 };
 export default class AdminLogic extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { r: 'SEMESTER', data: null, status: liveApi ? 'loading' : 'demo', error: '', demoBadge: {}, exp: '', email: '', pw: '', busy: false };
+    this.state = { r: 'SEMESTER', data: null, status: liveApi ? 'loading' : 'demo', error: '', demoBadge: {}, email: '', pw: '', busy: false };
   }
 
   didMount() {
-    if (liveApi) this.load(this.state.r);
+    if (liveApi) return this.load(this.state.r);
   }
 
   async load(r) {
+    const request = this.request = (this.request ?? 0) + 1;
     if (!getAuthToken()) { this.setState({ status: 'login' }); return; }
     this.setState({ status: 'loading', error: '' });
     try {
       const data = await fetchAdminStats(r);
-      if (this.state.r === r) this.setState({ data, status: 'live' });
+      if (request === this.request) this.setState({ data, status: 'live' });
     } catch (e) {
+      if (request !== this.request) return;
+      if (unavailable(e)) {
+        this.setState({ status: 'demo', data: null, error: '' });
+        return;
+      }
       this.setState({ status: e.status === 401 || e.status === 403 ? 'login' : 'error', error: e.message });
     }
   }
@@ -66,10 +73,10 @@ export default class AdminLogic extends DCLogic {
   }
 
   async exportIt() {
-    if (this.state.status !== 'live') { this.setState({ exp: 'CSV 준비됨' }); return; }
+    if (this.state.status !== 'live') { return; }
     try {
       await downloadAdminCsv(this.state.r);
-      this.setState({ exp: '' });
+      this.setState({ error: '' });
     } catch (e) {
       this.setState({ error: e.message });
     }
@@ -78,6 +85,7 @@ export default class AdminLogic extends DCLogic {
   view() {
     const s = this.state;
     if (s.status === 'live' && s.data) return { ...s.data, m: 1 };
+    if (s.status !== 'demo') return { kpis: {}, combos: [], topCourses: [], roadmaps: [], m: 1 };
     const m = DEMO_SCALE[s.r];
     return { ...DEMO, roadmaps: DEMO.roadmaps.map(x => ({ ...x, badge: s.demoBadge[x.roadmapId] || x.badge })), m };
   }
@@ -98,14 +106,16 @@ export default class AdminLogic extends DCLogic {
       live: '실제 DB · ' + (d.since ? d.since.replaceAll('-', '.') + '부터' : '전체 기간') + ' · 트랙 조합 둘러봄은 activity_events 기준',
     }[s.status];
     return {
-      ranges: RANGES.map(([label, r]) => chip(label, r === s.r, () => { this.setState({ r }); if (liveApi) this.load(r); })),
-      exportIt: () => this.exportIt(), exportLabel: s.exp || 'CSV 내보내기',
+      mockData: s.status === 'demo', showStats: ['demo','live'].includes(s.status),
+      actionError: s.status === 'live' ? s.error : '',
+      ranges: RANGES.map(([label, r]) => chip(label, r === s.r, () => { this.setState({ r }); if (liveApi && s.status !== 'demo') this.load(r); })),
+      exportIt: () => this.exportIt(), exportLabel: 'CSV 내보내기',
       needLogin: s.status === 'login',
       email: s.email, pw: s.pw, busy: s.busy, loginLabel: s.busy ? '로그인 중' : '로그인',
       setEmail: (e) => set({ email: e.target.value }), setPw: (e) => set({ pw: e.target.value }),
       signIn: () => this.signIn(),
       loginError: s.status === 'login' ? s.error : '',
-      kpis: [
+      kpis: !['demo','live'].includes(s.status) ? [] : [
         { l: '가입 학생', v: n(k.students), d: '전체 ' + n(k.totalStudents) + '명' },
         { l: '로드맵 작성', v: n(k.roadmapStudents), d: '작성률 ' + k.roadmapRate + '%' },
         { l: '선배 로드맵 가져가기', v: n(k.forks), d: forkDiff === null ? '앞 기간 비교 없음' : '앞 기간 대비 ' + (forkDiff >= 0 ? '+' : '') + forkDiff + '%' },
