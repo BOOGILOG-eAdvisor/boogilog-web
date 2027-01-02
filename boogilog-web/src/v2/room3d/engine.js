@@ -669,6 +669,7 @@ function placeBubbles() {
   const show = !editable;
   const live = new Set();
   const rect = canvas.getBoundingClientRect();
+  const taken = [];
   for (const it of items) {
     if (!it.post || it.g.parent == null || it.on == null && !it.g.parent) continue;
     if (!show) continue;
@@ -685,7 +686,12 @@ function placeBubbles() {
     }
     it.g.getWorldPosition(bv); bv.y += (it.h || 1) * 0.9 + 0.35;
     bv.project(camera);
-    const x = (bv.x + 1) / 2 * rect.width, y = (1 - bv.y) / 2 * rect.height;
+    const x = (bv.x + 1) / 2 * rect.width;
+    let y = (1 - bv.y) / 2 * rect.height;
+    // 같은 가구 위 물건끼리 말풍선이 겹치면 위로 비켜 쌓는다
+    const w = el.offsetWidth || 120;
+    while (taken.some(t => Math.abs(t.x - x) < (t.w + w) / 2 && Math.abs(t.y - y) < 28)) y -= 30;
+    taken.push({ x, y, w });
     el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
     el.style.display = bv.z > 1 ? 'none' : '';
   }
