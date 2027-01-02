@@ -31,8 +31,8 @@ export default function BgmPlayer({ url, title }: { url?: string | null; title?:
     const holder = document.createElement("div"); box.current.appendChild(holder);
     void loadYT().then(YT => {
       if (!alive) return;
-      yt.current = new YT.Player(holder, { width: 1, height: 1, videoId: k.id, playerVars: { playsinline: 1, loop: 1, playlist: k.id },
-        events: { onReady: (e: any) => e.target.setVolume(savedVolume()), onStateChange: (e: any) => setPlaying(e.data === 1), onError: () => setErr("이 영상은 재생할 수 없어요") } });
+      yt.current = new YT.Player(holder, { width: 200, height: 113, videoId: k.id, playerVars: { playsinline: 1, loop: 1, playlist: k.id },
+        events: { onReady: (e: any) => e.target.setVolume(savedVolume()), onStateChange: (e: any) => setPlaying(e.data === 1), onError: (e: any) => setErr(e?.data === 101 || e?.data === 150 ? "이 영상은 다른 사이트에서 재생을 막아 뒀어요. 다른 영상으로 바꿔 주세요" : "이 영상은 재생할 수 없어요") } });
     });
     return () => { alive = false; try { yt.current?.destroy(); } catch { /* 무시 */ } yt.current = null; holder.remove(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -52,7 +52,7 @@ export default function BgmPlayer({ url, title }: { url?: string | null; title?:
   const changeVol = (v: number) => { setVol(v); keepVolume(v); yt.current?.setVolume?.(v); if (audio.current) audio.current.volume = v / 100; };
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "6px", background: "#111827", borderRadius: "12px", padding: "9px 12px" }}>
-      <div ref={box} style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", opacity: 0, pointerEvents: "none" }} />
+      <div ref={box} style={{ position: "fixed", left: -400, top: 0, width: 200, height: 113, overflow: "hidden", opacity: 0, pointerEvents: "none" }} />
       <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
         <button onClick={toggle} aria-label={playing ? "일시정지" : "재생"} style={{ width: "30px", height: "30px", borderRadius: "15px", border: "none", background: "#1ED760", color: "#111827", fontSize: "12px", fontWeight: 900, padding: 0, flexShrink: 0 }}>{playing ? "❚❚" : "▶"}</button>
         <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>

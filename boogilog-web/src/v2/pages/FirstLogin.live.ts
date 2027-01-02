@@ -5,7 +5,7 @@ import { fetchCourses } from "../../pages/academicPlan/roadmapApi";
 import type { CourseOption } from "../../pages/academicPlan/roadmapApi";
 import { getMe, getProfile, getTracks, getCompletions, addCompletion, saveProfile, saveTracks, listRoadmaps, createV2Roadmap, getPrivacy, savePrivacy, errorMessage } from "../api/studentApi";
 import { chip, kindStyle } from "../ui";
-import { takePendingNickname } from "../../pages/auth/authApi";
+import { takePendingNickname, getAuthUserId } from "../../pages/auth/authApi";
 import { refreshMyAvatar } from "../myAvatar";
 import { saveHomeIntro, fetchEnrollment, saveEnrollment } from "../api/v2Api";
 import type { Enrollment } from "../api/v2Api";
@@ -51,8 +51,10 @@ export default class FirstLoginLiveLogic extends DCLogic {
     }catch(e){if(!signal.aborted)this.setState({error:errorMessage(e),loading:false});}
   }
   static DRAFT="boogi-firstlogin-draft";
-  saveDraft(){const s=this.state;try{sessionStorage.setItem(FirstLoginLiveLogic.DRAFT,JSON.stringify({step:s.step,g:s.g,sid:s.sid,admissionYear:s.admissionYear,dept:s.dept,t1:s.t1,t2:s.t2,ch:s.ch,ints:s.ints,car:s.car,sem:s.sem,took:s.took,hol:s.hol,choices:s.choices,pick:s.pick,catalog:s.catalog,careers:s.careers,popular:s.popular,suggestions:s.suggestions,enroll:s.enroll}));}catch{/* 저장 못 해도 진행 */}}
-  restoreDraft(){try{const raw=sessionStorage.getItem(FirstLoginLiveLogic.DRAFT);if(!raw)return;sessionStorage.removeItem(FirstLoginLiveLogic.DRAFT);this.setState(JSON.parse(raw));}catch{/* 무시 */}}
+  saveDraft(){const s=this.state;try{sessionStorage.setItem(FirstLoginLiveLogic.DRAFT,JSON.stringify({step:s.step,g:s.g,sid:s.sid,admissionYear:s.admissionYear,dept:s.dept,t1:s.t1,t2:s.t2,ch:s.ch,ints:s.ints,car:s.car,sem:s.sem,took:s.took,hol:s.hol,choices:s.choices,pick:s.pick,catalog:s.catalog,careers:s.careers,popular:s.popular,suggestions:s.suggestions,enroll:s.enroll,uid:getAuthUserId(),at:Date.now()}));}catch{/* 저장 못 해도 진행 */}}
+  restoreDraft(){try{const raw=sessionStorage.getItem(FirstLoginLiveLogic.DRAFT);if(!raw)return;sessionStorage.removeItem(FirstLoginLiveLogic.DRAFT);const d=JSON.parse(raw);
+    // 같은 계정이 '자세히 비교'에 갔다가 30분 안에 돌아온 경우만 이어서 (다른 계정·예전 값이 덮어쓰지 않게). 성별은 저장된 값 그대로
+    if(String(d.uid)!==String(getAuthUserId())||!d.at||Date.now()-d.at>30*60*1000)return;delete d.uid;delete d.at;delete d.ch;this.setState(d);}catch{/* 무시 */}}
   get input(){const s=this.state;return {admissionUnitId:s.dept,trackUnitId:s.t1,career:s.car,keywords:s.ints,topJobs:[] as string[],hollandCode:s.hol.slice().sort().join("")||undefined};}
   async run(work:()=>Promise<void>){
     if(this.state.busy||this.state.loading)return;
