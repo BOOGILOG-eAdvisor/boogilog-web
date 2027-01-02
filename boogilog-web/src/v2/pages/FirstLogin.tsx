@@ -150,12 +150,13 @@ export default function FirstLoginPage() {
             </div>
             {v.live && <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}><input aria-label="희망 진로 직접 입력" value={v.careerText} onChange={v.setCareerText} placeholder="희망 진로 직접 입력" style={{ ...ui.input, flex: "1 1 240px", maxWidth: "360px" }} /><button disabled={v.busy} onClick={v.suggest} style={ui.outline}>{v.busy ? "추천 중" : "관심 분야로 진로 추천"}</button></div>}
             {v.live && (v.sugChips ?? []).length > 0 && <div style={{ display: "flex", flexDirection: "column", gap: "8px", background: "#F4F8FE", borderRadius: "12px", padding: "12px 14px" }}>
-              <b style={{ fontSize: "13px", color: "#003C8F" }}>추천 진로 · 관심 분야·흥미유형·같은 트랙 학생 기준</b>
+              <b style={{ fontSize: "13px", color: "#003C8F" }}>{v.sugAi ? "AI 추천 진로 · 트랙가이드북 진로 중에서 관심 분야에 맞게" : "추천 진로 · 관심 분야·트랙가이드북 기준"}</b>
               <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                 {(v.sugChips ?? []).map((c: any, i_c: number) => (
                   <button key={i_c} onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "8px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>
                 ))}
               </div>
+              {(v.sugList ?? []).filter((x: any) => x.why).slice(0, 6).map((x: any, i: number) => <span key={i} style={{ fontSize: "12px", color: "#374151" }}><b>{x.c}</b> · {String(x.why).replace(/^AI 추천 · /, "")}</span>)}
             </div>}
             {<div style={{ display: "flex", flexDirection: "column", gap: "8px", background: "#F7F8FA", borderRadius: "12px", padding: "12px 14px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
