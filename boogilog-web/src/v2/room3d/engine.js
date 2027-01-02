@@ -393,7 +393,7 @@ function snapImage() {
   scene.overrideMaterial = depthOnly; r2.render(scene, camera); scene.overrideMaterial = null;
   camera.layers.set(1); r2.render(scene, camera); camera.layers.set(0);
   const out = document.createElement('canvas'); out.width = canvas.width; out.height = canvas.height;
-  const g = out.getContext('2d'); g.drawImage(canvas, 0, 0); g.drawImage($('over'), 0, 0, out.width, out.height);
+  const g = out.getContext('2d'); g.fillStyle = '#F7F4F2'; g.fillRect(0, 0, out.width, out.height); g.drawImage(canvas, 0, 0); g.drawImage($('over'), 0, 0, out.width, out.height);
   return out.toDataURL('image/jpeg', 0.85);
 }
 function save() {
