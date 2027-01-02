@@ -14,10 +14,10 @@ export default function FirstLoginPage() {
   const v: any = useLogic(liveApi ? FirstLoginLiveLogic : FirstLoginLogic);
   return (
     <div style={{ fontFamily: "'Noto Sans KR', sans-serif", color: "#111827", background: "#F5F7FA", minHeight: "100vh" }}>
-      <V2Header mock={liveMock()} variant="bare" active="" />
+      <V2Header mock={liveMock()} variant={v.editMode ? "user" : "bare"} active="" />
       <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "28px 24px 64px", display: "flex", flexDirection: "column", gap: "18px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-          <h1 style={{ margin: "0", fontSize: "26px", fontWeight: "900" }}>처음 시작하기</h1>
+          <h1 style={{ margin: "0", fontSize: "26px", fontWeight: "900" }}>{v.editMode ? "학적 정보 수정" : "처음 시작하기"}</h1>
           <span style={{ fontSize: "14px", color: "#6B7280" }}>{v.gradeLabel} · {v.stepNo} / {v.stepTotal}</span>
         </div>
         <div style={{ display: "flex", gap: "8px" }}>

@@ -38,7 +38,7 @@ export function useMyAvatar(): MyAvatar & { char: string; face: string } {
     if (liveApi && getAuthToken()) { if (!loading) loading = load(); void loading.then(setA); }
     return () => { listeners.delete(setA); };
   }, []);
-  const char = charSrc(a.key);
+  const char = a.key ? charSrc(a.key) : "";
   return { ...a, char, face: photoSrc(a.photo) ?? char };
 }
 /** 프로필 사진 올리기 → /me/prefs/avatar-photo 에 주소 저장 */

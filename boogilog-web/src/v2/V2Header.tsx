@@ -124,7 +124,7 @@ export default function V2Header({ variant = "user", mock, offline, active = "" 
     <>
     <header style={{ background: "#FFFFFF", borderBottom: "1px solid #E5E9F0", position: "relative", zIndex: 40 }}>
       <div style={{ maxWidth: 1240, margin: "0 auto", padding: "0 24px", height: 72, display: "flex", alignItems: "center", gap: 32, flexWrap: "wrap" }}>
-        <Go href={shown === "user" ? "/v2" : "/v2/guest"} style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <Go href={shown === "user" || (liveApi && token) ? "/v2" : "/v2/guest"} style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <img src="/images/hsu-logo.png" alt="한성대학교" style={{ height: 33, maxWidth: 180, objectFit: "contain" }} />
           <span style={{ width: 1, height: 22, background: "#D1D5DB" }} />
           <span style={{ fontSize: 13, fontWeight: 700, color: "#003C8F", letterSpacing: 1 }}>e-ADVISOR</span>
@@ -204,7 +204,7 @@ export default function V2Header({ variant = "user", mock, offline, active = "" 
             </details>
             <details style={{ position: "relative" }}>
               <summary style={{ listStyle: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#4B5563" }}>
-                {avatar.photo ? <img src={avatar.face} alt="내 프로필 사진" style={{ width: 34, height: 34, borderRadius: 17, objectFit: "cover", border: "1px solid #E5E9F0" }} /> : <img src={liveApi && token ? avatar.char : "/v2/char_female.png"} alt="내 캐릭터" style={{ width: 22, height: 42, objectFit: "contain" }} />}
+                {avatar.photo ? <img src={avatar.face} alt="내 프로필 사진" style={{ width: 34, height: 34, borderRadius: 17, objectFit: "cover", border: "1px solid #E5E9F0" }} /> : liveApi && token && !avatar.char ? <span style={{ width: 22, height: 42 }} /> : <img src={liveApi && token ? avatar.char : "/v2/char_female.png"} alt="내 캐릭터" style={{ width: 22, height: 42, objectFit: "contain" }} />}
                 {displayName}
                 <span style={{ fontSize: 10, color: "#9CA3AF" }}>▼</span>
               </summary>

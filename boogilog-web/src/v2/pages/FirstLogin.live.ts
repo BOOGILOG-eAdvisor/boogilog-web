@@ -197,7 +197,7 @@ export default class FirstLoginLiveLogic extends DCLogic {
     const popular=s.popular as PopularCareer[], total=popular.reduce((sum,p)=>sum+p.count,0);
     const toggle=(word:string)=>this.setState({ints:s.ints.includes(word)?s.ints.filter((x:string)=>x!==word):[...s.ints,word]});
     return {
-      live:true, ...s, upper, gradeLabel:s.g+"학년",stepNo:s.step+1,stepTotal:labels.length,steps:labels.map((label,i)=>({label,n:i+1,bar:i<=s.step?"#003C8F":"#E5E9F0",fg:i===s.step?"#111827":"#6B7280",w:i===s.step?700:500})),
+      live:true, ...s, upper, editMode:!!s.profile, gradeLabel:s.g+"학년",stepNo:s.step+1,stepTotal:labels.length,steps:labels.map((label,i)=>({label,n:i+1,bar:i<=s.step?"#003C8F":"#E5E9F0",fg:i===s.step?"#111827":"#6B7280",w:i===s.step?700:500})),
       isInfo:kind==="info",isCourses:kind==="courses",isInterest:kind==="interest",isRec:kind==="rec",isCareer:kind==="career",isDone:kind==="done",hasTrack:upper,noTrack:!upper,
       grades:[1,2,3,4].map(g=>chip(g+"학년",g===s.g,()=>this.setState({g,sem:0,took:{},...(s.profile?{}:{admissionYear:String(thisSchoolYear()-g+1)})}))),
       setSid:(e:React.ChangeEvent<HTMLInputElement>)=>{const sid=e.target.value.replace(/\s/g,"");const y=yearFromSid(sid);this.setState(y?{sid,admissionYear:String(y)}:{sid});},sidYear:yearFromSid(s.sid)?`${yearFromSid(s.sid)}년 입학`:"",setYear:(e:React.ChangeEvent<HTMLInputElement>)=>this.setState({admissionYear:e.target.value}),setName:()=>{},

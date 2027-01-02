@@ -1,10 +1,11 @@
 import { apiBaseUrl, getAuthToken } from "../pages/auth/authApi";
+import { plainText } from "./richHtml";
 
 export const IMAGE_LINE = /^!\[([^\]]*)\]\((\/images\/\d+)\)$/;
 
 /** 본문에서 사진 줄(![설명](/images/12))을 뺀 글만 (요약·미리보기용) */
 export function stripImages(text?: string | null): string {
-  return String(text ?? "").split("\n").filter(line => !IMAGE_LINE.test(line.trim())).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return plainText(text).split("\n").filter(line => !IMAGE_LINE.test(line.trim())).join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 export function imageSrc(path: string) {

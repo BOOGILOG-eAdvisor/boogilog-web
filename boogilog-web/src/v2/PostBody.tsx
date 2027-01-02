@@ -1,7 +1,9 @@
 import { IMAGE_LINE, imageSrc } from "./postImages";
+import { isRich, toDisplay } from "./richHtml";
 
 /** 글 본문. 사진 줄은 사진으로, 나머지는 글로 */
 export default function PostBody({ text, style }: { text?: string | null; style?: React.CSSProperties }) {
+  if (isRich(text)) return <div className="v2-rich" style={style} dangerouslySetInnerHTML={{ __html: toDisplay(String(text)) }} />;
   const parts: { img?: string; alt?: string; text?: string }[] = [];
   for (const line of String(text ?? "").split("\n")) {
     const m = IMAGE_LINE.exec(line.trim());
