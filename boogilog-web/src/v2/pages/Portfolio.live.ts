@@ -67,7 +67,7 @@ export default class PortfolioLiveLogic extends DCLogic {
       this.setState({ me, profile, tracks, items, summary, roadmap, units: Object.fromEntries(units.map(u => [u.unitId, u.name])), target, ...saved, on, errors, loading: false });
     } catch (e) { if (this.alive) this.setState({ errors: [errorMessage(e)], loading: false }); }
   }
-  /** TODO(API): 포트폴리오 저장 API가 없어서 고른 항목을 이 브라우저에만 저장해요. */
+  /** 고른 항목은 내 설정(portfolio)에 저장해요. */
   keep(patch: Partial<Saved>) {
     this.setState(patch);
     const { me, on, grade, target, asked, aiIntro, aiStrengths } = this.state;
@@ -109,8 +109,8 @@ export default class PortfolioLiveLogic extends DCLogic {
       applyAi: () => { this.keep({ on: Object.fromEntries(recs.filter(r => r.pick).map(r => [r.id, true])) }); this.setState({ applied: true }); }, applyLabel: s.applied ? "추천대로 담음" : "추천대로 담기",
       name: s.me?.displayName ?? "이름 없음", role: s.target, intro: s.aiIntro || profile?.bio || `${trackText}에서 공부하며 ${s.target} 진로를 준비하고 있습니다.`, aiStrengths: s.aiStrengths ?? [], aiBusy: !!s.aiBusy, aiError: s.aiError || "", aiWrite: () => void this.aiWrite(sel.map(i => [i.title, i.desc].filter(Boolean).join(" · "))), aiClear: s.aiIntro ? () => this.keep({ aiIntro: undefined, aiStrengths: undefined }) : null, links: ["부기홈"], address: "공유 주소 준비 중", verified: "내 기록 미리보기",
       modes: [["web", "웹 포트폴리오"], ["consult", "상담용 한 장"]].map(([k, l]) => chip(l, k === s.mode, () => this.setState({ mode: k }))), isWeb: s.mode === "web", isConsult: s.mode === "consult",
-      // TODO(API): 공유 링크 발급 API
-      copyOff: true, copyLabel: "공유 링크 준비 중", copyLink: () => {}, savePdf: () => window.print(), pdfLabel: "PDF로 저장",
+      // 공유는 내 부기홈 주소로 (포트폴리오 자체 공유 링크는 아직 없음)
+      copyOff: !s.me, copyLabel: s.copied ? "복사됨" : "부기홈 링크 복사", copyLink: () => { if (!s.me) return; void navigator.clipboard?.writeText(`${window.location.origin}/v2/home/senior?userId=${s.me.userId}`).then(() => { this.setState({ copied: true }); setTimeout(() => this.setState({ copied: false }), 1500); }).catch(() => undefined); }, savePdf: () => window.print(), pdfLabel: "PDF로 저장",
       toggleGrade: () => this.keep({ grade: !s.grade }), gLabel: s.grade ? "성적 표시 켜짐" : "성적 숨김", gBg: s.grade ? "#003C8F" : "#FFFFFF", gFg: s.grade ? "#FFFFFF" : "#4B5563", pickedCount: sel.length,
       groups: GROUPS.map(g => ({ name: g, items: items.filter(i => i.g === g).map(i => { const o = !!on[i.id]; return { title: i.title, tag: i.grade ?? i.pts ?? i.when, tagFg: i.grade?.startsWith("A") ? "#003C8F" : "#6B7280", bg: o ? "#F4F8FE" : "#FFFFFF", box: o ? "1px solid #003C8F" : "1px solid #CBD2DC", fill: o ? "#003C8F" : "#FFFFFF", mark: o ? "✓" : "", toggle: () => this.keep({ on: { ...on, [i.id]: !o } }) }; }) })).filter(g => g.items.length),
       skills: skills.length ? skills : ["없음"],

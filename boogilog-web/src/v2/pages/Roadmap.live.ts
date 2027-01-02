@@ -1,7 +1,7 @@
 import { DCLogic } from "../runtime";
 import { getGeneralEducation } from "../api/geApi";
 import type { GeStatus } from "../api/geApi";
-import { capstoneMessages, fetchAcademicSummary, fetchCourseSuggestions, fetchCourses, fetchRoadmapCheck, fetchRoadmapDetail, persistRoadmapEdit, savePostgradPlan } from "../../pages/academicPlan/roadmapApi";
+import { capstoneMessages, fetchAcademicSummary, fetchCourseSuggestions, fetchCourses, fetchRoadmapCheck, fetchRoadmapDetail, persistRoadmapEdit, request, savePostgradPlan } from "../../pages/academicPlan/roadmapApi";
 import type { AcademicSummary, CourseOption, RoadmapDetail, RoadmapEdit, RoadmapCreationMode, SuggestedCourse } from "../../pages/academicPlan/roadmapApi";
 import type { PlanCourse } from "../../pages/academicPlan/planData";
 import { addBlock, createV2Roadmap, deleteRoadmap, errorMessage, fetchPrograms, getMe, listRoadmaps, updateRoadmap } from "../api/studentApi";
@@ -30,7 +30,7 @@ export default class RoadmapLiveLogic extends DCLogic {
   searchController?: AbortController;
   constructor(p: Record<string, unknown>) {
     super(p);
-    this.state = { details: [] as RoadmapDetail[], selected: null as number | null, sem: 0, query: "", page: 0, filter: "suggested", results: [] as (CourseOption | SuggestedCourse)[], loading: true, busy: false, error: "", searchError: "", check: null, summary: null as AcademicSummary | null, cmp: new URLSearchParams(window.location.search).get("cmp") === "1", cmpWith: null as number | null, y5: ["","","","",""], dirty: false, saved: false, creating: false, me: null as Me | null, programs: null as Program[] | null, allChecks: false, activityType: "ACADEMIC_SYSTEM", activityName: "", title: "나의 4년 로드맵", mode: "RECOMMENDED", goal: "18", dragged: null as PlanCourse | null, ge: null as GeStatus | null, geError: "" };
+    this.state = { details: [] as RoadmapDetail[], selected: null as number | null, sem: 0, query: "", page: 0, filter: "suggested", results: [] as (CourseOption | SuggestedCourse)[], loading: true, busy: false, error: "", searchError: "", check: null, summary: null as AcademicSummary | null, ai5: null as null | { career: string | null; seniorCount: number; notice: string | null; years: { label: string; calendarYear: number | null; text: string; reason: string }[] }, ai5Busy: false, cmp: new URLSearchParams(window.location.search).get("cmp") === "1", cmpWith: null as number | null, y5: ["","","","",""], dirty: false, saved: false, creating: false, me: null as Me | null, programs: null as Program[] | null, allChecks: false, activityType: "ACADEMIC_SYSTEM", activityName: "", title: "나의 4년 로드맵", mode: "RECOMMENDED", goal: "18", dragged: null as PlanCourse | null, ge: null as GeStatus | null, geError: "" };
   }
   didMount() {
     this.lifecycle = new AbortController();
@@ -170,7 +170,11 @@ export default class RoadmapLiveLogic extends DCLogic {
       })(),
       forked: false, isFuture: !!d && future, notFuture: !!d && !future,
       years: s.y5.map((v: string,i: number)=>({label:(i+1)+"년차",v,set:(e: React.ChangeEvent<HTMLInputElement>)=>{const arr=[...s.y5];arr[i]=e.target.value;this.setState({y5:arr, dirty:true,saved:false});}})),
-      ai5On: false, ai5Label: "AI 추천 준비 중", years5: grade == null ? "" : `${schoolYear + 5 - grade}~${schoolYear + 9 - grade}`, semName: future ? "졸업 후" : semesterLabel(s.sem), semTerm: grade == null || future ? "" : `${schoolYear - grade + 1 + Math.floor(s.sem / 2)}-${s.sem % 2 + 1}학기`, plan: blocks.map(row), isEmpty: !blocks.length, credits:sum, meterPct:Math.min(100,sum/21*100)+"%",meterColor:sum>21?"#C2410C":"#003C8F",
+      apply5Label: "5년 계획에 넣기", ai5On: !!s.ai5, ai5Label: s.ai5Busy ? "추천 만드는 중" : "5년 계획 추천받기", ai5Busy: s.ai5Busy,
+      ai5Head: s.ai5 ? [s.ai5.career ? `${s.ai5.career} 기준` : "진로 미설정", s.ai5.seniorCount ? `같은 트랙 학우 ${s.ai5.seniorCount}명 계획 참고` : "", s.ai5.notice ?? ""].filter(Boolean).join(" · ") : "",
+      ai5: (s.ai5?.years ?? []).map((y: { label: string; calendarYear: number | null; text: string; reason: string }) => ({ y: y.calendarYear ? `${y.label} · ${y.calendarYear}` : y.label, t: y.text, why: y.reason })),
+      runAi5: () => { if (!d || s.ai5Busy) return; this.setState({ ai5Busy: true, error: "" }); void request(`/roadmaps/${d.id}/postgrad-suggestions`).then((r: unknown) => this.setState({ ai5: r, ai5Busy: false })).catch((e: unknown) => this.setState({ ai5Busy: false, error: e instanceof Error ? e.message : "추천을 불러오지 못했어요." })); },
+      applyAi5: () => { if (!s.ai5) return; const arr = [...s.y5]; s.ai5.years.forEach((y: { text: string }, i: number) => { if (i < 5) arr[i] = y.text; }); this.setState({ y5: arr, dirty: true, saved: false, ai5: null }); }, years5: grade == null ? "" : `${schoolYear + 5 - grade}~${schoolYear + 9 - grade}`, semName: future ? "졸업 후" : semesterLabel(s.sem), semTerm: grade == null || future ? "" : `${schoolYear - grade + 1 + Math.floor(s.sem / 2)}-${s.sem % 2 + 1}학기`, plan: blocks.map(row), isEmpty: !blocks.length, credits:sum, meterPct:Math.min(100,sum/21*100)+"%",meterColor:sum>21?"#C2410C":"#003C8F",
       filters: filt.map(([key,label])=>({label,go:()=>{this.setState({filter:key,page:0});void this.search();},bg:s.filter===key?"#111827":"#F3F4F6",fg:s.filter===key?"#FFFFFF":"#374151"})),
       setQuery: (e: React.ChangeEvent<HTMLInputElement>) => this.setState({query:e.target.value}), searchNow: () => {this.setState({page:0});void this.search();},
       nextPage: () => {this.setState({page:s.page+1});void this.search();}, prevPage: () => {this.setState({page:Math.max(0,s.page-1)});void this.search();},

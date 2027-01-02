@@ -93,13 +93,13 @@ export default function RoadmapPage() {
               <h2 style={{ margin: "0", fontSize: "20px", fontWeight: "700" }}>졸업 후 5년</h2>
               <span style={{ fontSize: "13px", color: "#6B7280" }}>{v.live ? v.years5 : "2029~2033"}</span>
               <span style={{ flex: "1" }}></span>
-              {!v.live && <button disabled={v.live} onClick={v.runAi5} style={{ border: "none", background: v.live ? "#F3F4F6" : "#00164F", color: v.live ? "#6B7280" : "#FFFFFF", fontSize: "13px", fontWeight: "700", padding: "9px 14px", borderRadius: "10px" }}>{v.ai5Label}</button>}
+              <button disabled={v.ai5Busy} onClick={v.runAi5} style={{ border: "none", background: "#00164F", color: "#FFFFFF", fontSize: "13px", fontWeight: "700", padding: "9px 14px", borderRadius: "10px" }}>{v.ai5Label}</button>
             </div>
             {v.ai5On ? (<>
               <div style={{ border: "1px solid #C9D6EA", background: "#F4F8FE", borderRadius: "14px", padding: "14px 16px", display: "flex", flexDirection: "column", gap: "8px" }}>
                 <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
                   <span style={{ background: "#00164F", color: "#FFFFFF", fontSize: "11px", fontWeight: "700", padding: "3px 8px", borderRadius: "10px" }}>AI 추천</span>
-                  <span style={{ fontSize: "12px", color: "#4B5563" }}>백엔드 개발자 · 같은 트랙 졸업 학우 12명 경로 · 로드맵 3-2 클라우드 컴퓨팅</span>
+                  <span style={{ fontSize: "12px", color: "#4B5563" }}>{v.live ? v.ai5Head : "백엔드 개발자 · 같은 트랙 졸업 학우 12명 경로 · 로드맵 3-2 클라우드 컴퓨팅"}</span>
                 </div>
                 {(v.ai5 ?? []).map((a: any, i_a: number) => (
                   <Fragment key={i_a}>

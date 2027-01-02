@@ -74,7 +74,7 @@ export default function ActivitiesPage() {
                   <span style={{ fontSize: "12px", color: "#6B7280" }}>근거 · {e.why}</span>
                   <div style={{ display: "flex", gap: "6px" }}>
                     <button onClick={e.save} style={{ flex: "1", border: "1px solid #C9D6EA", background: e.saveBg, color: "#003C8F", fontSize: "13px", fontWeight: "700", padding: "9px", borderRadius: "10px" }}>{e.saveLabel}</button>
-                    <button onClick={e.add} disabled={e.off} style={{ flex: "1", border: "none", background: e.addBg, color: e.addFg, fontSize: "13px", fontWeight: "700", padding: "9px", borderRadius: "10px" }}>{e.addLabel}</button>
+                    {!e.off && <button onClick={e.add} disabled={e.off} style={{ flex: "1", border: "none", background: e.addBg, color: e.addFg, fontSize: "13px", fontWeight: "700", padding: "9px", borderRadius: "10px" }}>{e.addLabel}</button>}
                   </div>
                 </div>
               ))}
