@@ -648,6 +648,16 @@ select(null);
 return {
   setEditable(on) { editable = !!on; root.classList.toggle('r3-view', !editable); if (!editable) { drag = null; select(null); } },
   snapshot() { return JSON.stringify(items.map(({ id, type, deco, kind, on, x, z, rot, slot, u, v }) => ({ id, type: type || undefined, deco: deco ? kind : undefined, on: on ?? null, x, z, rot, slot, u, v }))); },
+  /** 지금 모습을 그림으로 (탐색 카드용) */
+  image() {
+    renderer.render(scene, camera);
+    r2.clear();
+    scene.overrideMaterial = depthOnly; r2.render(scene, camera); scene.overrideMaterial = null;
+    camera.layers.set(1); r2.render(scene, camera); camera.layers.set(0);
+    const out = document.createElement('canvas'); out.width = canvas.width; out.height = canvas.height;
+    const g = out.getContext('2d'); g.drawImage(canvas, 0, 0); g.drawImage($('over'), 0, 0, out.width, out.height);
+    return out.toDataURL('image/webp', 0.85);
+  },
   restore(json) { try { build(JSON.parse(json)); save(); select(null); } catch { /* 무시 */ } },
   destroy() { destroyed = true; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', onKey); renderer.dispose(); r2.dispose(); tr.dispose(); root.innerHTML = ''; root.classList.remove('r3', 'r3-view'); },
 };

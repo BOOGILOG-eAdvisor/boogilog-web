@@ -2,6 +2,8 @@ export interface RoomHandle {
   setEditable(on: boolean): void;
   snapshot(): string;
   restore(json: string): void;
+  /** 지금 모습 그림 (data URL) */
+  image(): string;
   destroy(): void;
 }
 export interface RoomOptions {

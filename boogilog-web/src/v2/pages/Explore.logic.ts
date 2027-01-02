@@ -2,7 +2,8 @@
 // @ts-nocheck
 // 시안 화면 로직 (가짜 데이터). API 연결 시 renderVals 안의 데이터를 API 응답으로 바꾸면 돼요.
 import { ReadLogic } from "../api/ReadLogic";
-import { fetchMinihomes, liveApi } from "../api/v2Api";
+import { fetchMinihomes, fetchRoomLayout, liveApi } from "../api/v2Api";
+import { shootRoom } from "../room3d/roomShots";
 import { getAuthToken } from "../../pages/auth/authApi";
 import { getMe } from "./../api/studentApi";
 import { charSrc } from "../ui";
@@ -14,8 +15,19 @@ export default class ExploreLogic extends ReadLogic {
       return this.loadScreen(async()=>{
         const [apiHomes,me]=await Promise.all([fetchMinihomes(undefined, "likes"),getAuthToken()?getMe().catch(()=>null):Promise.resolve(null)]);
         const mine=apiHomes.find(h=>me&&h.userId===me.userId);
+        void this.shoot(apiHomes);
         return {apiHomes,myTags:mine?[mine.track1Name,mine.track2Name].filter(Boolean).map(n=>String(n).replace(/트랙$/,'')):[]};
       });
+    }
+  }
+  willUnmount(){ this.gone=true; }
+  async shoot(homes){
+    for(const h of homes){
+      if(this.gone)return;
+      const layout=await fetchRoomLayout(h.userId);
+      const own={};(h.objectTypes||[]).forEach(t=>{own[t]=['게시글'];});
+      const url=await shootRoom({key:'home-'+h.userId+'-'+(layout?JSON.stringify(layout).length:0),layout:layout||undefined,own,charSrc:charSrc(h.avatarKey),charName:h.displayName});
+      if(url&&!this.gone)this.setState({shots:{...(this.state.shots||{}),[h.userId]:url}});
     }
   }
   renderVals() {
@@ -42,7 +54,7 @@ export default class ExploreLogic extends ReadLogic {
       const types=[...new Set(h.objectTypes||[])];
       const wall=WALLS[Number(h.userId)%WALLS.length];
       return {
-        userId:h.userId,name:h.displayName||'부기',year:[h.classOf,h.currentGrade?`${h.currentGrade}학년`:''].filter(Boolean).join(' · '),track:names.join(' · ')||'트랙 비공개',
+        userId:h.userId,shot:(s.shots||{})[h.userId]||null,name:h.displayName||'부기',year:[h.classOf,h.currentGrade?`${h.currentGrade}학년`:''].filter(Boolean).join(' · '),track:names.join(' · ')||'트랙 비공개',
         tags:names,career:h.desiredCareer||'',bio:String(h.bio||'').replace(/^\[가상 학생\]\s*/,''),img:charSrc(h.avatarKey),types,placed:place(types),likes:h.likeCount,
         visit:h.totalVisits,stats:[{label:'게시글',value:h.postCount},{label:'좋아요',value:h.likeCount},{label:'방문',value:h.totalVisits}],
         wallL:wall[0],wallR:wall[1],
