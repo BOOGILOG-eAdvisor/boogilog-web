@@ -19,12 +19,13 @@ export async function request(path: string, options: RequestInit = {}): Promise<
   headers.set("Accept", "application/json");
   headers.delete("X-User-Id");
   const token = getAuthToken();
-  if (!token) throw new Error("로그인이 필요해요. 로그인 화면에서 다시 로그인해 주세요.");
-  headers.set("Authorization", `Bearer ${token}`);
+  // 학과·트랙 목록처럼 공개된 정보는 로그인 없이도 받는다 (로그인이 필요한 건 서버가 401 로 알려 줌)
+  if (token) headers.set("Authorization", `Bearer ${token}`);
   if (options.body) headers.set("Content-Type", "application/json");
   const response = await fetch(`${apiBaseUrl}${path}`, { ...options, headers, cache: "no-store" });
   if (!response.ok) {
     if (response.status === 401) {
+      if (!token) throw new Error("로그인이 필요해요. 로그인 화면에서 다시 로그인해 주세요.");
       if (getAuthToken() === token) {
         clearAuthToken();
         window.dispatchEvent(new Event("boogilog-auth-expired"));
