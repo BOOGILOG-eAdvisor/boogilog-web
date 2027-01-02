@@ -142,7 +142,7 @@ export default class MainLogic extends ReadLogic {
       ]),
       groups: [
         { name:'계획하기', items:[{label:'로드맵',href:'/v2/roadmap',img:ic('obj_BLUEPRINT.png'),bg:'#EEF3FB'},{label:'과목 찾기',href:'/v2/courses',img:ic('obj_BOOK_STACK.png'),bg:'#EEF3FB'},{label:'학우 로드맵',href:'/v2/explore',img:ic('obj_PROJECT_BOARD.png'),bg:'#EEF3FB'}]},
-        { name:'기록하기', items:[{label:'이수 입력',href:'/v2/record',img:ic('obj_WORKBOOK.png'),bg:'#E3F4EE'},{label:'글쓰기',href:'/v2/posts/write',img:ic('obj_SKETCHBOOK.png'),bg:'#E3F4EE'},{label:'내 방',href:'/v2/home',img:ic('obj_PHOTO_ALBUM.png'),bg:'#E3F4EE'}]},
+        { name:'기록하기', items:[{label:'성적·비교과 입력',href:'/v2/record',img:ic('obj_WORKBOOK.png'),bg:'#E3F4EE'},{label:'글쓰기',href:'/v2/posts/write',img:ic('obj_SKETCHBOOK.png'),bg:'#E3F4EE'},{label:'내 방',href:'/v2/home',img:ic('obj_PHOTO_ALBUM.png'),bg:'#E3F4EE'}]},
         { name:'찾아보기', items:[{label:'비교과',href:'https://hsportal.hansung.ac.kr',img:ic('obj_EVENT_POSTER.png'),bg:'#FFF4D6'},{label:'공모전',href:'/v2/activities',img:ic('obj_TROPHY.png'),bg:'#FFF4D6'},{label:'자격증',href:'/v2/certs',img:ic('obj_LICENSE_FRAME.png'),bg:'#FFF4D6'},{label:'트랙 추천',href:'/v2/track',img:ic('obj_IDEA_BOARD.png'),bg:'#FFF4D6'}]}
       ],
       stats: apiStats || (apiEnabled&&getAuthToken()?[]:[

@@ -18,7 +18,7 @@ const NAV = [
 const ic = (f: string) => `/v2/${f}`;
 const MEGA = [
   { name: "계획하기", items: [{ label: "로드맵", to: "/v2/roadmap", img: "obj_BLUEPRINT.png", login: true }, { label: "과목 찾기", to: "/v2/courses", img: "obj_BOOK_STACK.png" }, { label: "학우 로드맵", to: "/v2/explore", img: "obj_PROJECT_BOARD.png" }, { label: "트랙 추천", to: "/v2/track", img: "obj_IDEA_BOARD.png", login: true }] },
-  { name: "기록하기", items: [{ label: "이수 입력", to: "/v2/record", img: "obj_WORKBOOK.png", login: true }, { label: "포트폴리오", to: "/v2/portfolio", img: "obj_LICENSE_FRAME.png", login: true }, { label: "글쓰기", to: "/v2/posts/write", img: "obj_SKETCHBOOK.png", login: true }, { label: "내 방", to: "/v2/home", img: "obj_PHOTO_ALBUM.png", login: true }] },
+  { name: "기록하기", items: [{ label: "성적·비교과 입력", to: "/v2/record", img: "obj_WORKBOOK.png", login: true }, { label: "포트폴리오", to: "/v2/portfolio", img: "obj_LICENSE_FRAME.png", login: true }, { label: "글쓰기", to: "/v2/posts/write", img: "obj_SKETCHBOOK.png", login: true }, { label: "내 방", to: "/v2/home", img: "obj_PHOTO_ALBUM.png", login: true }] },
   { name: "찾아보기", items: [{ label: "비교과", to: "/v2/programs", img: "obj_EVENT_POSTER.png" }, { label: "공모전", to: "/v2/activities", img: "obj_TROPHY.png" }, { label: "자격증", to: "/v2/certs", img: "obj_LICENSE_FRAME.png" }, { label: "부기홈 탐색", to: "/v2/explore", img: "obj_PHOTO_ALBUM.png" }, { label: "게시글", to: "/v2/posts", img: "obj_SKETCHBOOK.png" }] },
 ];
 

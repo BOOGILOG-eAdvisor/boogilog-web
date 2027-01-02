@@ -51,7 +51,7 @@ export default function RoadmapPage() {
         <section aria-label="학기 선택" style={{ background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "18px", padding: "16px", display: "grid", gridTemplateColumns: "repeat(9, minmax(0, 1fr))", gap: "8px" }}>
           {(v.sems ?? []).map((s: any, i_s: number) => (
             <Fragment key={i_s}>
-              <button onClick={s.go} onDragOver={s.drop ? (e) => e.preventDefault() : undefined} onDrop={s.drop ? (e) => {e.preventDefault(); s.drop();} : undefined} style={{ border: s.border, background: s.bg, borderRadius: "12px", padding: "10px 6px", display: "flex", flexDirection: "column", alignItems: "center", gap: "4px" }}>
+              <button onClick={s.go} style={{ border: s.border, background: s.bg, borderRadius: "12px", padding: "10px 6px", display: "flex", flexDirection: "column", alignItems: "center", gap: "4px" }}>
                 <span style={{ fontSize: "13px", fontWeight: "700", color: s.fg }}>{s.name}</span>
                 <span style={{ fontSize: "11px", color: s.sub }}>{s.state}</span>
               </button>
@@ -60,15 +60,17 @@ export default function RoadmapPage() {
         </section>
         {v.cmp ? (<>
           <section style={{ background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "18px", padding: "16px 18px", display: "flex", flexDirection: "column", gap: "4px" }}>
-            <div style={{ display: "grid", gridTemplateColumns: "80px minmax(0, 1fr) minmax(0, 1fr)", gap: "12px", fontSize: "13px", fontWeight: "700", color: "#6B7280", paddingBottom: "6px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "80px minmax(0, 1fr) minmax(0, 1fr)", gap: "12px", fontSize: "13px", fontWeight: "700", color: "#6B7280", paddingBottom: "6px", alignItems: "center" }}>
               <span>학기</span>
-              <span>{v.cmpA}</span>
-              <span>{v.cmpB}</span>
+              <span style={{ color: "#003C8F" }}>{v.cmpA}</span>
+              {v.cmpOptions?.length > 1
+                ? <select aria-label="비교할 로드맵" value={v.cmpWith} onChange={v.setCmpWith} style={{ ...ui.input, padding: "6px 8px", fontSize: "13px" }}>{v.cmpOptions.map((o: any) => <option key={o.id} value={o.id}>{o.label}</option>)}</select>
+                : <span>{v.cmpB}</span>}
             </div>
             {(v.cmpRows ?? []).map((r: any, i_r: number) => (
               <Fragment key={i_r}>
                 <div style={{ display: "grid", gridTemplateColumns: "80px minmax(0, 1fr) minmax(0, 1fr)", gap: "12px", fontSize: "13px", padding: "8px 0", borderTop: "1px solid #F0F2F5" }}>
-                  <b>{r.s}</b>
+                  <b>{r.s}{(r.onlyA || r.onlyB) ? <span style={{ display: "block", fontSize: "11px", color: "#B45309", fontWeight: 700 }}>다름</span> : null}</b>
                   <span>{r.a}</span>
                   <span>{r.b}</span>
                 </div>
@@ -91,7 +93,7 @@ export default function RoadmapPage() {
               <h2 style={{ margin: "0", fontSize: "20px", fontWeight: "700" }}>졸업 후 5년</h2>
               <span style={{ fontSize: "13px", color: "#6B7280" }}>{v.live ? v.years5 : "2029~2033"}</span>
               <span style={{ flex: "1" }}></span>
-              <button disabled={v.live} onClick={v.runAi5} style={{ border: "none", background: v.live ? "#F3F4F6" : "#00164F", color: v.live ? "#6B7280" : "#FFFFFF", fontSize: "13px", fontWeight: "700", padding: "9px 14px", borderRadius: "10px" }}>{v.ai5Label}</button>
+              {!v.live && <button disabled={v.live} onClick={v.runAi5} style={{ border: "none", background: v.live ? "#F3F4F6" : "#00164F", color: v.live ? "#6B7280" : "#FFFFFF", fontSize: "13px", fontWeight: "700", padding: "9px 14px", borderRadius: "10px" }}>{v.ai5Label}</button>}
             </div>
             {v.ai5On ? (<>
               <div style={{ border: "1px solid #C9D6EA", background: "#F4F8FE", borderRadius: "14px", padding: "14px 16px", display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -138,17 +140,7 @@ export default function RoadmapPage() {
               </>) : null}
               {(v.plan ?? []).map((p: any, i_p: number) => (
                 <Fragment key={i_p}>
-                  <div draggable={!!p.drag && p.editable} onDragStart={p.drag ? (e) => {e.dataTransfer.setData("text/plain",p.name);p.drag();} : undefined} onDragOver={p.drop ? (e) => e.preventDefault() : undefined} onDrop={p.drop ? (e) => {e.preventDefault();p.drop();} : undefined} style={{ display: "flex", alignItems: "center", gap: "14px", minHeight: "72px", border: "1px solid #E5E9F0", borderRadius: "14px", padding: "0 16px", background: "#FFFFFF" }}>
-                    <svg width="14" height="22" viewBox="0 0 14 22" aria-hidden="true">
-                      <g fill="#B8C2D0">
-                        <circle cx="4" cy="4" r="2" />
-                        <circle cx="10" cy="4" r="2" />
-                        <circle cx="4" cy="11" r="2" />
-                        <circle cx="10" cy="11" r="2" />
-                        <circle cx="4" cy="18" r="2" />
-                        <circle cx="10" cy="18" r="2" />
-                      </g>
-                    </svg>
+                  <div style={{ display: "flex", alignItems: "center", gap: "14px", minHeight: "72px", border: "1px solid #E5E9F0", borderRadius: "14px", padding: "0 16px", background: "#FFFFFF" }}>
                     <span style={{ fontSize: "11px", fontWeight: "700", padding: "4px 8px", borderRadius: "8px", background: p.bg, color: p.fg }}>{p.kind}</span>
                     <span style={{ flex: "1", display: "flex", flexDirection: "column", gap: "2px" }}>
                       <span style={{ fontSize: "16px", fontWeight: "700" }}>{p.name}</span>

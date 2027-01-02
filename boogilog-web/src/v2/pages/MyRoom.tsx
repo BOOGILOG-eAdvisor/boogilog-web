@@ -254,6 +254,7 @@ export default function MyRoomPage() {
                           <b style={{ fontSize: "12px", color: "#2C82C9" }}>Q</b>
                           <span style={{ flex: "1", fontSize: "14px", fontWeight: "700" }}>{q.q}</span>
                           <span style={{ fontSize: "11px", color: "#6B7280" }}>{q.who} · {q.date}</span>
+                          <button onClick={q.hide} aria-label="질문 삭제" style={{ border: "none", background: "transparent", color: "#9CA3AF", fontWeight: "700", fontSize: "12px", cursor: "pointer", padding: "0 2px" }}>삭제</button>
                         </div>
                         {q.answered ? (<>
                           <div style={{ display: "flex", gap: "8px", background: "#F7F8FA", borderRadius: "8px", padding: "8px 10px" }}>
@@ -266,7 +267,6 @@ export default function MyRoomPage() {
                             <label htmlFor={q.fid} style={{ position: "absolute", left: "-9999px" }}>답변</label>
                             <input id={q.fid} value={q.draft} onChange={q.set} placeholder="답변 쓰기" style={{ flex: "1", border: "1px solid #D9DEE6", borderRadius: "10px", padding: "9px 12px", fontFamily: "inherit", fontSize: "13px" }} />
                             <button onClick={q.send} style={{ border: "none", background: "#003C8F", color: "#FFFFFF", fontWeight: "700", borderRadius: "10px", padding: "0 14px", fontSize: "13px" }}>답변</button>
-                            <button onClick={q.hide} style={{ border: "none", background: "#F3F4F6", color: "#4B5563", fontWeight: "700", borderRadius: "10px", padding: "0 12px", fontSize: "13px" }}>숨기기</button>
                           </div>
                         </>) : null}
                       </div>

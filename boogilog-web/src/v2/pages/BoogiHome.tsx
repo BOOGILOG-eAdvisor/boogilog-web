@@ -211,7 +211,6 @@ export default function BoogiHomePage() {
                       </div>
                     </Fragment>
                   ))}
-                  <Go href="/v2/roadmap" style={{ alignSelf: "flex-start", background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "11px 18px", borderRadius: "10px" }}>내 로드맵으로 가져오기</Go>
                 </div>
               </>) : null}
               {v.isPosts ? (<>

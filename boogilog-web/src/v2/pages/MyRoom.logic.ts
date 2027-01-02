@@ -233,6 +233,7 @@ export default class MyRoomLogic extends ReadLogic {
               }else this.setState({ans:{...s.ans,[key]:text}});
             },
             hide:()=>{
+              if(!window.confirm('이 질문을 지울까요? 지우면 누구에게도 안 보여요.'))return;
               if(q.id&&apiEnabled&&getAuthToken()){
                 hideQuestion(q.id)
                   .then(reload)

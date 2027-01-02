@@ -136,7 +136,7 @@ export default class BoogiHomeLogic extends ReadLogic {
         const rm=this.state.userRoadmap;
         if(!rm){this.setState({forkMsg:'이 학우는 로드맵을 공개하지 않았어요.'});return;}
         this.setState({forkBusy:true,forkMsg:''});
-        try{const r=await forkRoadmap(rm.roadmapId);this.props.navigate?.(`/v2/roadmap?rm=${r.roadmapId}`);}
+        try{const r=await forkRoadmap(rm.roadmapId,{asIs:true});this.props.navigate?.(`/v2/roadmap?rm=${r.roadmapId}&cmp=1`);}
         catch(e){this.setState({forkBusy:false,forkMsg:e instanceof Error?e.message:'로드맵을 가져오지 못했어요.'});}
       },
       realRoadmap:!!this.state.userRoadmap,topPostTitle:this.state.topPost?.title||'',fiveYear:(this.state.userRoadmap?.postgradPlan||'').split('\n').map(l=>l.replace(/^\d년차:\s*/,'').trim()).filter(Boolean).join(' → '),
@@ -150,7 +150,7 @@ export default class BoogiHomeLogic extends ReadLogic {
       readme:m ? [
         {t:`${m.owner.displayName}${m.owner.desiredCareer ? ` · ${m.owner.desiredCareer}` : ''}`,size:'15px',weight:900,color:'#111827'},
         {t:[m.owner.classOf,[m.owner.track1,m.owner.track2].filter(Boolean).map(tn).join(' · ')].filter(Boolean).join(' · '),size:'13px',weight:400,color:'#4B5563'},
-        {t:m.owner.bio||'',size:'13px',weight:400,color:'#374151'}
+        ...String(m.owner.intro||m.owner.bio||'').split('\n').filter(l=>l.trim()).map(l=>({t:l,size:'13px',weight:400,color:'#374151'}))
       ].filter((line)=>line.t) : [{t:'이도윤 · 백엔드 개발자',size:'15px',weight:900,color:'#111827'}],
       togglePlay:()=>this.setState({play:!this.state.play}), playIcon:this.state.play?'❚❚':'▶', playLabel:this.state.play?'일시정지':'재생',       song:{t:m?.owner?.bgmTitle||(m?'BGM 미설정':'출근길 플레이리스트'),a:bgmKind(m?.owner?.bgmUrl)?'':(m?.owner?.bgmUrl||(m?'':'Spotify · 이도윤'))},songUrl:m?.owner?.bgmUrl||null,songEmbed:!!bgmKind(m?.owner?.bgmUrl),
       goals:m?m.goals.map((goal)=>({

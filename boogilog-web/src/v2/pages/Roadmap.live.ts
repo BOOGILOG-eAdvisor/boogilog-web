@@ -30,7 +30,7 @@ export default class RoadmapLiveLogic extends DCLogic {
   searchController?: AbortController;
   constructor(p: Record<string, unknown>) {
     super(p);
-    this.state = { details: [] as RoadmapDetail[], selected: null as number | null, sem: 0, query: "", page: 0, filter: "suggested", results: [] as (CourseOption | SuggestedCourse)[], loading: true, busy: false, error: "", searchError: "", check: null, summary: null as AcademicSummary | null, cmp: false, y5: ["","","","",""], dirty: false, saved: false, creating: false, me: null as Me | null, programs: null as Program[] | null, allChecks: false, activityType: "ACADEMIC_SYSTEM", activityName: "", title: "나의 4년 로드맵", mode: "RECOMMENDED", goal: "18", dragged: null as PlanCourse | null, ge: null as GeStatus | null, geError: "" };
+    this.state = { details: [] as RoadmapDetail[], selected: null as number | null, sem: 0, query: "", page: 0, filter: "suggested", results: [] as (CourseOption | SuggestedCourse)[], loading: true, busy: false, error: "", searchError: "", check: null, summary: null as AcademicSummary | null, cmp: new URLSearchParams(window.location.search).get("cmp") === "1", cmpWith: null as number | null, y5: ["","","","",""], dirty: false, saved: false, creating: false, me: null as Me | null, programs: null as Program[] | null, allChecks: false, activityType: "ACADEMIC_SYSTEM", activityName: "", title: "나의 4년 로드맵", mode: "RECOMMENDED", goal: "18", dragged: null as PlanCourse | null, ge: null as GeStatus | null, geError: "" };
   }
   didMount() {
     this.lifecycle = new AbortController();
@@ -152,7 +152,22 @@ export default class RoadmapLiveLogic extends DCLogic {
       deleteRm: () => { if (d && window.confirm("이 로드맵을 삭제할까요?")) void this.mutate(async () => { await deleteRoadmap(d.id); await this.load(); }); },
       sems: names.map((name,i) => ({ name, state: i === 8 ? "5년 계획" : termState(d?.plan[i]), go: () => this.setState({ sem: i }), drop: i < 8 ? () => this.move(i) : undefined, bg: s.sem===i?"#003C8F":grade!=null&&i<8&&i<=currentSemesterIndex(grade)?"#F7F8FA":"#FFFFFF", fg: s.sem===i?"#FFFFFF":"#111827", sub: s.sem===i?"#C9D9F2":"#6B7280", border:"1px solid #E5E9F0" })),
       toggleCmp: () => this.setState({ cmp: !s.cmp }), cmpBg: s.cmp?"#003C8F":"#FFFFFF", cmpFg: s.cmp?"#FFFFFF":"#003C8F",
-      cmpA: s.details[0]?.title ?? "-", cmpB: s.details[1]?.title ?? "-", cmpRows: names.slice(0,8).map((name,i)=>({s:name,a:s.details[0]?.plan[i].map((b:PlanCourse)=>b.name).join(", ") || "—",b:s.details[1]?.plan[i].map((b:PlanCourse)=>b.name).join(", ") || "—"})),
+      ...(() => {
+        // 나란히 비교: 지금 보는 로드맵(A) ↔ 고른 로드맵(B, 기본은 대표 로드맵)
+        const A = s.details.find((r: RoadmapDetail) => r.id === s.selected) ?? s.details[0];
+        const others = s.details.filter((r: RoadmapDetail) => r.id !== A?.id);
+        const B = others.find((r: RoadmapDetail) => r.id === s.cmpWith) ?? others.find((r: RoadmapDetail) => r.isPrimary) ?? others[0];
+        const names8 = names.slice(0, 8);
+        return {
+          cmpA: A?.title ?? "-", cmpB: B?.title ?? "비교할 로드맵 없음", cmpHasB: !!B,
+          cmpOptions: others.map((r: RoadmapDetail) => ({ id: r.id, label: (r.isPrimary ? "대표 · " : "") + r.title })), cmpWith: B?.id ?? "",
+          setCmpWith: (e: { target: { value: string } }) => this.setState({ cmpWith: Number(e.target.value) || null }),
+          cmpRows: names8.map((name, i) => {
+            const a: string[] = (A?.plan[i] ?? []).map((b: PlanCourse) => b.name), b: string[] = (B?.plan[i] ?? []).map((x: PlanCourse) => x.name);
+            return { s: name, a: a.join(", ") || "—", b: b.join(", ") || "—", onlyA: a.filter(n => !b.includes(n)).length, onlyB: b.filter(n => !a.includes(n)).length };
+          }),
+        };
+      })(),
       forked: false, isFuture: !!d && future, notFuture: !!d && !future,
       years: s.y5.map((v: string,i: number)=>({label:(i+1)+"년차",v,set:(e: React.ChangeEvent<HTMLInputElement>)=>{const arr=[...s.y5];arr[i]=e.target.value;this.setState({y5:arr, dirty:true,saved:false});}})),
       ai5On: false, ai5Label: "AI 추천 준비 중", years5: grade == null ? "" : `${schoolYear + 5 - grade}~${schoolYear + 9 - grade}`, semName: future ? "졸업 후" : semesterLabel(s.sem), semTerm: grade == null || future ? "" : `${schoolYear - grade + 1 + Math.floor(s.sem / 2)}-${s.sem % 2 + 1}학기`, plan: blocks.map(row), isEmpty: !blocks.length, credits:sum, meterPct:Math.min(100,sum/21*100)+"%",meterColor:sum>21?"#C2410C":"#003C8F",

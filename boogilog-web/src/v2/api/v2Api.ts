@@ -521,7 +521,7 @@ export function fetchUserRoadmap(userId: number) {
 
 /** 학우 대표 로드맵을 내 로드맵으로 가져오기 (Fork) */
 export type ForkResult = { forkId: number; roadmapId: number; sourceRoadmapId: number; changes: unknown[]; warnings: string[] };
-export function forkRoadmap(roadmapId: number, body: { title?: string; fromYear?: number } = {}) {
+export function forkRoadmap(roadmapId: number, body: { title?: string; fromYear?: number; asIs?: boolean } = {}) {
   return call<ForkResult>(`/roadmaps/${roadmapId}/fork`, { method: "POST", headers: headers(true), body: JSON.stringify(body) });
 }
 

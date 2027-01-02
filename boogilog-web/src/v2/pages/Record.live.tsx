@@ -112,7 +112,9 @@ export default function RecordLivePage() {
       <V2Header mock={liveMock()} variant="user" active="" />
       <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "28px 24px 64px", display: "flex", flexDirection: "column", gap: "18px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-          <h1 style={{ margin: "0", fontSize: "26px", fontWeight: "900" }}>이수 입력</h1>
+          <h1 style={{ margin: "0", fontSize: "26px", fontWeight: "900" }}>성적·비교과 입력</h1>
+          <a href="#grades" style={{ fontSize: "13px", fontWeight: 700, color: "#003C8F", background: "#EEF3FB", padding: "6px 12px", borderRadius: "14px" }}>성적</a>
+          <a href="#extra" style={{ fontSize: "13px", fontWeight: 700, color: "#B45309", background: "#FFF4D6", padding: "6px 12px", borderRadius: "14px" }}>비교과</a>
           <span style={{ fontSize: "14px", color: "#6B7280" }}>{term}학기 · {shown.length}과목</span>
           <span style={{ flex: "1" }}></span>
           <select aria-label="학기 선택" value={term} disabled={busy} onChange={e => { setTerm(e.target.value); setDone(null); }} style={ui.input}>{terms.map(t => <option key={t} value={t}>{t}학기</option>)}</select>
@@ -120,6 +122,7 @@ export default function RecordLivePage() {
         </div>
         {error && <div role="alert" style={ui.error}>{error}</div>}
         {notice && <div role="status" style={ui.notice}>{notice}</div>}
+        <PdfImport onDone={() => setTimeout(() => window.location.reload(), 1200)} />
         {done && <div role="status" style={{ background: "#E3F4EE", border: "1px solid #BFE8D6", borderRadius: "14px", padding: "16px 18px", display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
           <b style={{ fontSize: "15px", color: "#0F5B4F" }}>이수 확정{done.before != null && done.after != null ? ` · 졸업학점 ${done.before} → ${done.after}` : ""}</b>
           <span style={{ fontSize: "14px", color: "#0F5B4F" }}>이번 학기 평점 {done.gpa}</span>
@@ -127,7 +130,7 @@ export default function RecordLivePage() {
           <Go href="/v2/roadmap" style={{ fontSize: "14px", fontWeight: "700", color: "#003C8F", background: "#FFFFFF", border: "1px solid #C9D6EA", padding: "9px 14px", borderRadius: "10px" }}>로드맵 보기</Go>
           <Go href="/v2" style={{ fontSize: "14px", fontWeight: "700", color: "#003C8F" }}>메인으로</Go>
         </div>}
-        <section style={{ background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "20px", padding: "10px 24px" }}>
+        <section id="grades" style={{ background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "20px", padding: "10px 24px", scrollMarginTop: "90px" }}>
           {loading && <p role="status" style={{ padding: "20px 0", fontSize: "14px", color: "#6B7280" }}>이수 기록을 불러오는 중</p>}
           {!loading && !shown.length && <p style={{ padding: "20px 0", fontSize: "14px", color: "#6B7280" }}>이 학기에 등록한 과목이 없어요. 아래에서 추가해 주세요.</p>}
           {shown.map(r => {
@@ -158,8 +161,7 @@ export default function RecordLivePage() {
           <select aria-label="성적" value={newGrade} onChange={e => setNewGrade(e.target.value)} style={ui.input}><option value="">수강 중</option>{[...MAIN_GRADES, ...MORE_GRADES].map(g => <option key={g}>{g}</option>)}</select>
           <button disabled={busy || !code} style={ui.primary}>추가</button>
         </form>
-        <PdfImport onDone={() => setTimeout(() => window.location.reload(), 1200)} />
-        <ProgramPoints />
+        <div id="extra" style={{ scrollMarginTop: "90px" }}><ProgramPoints /></div>
         <GePanel status={ge} error={geError} />
       </main>
     </div>
