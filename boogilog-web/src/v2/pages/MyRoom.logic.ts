@@ -225,7 +225,7 @@ export default class MyRoomLogic extends ReadLogic {
         })
         .filter((q)=>s.qf==='open'?q.open:q.answered),
       displayName:m?.owner?.displayName||(m?'이름 미설정':'김한성'),
-      room3d:m?{ready:!!this.state.roomReady,key:'boogi-room3d-v4-'+(m.owner?.userId??'me'),saved:this.state.roomSaved||undefined,own:roomOwn(m.objects||[]),charSrc:charSrc(m.owner?.avatarKey),charName:m.owner?.displayName||'내 캐릭터',onSave:saveRoomLayout,onShot:(url)=>void saveRoomThumb(url).catch(()=>undefined),shotOnLoad:!this.state.roomThumb}:{ready:!this.state.apiLoading,key:'boogi-room3d-v4',charSrc:'/v2/char_female.png',charName:'김한성'},
+      room3d:m?{ready:!!this.state.roomReady,key:'boogi-room3d-v4-'+(m.owner?.userId??'me'),saved:this.state.roomSaved||undefined,own:roomOwn(m.objects||[]),charSrc:charSrc(m.owner?.avatarKey),charName:m.owner?.displayName||'내 캐릭터',onSave:saveRoomLayout,onShot:(url)=>void saveRoomThumb(url).catch(()=>undefined),shotOnLoad:true}:{ready:!this.state.apiLoading,key:'boogi-room3d-v4',charSrc:'/v2/char_female.png',charName:'김한성'},
       classOf:m?.owner?.classOf||(m?'':'25학번'),
       visits:m?.visits||(m?{today:0,total:0}:{today:4,total:87}),
       profileTracks:[m?.owner?.track1,m?.owner?.track2].filter(Boolean).map(id=>this.state.unitNames?.[id]||id),
