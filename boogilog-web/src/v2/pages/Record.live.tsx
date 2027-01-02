@@ -7,6 +7,7 @@ import { kindStyle, ui } from "../ui";
 import { addCompletion, deleteCompletion, errorMessage, getCompletions, listRoadmaps, updateBlockStatus } from "../api/studentApi";
 import type { Completion, CompletionInput } from "../api/studentApi";
 import ProgramPoints from "../ProgramPoints";
+import PdfImport from "../PdfImport";
 import GePanel from "../GePanel";
 import { getGeneralEducation } from "../api/geApi";
 import type { GeStatus } from "../api/geApi";
@@ -157,6 +158,7 @@ export default function RecordLivePage() {
           <select aria-label="성적" value={newGrade} onChange={e => setNewGrade(e.target.value)} style={ui.input}><option value="">수강 중</option>{[...MAIN_GRADES, ...MORE_GRADES].map(g => <option key={g}>{g}</option>)}</select>
           <button disabled={busy || !code} style={ui.primary}>추가</button>
         </form>
+        <PdfImport onDone={() => setTimeout(() => window.location.reload(), 1200)} />
         <ProgramPoints />
         <GePanel status={ge} error={geError} />
       </main>
