@@ -78,12 +78,12 @@ export default function MainPage() {
             </Fragment>
           ))}
         </section>
-        <section aria-label="학업 현황" style={{ background: "#FFFFFF", borderRadius: "20px", border: "1px solid #E5E9F0", padding: "22px 28px", display: "grid", gridTemplateColumns: "repeat(6, minmax(0, 1fr))", gap: "12px" }}>
+        <section aria-label="학업 현황" style={{ background: "#FFFFFF", borderRadius: "20px", border: "1px solid #E5E9F0", padding: "22px 28px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "12px" }}>
           {(v.stats ?? []).map((s: any, i_s: number) => (
             <Fragment key={i_s}>
               <Go href="/v2/roadmap" style={{ display: "flex", flexDirection: "column", gap: "6px", padding: "4px 8px", borderLeft: "1px solid #EEF1F5" }}>
-                <span style={{ fontSize: "12px", color: "#6B7280" }}>{s.label}</span>
-                <span style={{ fontSize: "26px", fontWeight: "400", color: s.color }}>{s.value}
+                <span title={s.label} style={{ fontSize: "12px", color: "#6B7280", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.label}</span>
+                <span title={String(s.value)} style={{ fontSize: s.small ? "17px" : "26px", lineHeight: 1.3, fontWeight: s.small ? 700 : 400, color: s.color, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.value}
                   <span style={{ fontSize: "14px", color: "#6B7280" }}> {s.total}</span>
                 </span>
                 <span style={{ height: "6px", background: "#EEF1F5", borderRadius: "3px", overflow: "hidden" }}>

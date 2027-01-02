@@ -68,12 +68,19 @@ export default class MainLogic extends ReadLogic {
     const B='/v2/';
     const ic=(id)=>B+id;
     const d=this.state.dashboard;
+    const cats=this.state.summary?.creditCategories||[];
+    const trackStat=(name,fallback,color)=>{
+      const short=String(name||'').replace(/트랙$/,'');
+      const c=name?cats.find(x=>x.name&&(x.name===name||x.name.replace(/트랙$/,'').startsWith(short)||short.startsWith(x.name.replace(/트랙$/,'')))):null;
+      if(c&&c.required)return {label:short,value:String(c.earned),total:`/ ${c.required}`,pct:`${Math.min(100,Math.round(c.earned/c.required*100))}%`,color};
+      return {label:fallback,value:short||'-',total:'',pct:name?'100%':'0%',color,small:true};
+    };
     const apiStats=d?.academic ? [
       {label:'졸업학점',value:String(d.academic.earnedCredits),total:d.academic.requiredCredits ? `/ ${d.academic.requiredCredits}` : '',pct:`${d.academic.requiredCredits ? Math.min(100, Math.round(d.academic.earnedCredits/d.academic.requiredCredits*100)) : 0}%`,color:'#003C8F'},
       {label:'남은 학점',value:String(d.academic.remainingCredits ?? 0),total:'학점',pct:'100%',color:'#2C82C9'},
       {label:'평점',value:d.academic.gpa == null ? '-' : String(d.academic.gpa),total:d.academic.maxGpa ? `/ ${d.academic.maxGpa}` : '',pct:'100%',color:'#0F7B6C'},
-      {label:'1트랙',value:d.academic.track1 || '-',total:'',pct:'100%',color:'#003C8F'},
-      {label:'2트랙',value:d.academic.track2 || '-',total:'',pct:'100%',color:'#6D3FC0'},
+      trackStat(d.academic.track1,'1트랙','#003C8F'),
+      trackStat(d.academic.track2,'2트랙','#6D3FC0'),
       {label:'비교과',value:String(d.programs?.recognizedPoints ?? 0),total:d.programs?.requiredPoints ? `/ ${d.programs.requiredPoints}P` : 'P',pct:d.programs?.requiredPoints ? `${Math.min(100, Math.round(d.programs.recognizedPoints/d.programs.requiredPoints*100))}%` : '0%',color:'#B45309'}
     ] : null;
     const apiSeniors=d?.seniors?.map((senior)=>({
