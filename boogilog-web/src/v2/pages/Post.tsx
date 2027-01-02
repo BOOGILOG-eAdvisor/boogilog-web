@@ -15,8 +15,10 @@ export default function PostPage() {
       <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "28px 24px 64px", display: "flex", flexDirection: "column", gap: "18px" }}>
         {v.apiError && <p role="alert" style={{ margin: 0, color: "#B91C1C" }}>{v.apiError}</p>}
         {v.likeError && <p role="alert" style={{ margin: 0, color: "#B91C1C" }}>{v.likeError}</p>}
+        {v.gotObject && <p role="status" style={{ margin: 0, background: "#F4F8FE", color: "#003C8F", fontWeight: 700, padding: "10px 14px", borderRadius: "10px" }}>AI가 글을 읽고 고른 물건 · {v.gotObject} · 내 방에 놓였어요</p>}
         <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
           <h1 style={{ margin: "0", fontSize: "26px", fontWeight: "900" }}>게시글</h1>
+          {(v.scopes ?? []).map((c: any, i: number) => <button key={i} onClick={c.go} style={{ border: c.border, fontSize: "13px", fontWeight: "700", padding: "7px 14px", borderRadius: "16px", background: c.bg, color: c.fg }}>{c.label}</button>)}
           <span style={{ flex: "1" }}></span>
           {v.localWrite ? <button onClick={v.openWrite} style={{ background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "11px 18px", borderRadius: "10px" }}>목업 글쓰기</button> : <Go href="/v2/posts/write" style={{ background: "#003C8F", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", padding: "11px 18px", borderRadius: "10px" }}>글쓰기</Go>}
         </div>
@@ -29,7 +31,7 @@ export default function PostPage() {
         </div>
         <div style={{ display: "flex", gap: "20px", flexWrap: "wrap", alignItems: "flex-start" }}>
           <section aria-label="글 목록" style={{ flex: "1 1 380px", display: "flex", flexDirection: "column", gap: "10px" }}>
-            {v.apiLoading && <p style={{ color: "#6B7280" }}>게시글 불러오는 중…</p>}
+            {v.apiLoading && <p style={{ color: "#6B7280", display: "flex", alignItems: "center", gap: 8 }}><span className="v2-spin v2-spinner" />게시글 불러오는 중</p>}
             {!v.apiLoading && !v.apiError && v.empty && <p style={{ color: "#6B7280" }}>등록된 게시글이 없습니다.</p>}
             {(v.list ?? []).map((p: any, i_p: number) => (
               <Fragment key={i_p}>

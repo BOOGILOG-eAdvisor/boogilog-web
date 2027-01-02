@@ -488,3 +488,11 @@ export async function saveEnrollment(info: EnrollmentInfo) {
   await call<void>("/me/prefs/enrollment", { method: "PUT", headers: headers(true), body: JSON.stringify(info) });
 }
 export const enrollmentLabel = (s?: Enrollment | null) => s === "LEAVE" ? "휴학" : s === "GRADUATED" ? "졸업" : "재학";
+
+/** 모두의 게시글 (로그인 안 해도 공개 글) */
+export type FeedItem = { post: PostResponse; authorName: string; avatarKey: string | null; objectType: string | null; objectLabel: string | null };
+export function fetchFeed(page = 0, category?: string) {
+  const params = new URLSearchParams({ page: String(page) });
+  if (category) params.set("category", category);
+  return call<FeedItem[]>(`/posts?${params}`, { headers: headers() });
+}

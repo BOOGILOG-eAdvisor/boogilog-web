@@ -2,12 +2,14 @@
 import SourceNote from "../SourceNote";
 import { Fragment } from "react";
 import { useLogic } from "../runtime";
+import { useMyAvatar } from "../myAvatar";
 import V2Header from "../V2Header";
 import { Go } from "../Go";
 import MainLogic from "./Main.logic";
 
 export default function MainPage() {
   const v: any = useLogic(MainLogic);
+  const av = useMyAvatar();
   if (v.apiLoading || v.apiError) return (
     <>
       <V2Header mock={false} />
@@ -32,7 +34,7 @@ export default function MainPage() {
             </div>
           </div>
           <div style={{ flex: "1 1 260px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
-            <img src="/v2/char_female.png" alt="김한성 캐릭터" style={{ width: "110px", height: "212px", objectFit: "contain" }} />
+            <img src={av.key ? av.char : "/v2/char_female.png"} alt="내 캐릭터" style={{ width: "110px", height: "212px", objectFit: "contain" }} />
             <div style={{ background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "14px", padding: "8px 14px", fontSize: "13px", fontWeight: "700", color: "#00164F" }}>{v.slide.dday}</div>
           </div>
           <div style={{ flexBasis: "100%", display: "flex", gap: "8px", flexWrap: "wrap" }}>

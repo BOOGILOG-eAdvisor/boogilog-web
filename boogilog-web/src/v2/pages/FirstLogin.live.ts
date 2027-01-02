@@ -6,6 +6,7 @@ import type { CourseOption } from "../../pages/academicPlan/roadmapApi";
 import { getMe, getProfile, getTracks, getCompletions, addCompletion, saveProfile, saveTracks, listRoadmaps, createV2Roadmap, getPrivacy, savePrivacy, errorMessage } from "../api/studentApi";
 import { chip, kindStyle } from "../ui";
 import { takePendingNickname } from "../../pages/auth/authApi";
+import { refreshMyAvatar } from "../myAvatar";
 import { saveHomeIntro, fetchEnrollment, saveEnrollment } from "../api/v2Api";
 import type { Enrollment } from "../api/v2Api";
 import type { Completion, Profile, Privacy } from "../api/studentApi";
@@ -75,6 +76,7 @@ export default class FirstLoginLiveLogic extends DCLogic {
     const admissionYear=Number(s.admissionYear);
     if(!Number.isInteger(admissionYear)||admissionYear<2015||admissionYear>2030)throw new Error("입학 연도를 확인하세요.");
     await saveProfile({studentNumber:s.sid.trim(),admissionYear,currentGrade:s.g,admissionUnitId:s.dept,desiredCareer:s.car,interests:s.ints,bio:s.profile?.bio??null,admissionType:s.profile?.admissionType??null,avatarKey:s.ch?"FEMALE":"MALE"});
+    refreshMyAvatar();
     const nick=takePendingNickname();
     if(nick)await saveHomeIntro({nickname:nick}).catch(()=>undefined);
     // Existing completions are never deleted implicitly during onboarding.

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Go } from "./Go";
 import { getAuthDisplayName, getAuthUserId, getAuthToken, clearAuthToken } from "../pages/auth/authApi";
 import { fetchNotifications, liveApi, readAllNotifications, readNotification } from "./api/v2Api";
+import { changeMyPhoto, removeMyPhoto, useMyAvatar } from "./myAvatar";
 
 const NAV = [
   { to: "/v2/roadmap", label: "로드맵", login: true },
@@ -11,6 +12,14 @@ const NAV = [
   { to: "/v2/courses", label: "교과·비교과 탐색", login: false },
   { to: "/v2/explore", label: "부기홈 탐색", login: false },
   { to: "/v2/posts", label: "게시글", login: false },
+];
+
+/** 상단바에 커서를 올리면 펼쳐지는 메뉴 (메인 화면 바로가기와 같은 묶음) */
+const ic = (f: string) => `/v2/${f}`;
+const MEGA = [
+  { name: "계획하기", items: [{ label: "로드맵", to: "/v2/roadmap", img: "obj_BLUEPRINT.png", login: true }, { label: "과목 찾기", to: "/v2/courses", img: "obj_BOOK_STACK.png" }, { label: "학우 로드맵", to: "/v2/explore", img: "obj_PROJECT_BOARD.png" }, { label: "트랙 추천", to: "/v2/track", img: "obj_IDEA_BOARD.png", login: true }] },
+  { name: "기록하기", items: [{ label: "이수 입력", to: "/v2/record", img: "obj_WORKBOOK.png", login: true }, { label: "포트폴리오", to: "/v2/portfolio", img: "obj_LICENSE_FRAME.png", login: true }, { label: "글쓰기", to: "/v2/posts/write", img: "obj_SKETCHBOOK.png", login: true }, { label: "내 방", to: "/v2/home", img: "obj_PHOTO_ALBUM.png", login: true }] },
+  { name: "찾아보기", items: [{ label: "비교과", to: "/v2/programs", img: "obj_EVENT_POSTER.png" }, { label: "공모전", to: "/v2/activities", img: "obj_TROPHY.png" }, { label: "자격증", to: "/v2/certs", img: "obj_LICENSE_FRAME.png" }, { label: "부기홈 탐색", to: "/v2/explore", img: "obj_PHOTO_ALBUM.png" }, { label: "게시글", to: "/v2/posts", img: "obj_SKETCHBOOK.png" }] },
 ];
 
 // 브라우저에서만 읽음 상태를 보관하는 목업 알림.
@@ -42,6 +51,10 @@ export default function V2Header({ variant = "user", mock, offline, active = "" 
   const token=getAuthToken();
   const guestPreview=liveApi&&!token&&!offline;
   const [fallback,setFallback]=useState(false);
+  const [mega,setMega]=useState(false);
+  const avatar=useMyAvatar();
+  const [photoBusy,setPhotoBusy]=useState(false);
+  const [photoErr,setPhotoErr]=useState("");
   const notificationsMock=!!mock||!liveApi||!token||fallback;
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [localIds,setLocalIds]=useState(()=>sessionStorage.getItem(readNotificationsKey)?.split(",") ?? []);
@@ -109,7 +122,7 @@ export default function V2Header({ variant = "user", mock, offline, active = "" 
   };
   return (
     <>
-    <header style={{ background: "#FFFFFF", borderBottom: "1px solid #E5E9F0" }}>
+    <header style={{ background: "#FFFFFF", borderBottom: "1px solid #E5E9F0", position: "relative", zIndex: 40 }}>
       <div style={{ maxWidth: 1240, margin: "0 auto", padding: "0 24px", height: 72, display: "flex", alignItems: "center", gap: 32, flexWrap: "wrap" }}>
         <Go href={shown === "user" ? "/v2" : "/v2/guest"} style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <img src="/images/hsu-logo.png" alt="한성대학교" style={{ height: 33, maxWidth: 180, objectFit: "contain" }} />
@@ -120,12 +133,30 @@ export default function V2Header({ variant = "user", mock, offline, active = "" 
         {variant === "bare" ? (
           <span style={{ flex: 1 }} />
         ) : (
-          <nav style={{ display: "flex", gap: 28, flex: 1, justifyContent: "center", flexWrap: "wrap", fontSize: 15, fontWeight: 500, color: "#374151" }}>
+          <nav onMouseEnter={() => setMega(true)} onMouseLeave={() => setMega(false)} onFocus={() => setMega(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setMega(false); }} onKeyDown={(e) => { if (e.key === "Escape") setMega(false); }} style={{ display: "flex", gap: 28, flex: 1, justifyContent: "center", flexWrap: "wrap", fontSize: 15, fontWeight: 500, color: "#374151", alignSelf: "stretch", alignItems: "center" }}>
             {NAV.map((n) => (
               <Go key={n.to} href={shown === "guest" && n.login ? "/v2/login" : n.to} style={n.label === active ? { color: "#003C8F", fontWeight: 700 } : undefined}>
                 {n.label}
               </Go>
             ))}
+            {mega && (
+              <div style={{ position: "absolute", left: 0, right: 0, top: 72, background: "#FFFFFF", borderTop: "1px solid #E5E9F0", borderBottom: "1px solid #E5E9F0", boxShadow: "0 12px 24px rgba(0,22,79,.08)", zIndex: 60 }}>
+                <div style={{ maxWidth: 1240, margin: "0 auto", padding: "18px 24px 22px", display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 24 }}>
+                  {MEGA.map((g) => (
+                    <div key={g.name} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                      <b style={{ fontSize: 13, color: "#6B7280" }}>{g.name}</b>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                        {g.items.map((it) => (
+                          <Go key={it.label} href={shown === "guest" && it.login ? "/v2/login" : it.to} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#F7F8FA", fontSize: 14, fontWeight: 700, color: "#111827" }}>
+                            <img src={ic(it.img)} alt="" style={{ width: 22, height: 22, objectFit: "contain" }} />{it.label}
+                          </Go>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </nav>
         )}
 
@@ -173,14 +204,19 @@ export default function V2Header({ variant = "user", mock, offline, active = "" 
             </details>
             <details style={{ position: "relative" }}>
               <summary style={{ listStyle: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#4B5563" }}>
-                <img src="/v2/char_female.png" alt="내 캐릭터" style={{ width: 22, height: 42, objectFit: "contain" }} />
+                {avatar.photo ? <img src={avatar.face} alt="내 프로필 사진" style={{ width: 34, height: 34, borderRadius: 17, objectFit: "cover", border: "1px solid #E5E9F0" }} /> : <img src={liveApi && token ? avatar.char : "/v2/char_female.png"} alt="내 캐릭터" style={{ width: 22, height: 42, objectFit: "contain" }} />}
                 {displayName}
                 <span style={{ fontSize: 10, color: "#9CA3AF" }}>▼</span>
               </summary>
               <div style={{ ...popup, top: 50, width: 180, borderRadius: 12, display: "flex", flexDirection: "column" }}>
                 {liveApi && token ? <Go href="/v2/start" style={{ padding: "12px 14px 8px", fontSize: 12, color: "#003C8F" }}>학적 정보 수정</Go> : <span style={{ padding: "12px 14px 8px", fontSize: 12, color: "#6B7280" }}>목업 · 25학번 · 웹공학 · 빅데이터</span>}
+                {liveApi && token && <label style={{ padding: "10px 14px", fontSize: 14, color: "#111827", borderTop: "1px solid #F0F2F5", cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
+                  {photoBusy && <span className="v2-spin v2-spinner" />}{photoBusy ? "올리는 중" : "프로필 사진 바꾸기"}
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" style={{ display: "none" }} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; setPhotoBusy(true); setPhotoErr(""); changeMyPhoto(f).catch((er) => setPhotoErr(er instanceof Error ? er.message : "사진을 올리지 못했어요.")).finally(() => setPhotoBusy(false)); }} />
+                </label>}
+                {liveApi && token && avatar.photo && <button onClick={() => { void removeMyPhoto().catch(() => undefined); }} style={{ padding: "8px 14px", fontSize: 13, color: "#6B7280", border: "none", background: "none", textAlign: "left", cursor: "pointer" }}>캐릭터로 되돌리기</button>}
+                {photoErr && <span role="alert" style={{ padding: "4px 14px 8px", fontSize: 12, color: "#B91C1C" }}>{photoErr}</span>}
                 <Go href="/v2/home" style={{ padding: "10px 14px", fontSize: 14, color: "#111827", borderTop: "1px solid #F0F2F5" }}>내 부기홈 보기</Go>
-                <Go href="/v2/home" style={{ padding: "10px 14px", fontSize: 14, color: "#111827", borderTop: "1px solid #F0F2F5" }}>설정</Go>
                 <Go href="/v2/login" onClick={clearAuthToken} style={{ padding: "10px 14px", fontSize: 14, color: "#B91C1C", borderTop: "1px solid #F0F2F5" }}>로그아웃</Go>
               </div>
             </details>

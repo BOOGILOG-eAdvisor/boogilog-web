@@ -20,7 +20,7 @@ export default class ProgramsLiveLogic extends DCLogic {
   controller?: AbortController;
   constructor(p: Record<string, unknown>) {
     super(p);
-    this.state = { userId: null as number | null, subs: { "SW·코딩": true, "진로·취업": true }, saved: {}, view: "알림 분야", pf: "전체", shown: PAGE, programs: [] as Program[], keywords: [] as string[], loading: true, error: "" };
+    this.state = { userId: null as number | null, subs: {}, saved: {}, view: "전체", pf: "전체", shown: PAGE, programs: [] as Program[], keywords: [] as string[], loading: true, error: "" };
   }
   didMount() { this.controller = new AbortController(); void this.load(); void this.loadMine(); }
   willUnmount() { this.controller?.abort(); }
@@ -40,9 +40,9 @@ export default class ProgramsLiveLogic extends DCLogic {
       } catch { /* 내 정보가 없어도 비교과 목록은 볼 수 있어요. */ }
     }
     const prefs = await localStore.pull<Partial<Prefs>>("programs", userId, {});
-    if (!signal?.aborted) this.setState({ userId, ...prefs });
+    if (!signal?.aborted) this.setState({ userId, ...prefs, ...(prefs.subs && Object.values(prefs.subs).some(Boolean) ? { view: "알림 분야" } : {}) });
   }
-  /** TODO(API): 관심 저장·알림 분야 구독 API가 없어서 이 브라우저에만 저장해요. */
+  /** 관심 저장·알림 분야는 /me/prefs/programs 에 저장 (localStore) */
   keep(patch: Partial<Prefs>) {
     this.setState(patch);
     localStore.write("programs", this.state.userId, { subs: this.state.subs, saved: this.state.saved });
@@ -55,8 +55,8 @@ export default class ProgramsLiveLogic extends DCLogic {
       live: true, loading: s.loading, error: s.error, reload: () => void this.load(),
       subs: AREAS.map(a => ({ label: a, mark: subs[a] ? "●" : "○", go: () => this.keep({ subs: { ...subs, [a]: !subs[a] } }), bg: subs[a] ? "#EEF3FB" : "#FFFFFF", fg: subs[a] ? "#003C8F" : "#6B7280", border: subs[a] ? "1px solid #2C82C9" : "1px solid #E5E9F0" })),
       ptsF: Object.keys(POINTS).map(k => chip(k, k === s.pf, () => this.setState({ pf: k, shown: PAGE }))),
-      rule: [on.join(" · ") || "분야 없음", s.pf === "전체" ? "" : s.pf].filter(Boolean).join(" · "),
-      source: "2026 비교과 가이드북 기준 · 모집 일정과 방식은 스마트자기관리시스템에서 확인 · 알림 분야와 관심 저장은 이 브라우저에 저장",
+      rule: [on.join(" · ") || "아직 고른 분야 없음", s.pf === "전체" ? "" : s.pf].filter(Boolean).join(" · "),
+      source: "2026 비교과 가이드북 기준 · 모집 일정과 방식은 스마트자기관리시스템에서 확인 · 알림 분야와 관심 저장은 내 계정에 저장",
       views: ["알림 분야", "전체", "관심 저장"].map(k => chip(k, k === s.view, () => this.setState({ view: k, shown: PAGE }))),
       total: list.length, none: !s.loading && !s.error && !list.length, more: list.length > s.shown ? () => this.setState({ shown: s.shown + PAGE }) : null,
       list: list.slice(0, s.shown).map(p => ({

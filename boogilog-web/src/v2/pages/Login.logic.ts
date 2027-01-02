@@ -5,7 +5,7 @@ import { getMe, errorMessage } from "../api/studentApi";
 export default class LoginLogic extends DCLogic {
   constructor(p: Record<string, unknown>) {
     super(p);
-    this.state = { email: liveApi ? "" : "demo1@example.com", pw: liveApi ? "" : "demo1234", keep: false, register: false, name: "", nick: "", showReal: false, err: "", busy: false };
+    this.state = { email: liveApi ? "" : "demo1@example.com", pw: liveApi ? "" : "demo1234", keep: false, register: typeof window !== "undefined" && new URLSearchParams(window.location.search).has("signup"), name: "", nick: "", showReal: false, err: "", busy: false };
   }
   async submit() {
     const s = this.state;

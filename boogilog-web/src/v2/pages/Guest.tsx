@@ -19,7 +19,7 @@ export default function GuestPage() {
             <span style={{ fontSize: "15px", color: "#374151" }}>한성대 65개 트랙 · 학우 로드맵 · 비교과 알림</span>
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "6px" }}>
               <Go href="/v2/login" style={{ background: "#003C8F", color: "#FFFFFF", fontSize: "15px", fontWeight: "700", padding: "12px 22px", borderRadius: "12px" }}>로그인</Go>
-              <Go href="First/v2/login" style={{ background: "#FFFFFF", color: "#003C8F", border: "1px solid #C9D6EA", fontSize: "15px", fontWeight: "700", padding: "12px 22px", borderRadius: "12px" }}>처음이에요</Go>
+              <Go href="/v2/login?signup=1" style={{ background: "#FFFFFF", color: "#003C8F", border: "1px solid #C9D6EA", fontSize: "15px", fontWeight: "700", padding: "12px 22px", borderRadius: "12px" }}>처음이에요 · 회원가입</Go>
             </div>
           </div>
           <div style={{ display: "flex", gap: "14px", alignItems: "flex-end" }}>

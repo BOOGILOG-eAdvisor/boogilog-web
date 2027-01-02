@@ -3,7 +3,8 @@
 // 시안 화면 로직 (가짜 데이터). API 연결 시 renderVals 안의 데이터를 API 응답으로 바꾸면 돼요.
 import { stripImages } from "../postImages";
 import { ReadLogic } from "../api/ReadLogic";
-import { createPost, fetchUserPosts, likePost, liveApi, unlikePost } from "../api/v2Api";
+import { createPost, fetchFeed, fetchUserPosts, likePost, liveApi, unlikePost } from "../api/v2Api";
+import { charSrc } from "../ui";
 import { getAuthDisplayName, getAuthToken, getAuthUserId } from "../../pages/auth/authApi";
 
 export default class PostLogic extends ReadLogic {
@@ -11,9 +12,15 @@ export default class PostLogic extends ReadLogic {
   didMount(){
     const userId=getAuthUserId();
     if(liveApi && getAuthToken() && !userId)this.setState({apiLoading:false,apiError:'사용자 정보를 확인할 수 없어 게시글을 불러오지 못했습니다.'});
-    if(liveApi && getAuthToken() && userId){
-      return this.loadScreen(async()=>({apiPosts:await fetchUserPosts(userId)}));
+    if(liveApi){
+      return this.loadScreen(async()=>({apiPosts:await this.loadPosts()}));
     }
+  }
+  /** 전체 피드(모두의 공개 글) 또는 내 글 */
+  async loadPosts(scope=this.state.scope||'all'){
+    const userId=getAuthUserId();
+    if(scope==='mine'&&userId)return (await fetchUserPosts(userId)).map(p=>({post:p,authorName:getAuthDisplayName()||'나',avatarKey:null,objectType:null,objectLabel:null,mine:true}));
+    return await fetchFeed(0);
   }
   renderVals() {
     const apiEnabled=liveApi&&!this.state.fallback;
@@ -29,18 +36,18 @@ export default class PostLogic extends ReadLogic {
       {cat:'해커톤',title:'교내 해커톤 24시간 후기',who:'이도윤 학우',track:'웹공학 · 빅데이터',char:M,date:'2024.11.03',obj:B+'obj_LAPTOP.png',objName:'노트북',room:'/v2/home/senior',sum:['공강 시간표 매칭 서비스 개발','처음으로 배포까지 완료','협업 툴 사용법을 익힘'],tags:['해커톤','배포'],body:'공강 시간표 매칭 서비스를 만들었다. 배포까지 한 건 처음이었는데, 밤새 서버 오류를 잡으면서 로그 보는 법을 배웠다.'},
       {cat:'자격증',title:'정보처리기사 필기 합격',who:'최지우 학우',track:'웹공학 · UX/UI',char:F,date:'2025.03.21',obj:B+'obj_LICENSE_FRAME.png',objName:'자격증 액자',room:'/v2/home/senior',sum:['3주 준비로 필기 합격','기출 5회독이 핵심','실기는 6월 응시 예정'],tags:['자격증','정보처리기사'],body:'3학년 1학기에 맞춰 준비했다. 전공 수업에서 배운 내용이 많이 나와서 생각보다 수월했다.'}
     ];
-    const apiPosts=st.apiPosts?.map((p)=>({
+    const apiPosts=st.apiPosts?.map((f)=>({...f.post?f:{post:f,authorName:getAuthDisplayName()||'나'}})).map((f)=>({p:f.post,f})).map(({p,f})=>({
       id:p.id,api:true,category:p.category,likeCount:p.likeCount,likedByMe:p.likedByMe,
-      cat:p.categoryLabel,title:p.title,who:getAuthDisplayName()||'나',track:'',char:F,
-      date:p.createdAt?.slice(0,10).replaceAll('-','.')||'',obj:B+'obj_PROJECT_BOARD.png',objName:'프로젝트 보드',
-      room:'/v2/home',sum:p.aiSummary?[p.aiSummary]:[stripImages(p.content).slice(0,120)||''],
+      cat:p.categoryLabel,title:p.title,who:f.authorName||'익명',track:'',char:f.avatarKey?charSrc(f.avatarKey):F,
+      date:p.createdAt?.slice(0,10).replaceAll('-','.')||'',obj:B+'obj_'+(f.objectType||'PROJECT_BOARD')+'.png',objName:f.objectLabel||'방 물건',
+      room:String(p.userId)===String(getAuthUserId())?'/v2/home':`/v2/home/senior?userId=${p.userId}`,sum:p.aiSummary?[p.aiSummary]:[stripImages(p.content).slice(0,120)||''],
       tags:[p.categoryLabel],body:p.content||'',blocks:null
     }));
-    const P=apiEnabled&&getAuthToken()?(apiPosts||[]):mockPosts;
+    const P=apiEnabled?(apiPosts||[]):mockPosts;
     const OBJ={수업:['책 더미','obj_BOOK_STACK.png'],해커톤:['노트북','obj_LAPTOP.png'],공모전:['참가 명찰','obj_ENTRY_BADGE.png','트로피','obj_TROPHY.png'],자격증:['문제집','obj_WORKBOOK.png','자격증 액자','obj_LICENSE_FRAME.png'],비교과:['활동 배지','obj_ACTIVITY_BADGE.png'],프로젝트:['프로젝트 보드','obj_PROJECT_BOARD.png']};
     const ob=OBJ[st.wc], big=st.ach&&ob.length>2, objName=big?ob[2]:ob[0], objImg=B+(big?ob[3]:ob[1]);
-    if(!(apiEnabled&&getAuthToken()))P.unshift(...st.mine);
-    const cats=['전체','수업','해커톤','공모전','자격증','비교과','프로젝트'];
+    if(!apiEnabled)P.unshift(...st.mine);
+    const cats=['전체','수업','해커톤','공모전','자격증','비교과','프로젝트','기타'];
     const list=P.map((p,i)=>({...p,i})).filter(p=>this.state.cat==='전체'||p.cat===this.state.cat);
     const cur0=P[this.state.id]||P[0]||{cat:'프로젝트',title:'게시글이 없습니다',who:'',track:'',char:F,date:'',obj:B+'obj_PROJECT_BOARD.png',objName:'프로젝트 보드',room:'/v2/home',sum:[],tags:[],body:'',blocks:null};
     const blocks=(cur0.blocks||[]).map(b=>({...b,isText:b.type==='text',isQuote:b.type==='quote',isPhoto:b.type==='photo',tiles:b.type==='photo'?Array.from({length:b.n},(_,k)=>k):[],ph:b.n===1?'300px':'200px'}));
@@ -52,7 +59,7 @@ export default class PostLogic extends ReadLogic {
         this.setState({likeError:null});
         const update=cur0.likedByMe?unlikePost(cur0.id):likePost(cur0.id);
         update
-          .then((result)=>this.setState({apiPosts:st.apiPosts.map((post)=>post.id===cur0.id?{...post,likeCount:result.likeCount,likedByMe:result.likedByMe}:post)}))
+          .then((result)=>this.setState({apiPosts:st.apiPosts.map((f)=>{const post=f.post||f;const next=post.id===cur0.id?{...post,likeCount:result.likeCount,likedByMe:result.likedByMe}:post;return f.post?{...f,post:next}:next;})}))
           .catch((error)=>this.setState({likeError:error instanceof Error?error.message:'좋아요를 변경하지 못했습니다.'}));
         return;
       }
@@ -76,12 +83,8 @@ export default class PostLogic extends ReadLogic {
           this.setState({submitting:true,submitError:null});
           try{
             const created=await createPost({category:categoryMap[st.wc],title:t,content:st.wb,achieved:st.ach,visibility:'PUBLIC'});
-            this.setState({
-              apiPosts:[created.post,...(st.apiPosts||[]).filter((post)=>post.id!==created.post.id)],
-              writing:false,wt:'',wb:'',ach:false,id:0,cat:'전체',submitting:false,submitError:null
-            });
-            const userId=getAuthUserId();
-            if(userId)fetchUserPosts(userId).then((posts)=>this.setState({apiPosts:posts,apiError:null})).catch((error)=>this.setState({apiError:error instanceof Error?error.message:'게시글 목록을 새로고침하지 못했습니다.'}));
+            this.setState({writing:false,wt:'',wb:'',ach:false,id:0,cat:'전체',submitting:false,submitError:null,gotObject:created.grantedObject?.typeLabel||created.grantedObject?.label||null});
+            this.loadPosts().then((posts)=>this.setState({apiPosts:posts,apiError:null})).catch((error)=>this.setState({apiError:error instanceof Error?error.message:'게시글 목록을 새로고침하지 못했습니다.'}));
           }catch(error){
             this.setState({submitting:false,submitError:error instanceof Error?error.message:'게시글을 등록하지 못했습니다.'});
           }
@@ -93,7 +96,9 @@ export default class PostLogic extends ReadLogic {
       cats: cats.map(c=>{const on=c===this.state.cat;return {label:c,bg:on?'#111827':'#FFFFFF',fg:on?'#FFFFFF':'#4B5563',border:on?'1px solid #111827':'1px solid #E5E9F0',go:()=>this.setState({cat:c})};}),
       list: list.map(p=>({...p,...LK(p.i,p),bg:col[p.cat][0],fg:col[p.cat][1],border:p.i===this.state.id?'2px solid #2C82C9':'1px solid #E5E9F0',pick:()=>this.setState({id:p.i})})),
       apiError:st.apiError,likeError:st.likeError,submitError:st.submitError,submitting:!!st.submitting,
-      apiLoading:!!st.apiLoading,mockData:!apiEnabled||!getAuthToken(),empty:!P.length,
+      apiLoading:!!st.apiLoading,mockData:!apiEnabled,empty:!P.length,
+      scopes:apiEnabled&&getAuthToken()?[['all','모두의 글'],['mine','내 글']].map(([k,l])=>{const on=(st.scope||'all')===k;return {label:l,bg:on?'#003C8F':'#FFFFFF',fg:on?'#FFFFFF':'#374151',border:'1px solid #C9D6EA',go:()=>{this.setState({scope:k,id:0});this.loadPosts(k).then((posts)=>this.setState({apiPosts:posts,apiError:null})).catch((e)=>this.setState({apiError:e instanceof Error?e.message:'게시글을 불러오지 못했어요.'}));}};}):[],
+      gotObject:st.gotObject,
       cur
     };
   }
