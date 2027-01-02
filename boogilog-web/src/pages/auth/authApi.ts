@@ -53,5 +53,17 @@ export async function signup(email: string, password: string, displayName: strin
   const data = await response.json().catch(() => null);
   if (!response.ok) throw new Error(typeof data?.message === "string" ? data.message : "회원가입에 실패했어요.");
   if (typeof data?.token !== "string" || !data.token.trim()) throw new Error("인증 토큰이 없어요.");
-  sessionStorage.setItem(tokenKey, data.token.trim());
+  const token = data.token.trim();
+  sessionStorage.setItem(tokenKey, token);
+  // 로그인과 똑같이 사용자 번호·이름도 저장 (부기홈 등에서 씀). 응답에 없으면 /me로 확인
+  let userId = typeof data.userId === "number" ? data.userId : null;
+  let name = typeof data.displayName === "string" ? data.displayName : displayName.trim();
+  if (userId == null) {
+    const me = await fetch(`${apiBaseUrl}/me`, { headers: { Accept: "application/json", Authorization: `Bearer ${token}` }, cache: "no-store" })
+      .then(r => r.ok ? r.json() : null).catch(() => null);
+    if (typeof me?.userId === "number") userId = me.userId;
+    if (typeof me?.displayName === "string") name = me.displayName;
+  }
+  if (userId != null) sessionStorage.setItem(userIdKey, String(userId));
+  if (name) sessionStorage.setItem(displayNameKey, name);
 }

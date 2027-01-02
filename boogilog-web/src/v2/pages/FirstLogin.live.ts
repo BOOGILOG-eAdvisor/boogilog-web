@@ -5,6 +5,9 @@ import { getMe, getProfile, getTracks, getCompletions, addCompletion, saveProfil
 import { chip, kindStyle } from "../ui";
 import type { Completion, Profile, Privacy } from "../api/studentApi";
 
+/** 1~2월은 아직 지난 학년도 (1월에 새로 가입한 1학년의 입학 연도 기본값) */
+const thisSchoolYear = () => { const d = new Date(); return d.getMonth() < 2 ? d.getFullYear() - 1 : d.getFullYear(); };
+
 const terms = ["1-1","1-2","2-1","2-2","3-1","3-2","4-1","4-2"];
 const now=new Date();
 const academicYear=now.getMonth()<2?now.getFullYear()-1:now.getFullYear();
@@ -16,7 +19,7 @@ export default class FirstLoginLiveLogic extends DCLogic {
   controller?: AbortController;
   constructor(p: Record<string, unknown>) {
     super(p);
-    this.state = { g:1,step:0,name:"",sid:"",admissionYear:String(new Date().getFullYear()),dept:"",t1:"",t2:"",ch:0,ints:[] as string[],car:"",sem:0,took:{} as Record<string,CurriculumCourse>,units:[] as Unit[],catalog:[] as CurriculumCourse[],savedCourses:[] as Completion[],careers:[] as string[],popular:[] as PopularCareer[],suggestions:[] as string[],choices:[] as Choice[],pick:0,loading:true,busy:false,error:"",profile:null as Profile|null,privacy:null as Privacy|null };
+    this.state = { g:1,step:0,name:"",sid:"",admissionYear:String(thisSchoolYear()),dept:"",t1:"",t2:"",ch:0,ints:[] as string[],car:"",sem:0,took:{} as Record<string,CurriculumCourse>,units:[] as Unit[],catalog:[] as CurriculumCourse[],savedCourses:[] as Completion[],careers:[] as string[],popular:[] as PopularCareer[],suggestions:[] as string[],choices:[] as Choice[],pick:0,loading:true,busy:false,error:"",profile:null as Profile|null,privacy:null as Privacy|null };
   }
   didMount() {
     this.controller=new AbortController();
@@ -29,7 +32,7 @@ export default class FirstLoginLiveLogic extends DCLogic {
       const [me,units,tracks,savedCourses,privacy]=await Promise.all([getMe(),fetchUnits(signal),getTracks(),getCompletions(),getPrivacy()]);
       const profile=me.profileCompleted?await getProfile():null;
       if(signal.aborted)return;
-      this.setState({units,savedCourses,profile,privacy,name:me.displayName??"학생",sid:profile?.studentNumber??"",admissionYear:String(profile?.admissionYear??new Date().getFullYear()),g:Math.min(4,profile?.currentGrade??1),dept:profile?.admissionUnitId??"",t1:tracks.track1??"",t2:tracks.track2??"",ch:profile?.avatarKey==="FEMALE"?1:0,ints:profile?.interests??[],car:profile?.desiredCareer??"",loading:false});
+      this.setState({units,savedCourses,profile,privacy,name:me.displayName??"학생",sid:profile?.studentNumber??"",admissionYear:String(profile?.admissionYear??thisSchoolYear()),g:Math.min(4,profile?.currentGrade??1),dept:profile?.admissionUnitId??"",t1:tracks.track1??"",t2:tracks.track2??"",ch:profile?.avatarKey==="FEMALE"?1:0,ints:profile?.interests??[],car:profile?.desiredCareer??"",loading:false});
     }catch(e){if(!signal.aborted)this.setState({error:errorMessage(e),loading:false});}
   }
   get input(){const s=this.state;return {admissionUnitId:s.dept,trackUnitId:s.t1,career:s.car,keywords:s.ints,topJobs:[] as string[]};}
