@@ -8,6 +8,7 @@ import { fetchUnits } from "../../pages/academicPlan/advisingApi";
 import { createQuestion, fetchRoomLayout, roomOwn, fetchMinihome, fetchPost, fetchQuestions, likeMinihome, unlikeMinihome, liveApi } from "../api/v2Api";
 import { getAuthToken } from "../../pages/auth/authApi";
 import { getRoomTooltipPosition } from "../roomTooltip";
+import { charSrc } from "../ui";
 
 export default class BoogiHomeLogic extends ReadLogic {
   constructor(p){ super(p); this.state = { apiLoading:liveApi, tab: 0, sel: 'trophy', hoveredId: null, tipPos: null, tipPost: null, tipLoading: false, draft: '', mine: [], anon: true, liked: false, likeError: null, questionError: null, apiQuestions: null, play: false }; }
@@ -104,7 +105,7 @@ export default class BoogiHomeLogic extends ReadLogic {
       displayName:m?.owner?.displayName||(m?'이름 미설정':'이도윤 선배'),
       classOf:m?.owner?.classOf||(m?'':'23학번'),
       profileTracks:[m?.owner?.track1,m?.owner?.track2].filter(Boolean).map(tn),
-      room3d:m?{live:true,layout:this.state.roomLayout||undefined,own:roomOwn(m.objects||[]),charSrc:m.owner?.avatarKey==='FEMALE'?'/v2/char_female.png':'/v2/char_male.png',charName:m.owner?.displayName||'부기'}:{live:false},
+      room3d:m?{live:true,layout:this.state.roomLayout||undefined,own:roomOwn(m.objects||[]),charSrc:charSrc(m.owner?.avatarKey),charName:m.owner?.displayName||'부기'}:{live:false},
       profileCareer:m?.owner?.desiredCareer||'진로 미설정',
       visits:m?.visits||(m?{today:0,total:0}:{today:63,total:1280}),
       objs: O.map(o=>({

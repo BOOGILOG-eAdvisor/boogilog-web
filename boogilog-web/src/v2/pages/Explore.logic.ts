@@ -5,6 +5,7 @@ import { ReadLogic } from "../api/ReadLogic";
 import { fetchMinihomes, liveApi } from "../api/v2Api";
 import { getAuthToken } from "../../pages/auth/authApi";
 import { getMe } from "./../api/studentApi";
+import { charSrc } from "../ui";
 
 export default class ExploreLogic extends ReadLogic {
   constructor(p){ super(p); this.state = { tr: '전체', sort: 'likes', q: '', apiLoading:liveApi&&!!getAuthToken() }; }
@@ -42,7 +43,7 @@ export default class ExploreLogic extends ReadLogic {
       const wall=WALLS[Number(h.userId)%WALLS.length];
       return {
         userId:h.userId,name:h.displayName||'부기',year:[h.classOf,h.currentGrade?`${h.currentGrade}학년`:''].filter(Boolean).join(' · '),track:names.join(' · ')||'트랙 비공개',
-        tags:names,career:h.desiredCareer||'',bio:String(h.bio||'').replace(/^\[가상 학생\]\s*/,''),img:h.avatarKey==='FEMALE'?F:M,types,placed:place(types),likes:h.likeCount,
+        tags:names,career:h.desiredCareer||'',bio:String(h.bio||'').replace(/^\[가상 학생\]\s*/,''),img:charSrc(h.avatarKey),types,placed:place(types),likes:h.likeCount,
         visit:h.totalVisits,stats:[{label:'게시글',value:h.postCount},{label:'좋아요',value:h.likeCount},{label:'방문',value:h.totalVisits}],
         wallL:wall[0],wallR:wall[1],
         badge:'',hasBadge:false

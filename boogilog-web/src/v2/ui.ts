@@ -70,3 +70,11 @@ export const localStore = {
 
 /** 서버에 연결돼 있고 로그인했으면 false (헤더 목업 안내 끄기). */
 export const liveMock = () => !liveApi || !getAuthToken();
+
+/** 캐릭터 그림. MALE/FEMALE, 시연 계정(boogi_3 등)은 번호로 번갈아 */
+export function charSrc(avatarKey?: string | null) {
+  if (avatarKey === "FEMALE") return "/v2/char_female.png";
+  if (avatarKey === "MALE") return "/v2/char_male.png";
+  const n = Number(/(\d+)$/.exec(avatarKey ?? "")?.[1] ?? 0);
+  return n % 2 === 1 ? "/v2/char_female.png" : "/v2/char_male.png";
+}
