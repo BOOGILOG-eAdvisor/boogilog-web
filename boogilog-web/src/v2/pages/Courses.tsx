@@ -89,7 +89,7 @@ export default function CoursesPage() {
               </div>
               <div style={{ background: "#F7F8FA", borderRadius: "12px", padding: "14px" }}>
                 <div style={{ fontSize: "12px", color: "#6B7280" }}>{v.live?"과목코드":"같은 트랙 선배"}</div>
-                <div style={{ fontSize: "16px", fontWeight: "700", marginTop: "4px" }}>{v.live?v.cur.code:v.cur.sr+"이 들음"}</div>
+                <div style={{ fontSize: "16px", fontWeight: "700", marginTop: "4px" }}>{v.live?(/^X[TC]\d/.test(v.cur.code)?"미확인":v.cur.code):v.cur.sr+"이 들음"}</div>
               </div>
             </div>
             {!v.live && <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
