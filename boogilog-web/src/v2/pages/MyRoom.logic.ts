@@ -42,7 +42,7 @@ export default class MyRoomLogic extends ReadLogic {
     return this.loadScreen(async()=>{
       if(!userId)throw new Error('사용자 정보를 확인할 수 없습니다.');
       const [apiMini,apiPosts,apiQuestions,introData,privacyData,roomSaved,units]=await readTogether([
-        fetchMinihome(userId),fetchUserPosts(userId),fetchQuestions(userId),fetchHomeIntro(),fetchPrivacy(),fetchRoomLayout(),fetchUnits(new AbortController().signal).catch(()=>[])
+        fetchMinihome(userId),fetchUserPosts(userId).catch(()=>[]),fetchQuestions(userId).catch(()=>({openCount:0,items:[]})),fetchHomeIntro().catch(()=>({intro:'',bgmTitle:'',bgmUrl:'',nickname:''})),fetchPrivacy(),fetchRoomLayout(),fetchUnits(new AbortController().signal).catch(()=>[])
       ]);
       const placed=Object.fromEntries(apiMini.objects.map((object)=>[
         object.type,
