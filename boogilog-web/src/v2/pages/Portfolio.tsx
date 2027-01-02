@@ -100,6 +100,12 @@ export default function PortfolioPage() {
                     <span style={{ fontSize: "13px", fontWeight: "700", color: "#2C82C9", letterSpacing: "1px" }}>{v.role}</span>
                     <h2 style={{ margin: "0", fontSize: "34px", fontWeight: "900" }}>{v.name}</h2>
                     <p style={{ margin: "0", fontSize: "17px", color: "#374151", lineHeight: "1.6" }}>{v.intro}</p>
+                    {(v.aiStrengths ?? []).length > 0 && <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "14px", color: "#374151", lineHeight: "1.7" }}>{v.aiStrengths.map((t: string, i: number) => <li key={i}>{t}</li>)}</ul>}
+                    {v.aiWrite && <div className="no-print" style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                      <button onClick={v.aiWrite} disabled={v.aiBusy} style={{ border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#003C8F", fontSize: "12px", fontWeight: "700", padding: "6px 12px", borderRadius: "10px" }}>{v.aiBusy ? "작성 중" : "AI 소개글"}</button>
+                      {v.aiClear && <button onClick={v.aiClear} style={{ border: "1px solid #E5E9F0", background: "#FFFFFF", color: "#4B5563", fontSize: "12px", fontWeight: "700", padding: "6px 12px", borderRadius: "10px" }}>기본 소개로</button>}
+                      {v.aiError && <span role="alert" style={{ fontSize: "12px", color: "#B91C1C" }}>{v.aiError}</span>}
+                    </div>}
                     <div style={{ display: "flex", gap: "14px", fontSize: "13px", color: "#003C8F", fontWeight: "700" }}>
                       {(v.links ?? []).map((l: string) => <span key={l}>{l}</span>)}
                     </div>

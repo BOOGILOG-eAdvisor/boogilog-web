@@ -451,3 +451,12 @@ export function roomOwn(objects: { type: string; postTitle?: string | null }[]):
   for (const o of objects) (own[o.type] ??= []).push(o.postTitle || "게시글");
   return own;
 }
+
+export type AiAdvice = { source: "AI" | "RULE"; headline: string; items: { kind: string; title: string; why: string; action: string; href: string }[]; paths: { path: string; why: string }[]; createdAt: string };
+export function fetchAiAdvice(refresh = false) {
+  return call<AiAdvice>(`/me/ai/advice${refresh ? "?refresh=true" : ""}`, { headers: headers(), signal: AbortSignal.timeout(40000) });
+}
+export type AiPortfolio = { source: "AI" | "RULE"; intro: string; strengths: string[] };
+export function fetchAiPortfolio(target: string, items: string[]) {
+  return call<AiPortfolio>("/me/ai/portfolio", { method: "POST", headers: headers(true), body: JSON.stringify({ target, items }), signal: AbortSignal.timeout(40000) });
+}

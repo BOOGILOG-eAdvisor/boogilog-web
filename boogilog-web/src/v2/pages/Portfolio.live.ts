@@ -1,4 +1,5 @@
 import { stripImages } from "../postImages";
+import { fetchAiPortfolio } from "../api/v2Api";
 import { DCLogic } from "../runtime";
 import { chip, kindStyle, localStore } from "../ui";
 import { fetchUnits } from "../../pages/academicPlan/advisingApi";
@@ -37,7 +38,7 @@ function recommend(items: Item[], job: string) {
     return { id: i.id, title: i.title, pick: !!why, why: why || "직무 거리" };
   });
 }
-type Saved = { on: Record<string, boolean>; grade: boolean; target: string; asked: Record<string, boolean> };
+type Saved = { on: Record<string, boolean>; grade: boolean; target: string; asked: Record<string, boolean>; aiIntro?: string; aiStrengths?: string[] };
 
 export default class PortfolioLiveLogic extends DCLogic {
   alive = false;
@@ -69,8 +70,17 @@ export default class PortfolioLiveLogic extends DCLogic {
   /** TODO(API): 포트폴리오 저장 API가 없어서 고른 항목을 이 브라우저에만 저장해요. */
   keep(patch: Partial<Saved>) {
     this.setState(patch);
-    const { me, on, grade, target, asked } = this.state;
-    if (me) localStore.write("portfolio", me.userId, { on, grade, target, asked });
+    const { me, on, grade, target, asked, aiIntro, aiStrengths } = this.state;
+    if (me) localStore.write("portfolio", me.userId, { on, grade, target, asked, aiIntro, aiStrengths });
+  }
+  async aiWrite(texts: string[]) {
+    if (this.state.aiBusy) return;
+    this.setState({ aiBusy: true, aiError: "" });
+    try {
+      const r = await fetchAiPortfolio(this.state.target, texts);
+      this.keep({ aiIntro: r.intro, aiStrengths: r.strengths });
+      this.setState({ aiBusy: false, aiSource: r.source });
+    } catch (e) { this.setState({ aiBusy: false, aiError: errorMessage(e) }); }
   }
   renderVals() {
     const s = this.state, items = s.items as Item[], on = s.on as Saved["on"], sel = items.filter(i => on[i.id]);
@@ -97,7 +107,7 @@ export default class PortfolioLiveLogic extends DCLogic {
       aiBadge: "기록 추천", runAi: () => this.setState({ ai: true, applied: false }), aiLabel: s.ai ? "다시 추천" : "추천 받기", aiOn: s.ai,
       aiList: recs.map(r => ({ verb: r.pick ? "담기" : "빼기", fg: r.pick ? "#003C8F" : "#9CA3AF", title: r.title, why: r.why })),
       applyAi: () => { this.keep({ on: Object.fromEntries(recs.filter(r => r.pick).map(r => [r.id, true])) }); this.setState({ applied: true }); }, applyLabel: s.applied ? "추천대로 담음" : "추천대로 담기",
-      name: s.me?.displayName ?? "이름 없음", role: s.target, intro: profile?.bio || `${trackText}에서 공부하며 ${s.target} 진로를 준비하고 있습니다.`, links: ["부기홈"], address: "공유 주소 준비 중", verified: "내 기록 미리보기",
+      name: s.me?.displayName ?? "이름 없음", role: s.target, intro: s.aiIntro || profile?.bio || `${trackText}에서 공부하며 ${s.target} 진로를 준비하고 있습니다.`, aiStrengths: s.aiStrengths ?? [], aiBusy: !!s.aiBusy, aiError: s.aiError || "", aiWrite: () => void this.aiWrite(sel.map(i => [i.title, i.desc].filter(Boolean).join(" · "))), aiClear: s.aiIntro ? () => this.keep({ aiIntro: undefined, aiStrengths: undefined }) : null, links: ["부기홈"], address: "공유 주소 준비 중", verified: "내 기록 미리보기",
       modes: [["web", "웹 포트폴리오"], ["consult", "상담용 한 장"]].map(([k, l]) => chip(l, k === s.mode, () => this.setState({ mode: k }))), isWeb: s.mode === "web", isConsult: s.mode === "consult",
       // TODO(API): 공유 링크 발급 API
       copyOff: true, copyLabel: "공유 링크 준비 중", copyLink: () => {}, savePdf: () => window.print(), pdfLabel: "PDF로 저장",

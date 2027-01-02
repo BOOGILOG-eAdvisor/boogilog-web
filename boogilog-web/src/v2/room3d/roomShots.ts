@@ -25,7 +25,7 @@ async function take(input: ShotInput): Promise<string | null> {
   document.body.appendChild(box);
   const room = createRoom(box, { readOnly: true, layout: input.layout, own: input.own, charSrc: input.charSrc, charName: input.charName, maxHeight: 360 });
   try {
-    await new Promise(r => setTimeout(r, 900)); // 캐릭터·가구 그림 불러오는 시간
+    await new Promise(r => setTimeout(r, 650)); // 캐릭터·가구 그림 불러오는 시간
     const url = room.image();
     cache.set(input.key, url);
     return url;

@@ -81,6 +81,34 @@ export default function MainPage() {
         </section>
         <div style={{ display: "flex", gap: "24px", flexWrap: "wrap", alignItems: "flex-start" }}>
           <div style={{ flex: "999 1 600px", minWidth: "0", display: "flex", flexDirection: "column", gap: "24px" }}>
+            {v.live && <section aria-label="AI 추천" style={{ background: "#FFFFFF", borderRadius: "20px", border: "1px solid #E5E9F0", padding: "24px 28px", display: "flex", flexDirection: "column", gap: "14px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>AI 추천</h2>
+                {v.ai && <span style={{ fontSize: "11px", fontWeight: "700", padding: "3px 8px", borderRadius: "8px", background: v.ai.source === "AI" ? "#EEF3FB" : "#F3F4F6", color: v.ai.source === "AI" ? "#003C8F" : "#4B5563" }}>{v.ai.source === "AI" ? "Gemini" : "규칙 기반"}</span>}
+                <span style={{ flex: "1" }}></span>
+                <button onClick={v.aiRefresh} disabled={v.aiLoading} style={{ border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#003C8F", fontSize: "12px", fontWeight: "700", padding: "6px 12px", borderRadius: "10px" }}>{v.aiLoading ? "분석 중" : "다시 추천"}</button>
+              </div>
+              {v.aiError && <span role="alert" style={{ fontSize: "13px", color: "#B91C1C" }}>{v.aiError}</span>}
+              {v.aiLoading && !v.ai && <span style={{ fontSize: "13px", color: "#6B7280" }}>내 학업 정보를 분석하는 중</span>}
+              {v.ai && <>
+                <b style={{ fontSize: "15px" }}>{v.ai.headline}</b>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "10px" }}>
+                  {v.ai.items.map((it: any, i: number) => (
+                    <Go key={i} href={it.href} style={{ border: "1px solid #E5E9F0", borderRadius: "14px", padding: "12px 14px", display: "flex", flexDirection: "column", gap: "6px" }}>
+                      <span style={{ alignSelf: "flex-start", fontSize: "11px", fontWeight: "700", padding: "3px 8px", borderRadius: "8px", background: "#F4F8FE", color: "#003C8F" }}>{v.aiKind(it.kind)}</span>
+                      <span style={{ fontSize: "14px", fontWeight: "700" }}>{it.title}</span>
+                      <span style={{ fontSize: "12px", color: "#4B5563" }}>{it.why}</span>
+                      {it.action && <span style={{ fontSize: "12px", color: "#003C8F", fontWeight: "700" }}>{it.action}</span>}
+                    </Go>
+                  ))}
+                </div>
+                {v.ai.paths.length > 0 && <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                  <span style={{ fontSize: "13px", fontWeight: "700", color: "#6B7280" }}>졸업 후 진로</span>
+                  {v.ai.paths.map((p: any, i: number) => <span key={i} style={{ fontSize: "13px" }}><b>{p.path}</b> · {p.why}</span>)}
+                </div>}
+                <span style={{ fontSize: "11px", color: "#9CA3AF" }}>AI 추천은 참고용 · 졸업요건은 학교 기준으로 확인</span>
+              </>}
+            </section>}
             <section style={{ background: "#FFFFFF", borderRadius: "20px", border: "1px solid #E5E9F0", padding: "24px 28px", display: "flex", flexDirection: "column", gap: "16px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
                 <h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>{v.live ? `이번 학기${v.termLabel ? " · " + v.termLabel : ""}` : "이번 학기 · 2026-2"}</h2>

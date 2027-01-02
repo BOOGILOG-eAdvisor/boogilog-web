@@ -3,7 +3,7 @@
 // 시안 화면 로직 (가짜 데이터). API 연결 시 renderVals 안의 데이터를 API 응답으로 바꾸면 돼요.
 import { readTogether } from "../api/client";
 import { ReadLogic } from "../api/ReadLogic";
-import { fetchAcademicCalendar, fetchBanners, fetchDashboard, liveApi } from "../api/v2Api";
+import { fetchAcademicCalendar, fetchAiAdvice, fetchBanners, fetchDashboard, liveApi } from "../api/v2Api";
 import { getAuthToken } from "../../pages/auth/authApi";
 import { getCompletions } from "../api/studentApi";
 import { fetchAcademicSummary } from "../../pages/academicPlan/roadmapApi";
@@ -26,11 +26,17 @@ export default class MainLogic extends ReadLogic {
           authenticated ? fetchBanners() : null
         ]);
         const [myCourses,summary]=authenticated?await Promise.all([getCompletions().catch(()=>null),fetchAcademicSummary(new AbortController().signal).catch(()=>null)]):[null,null];
+        if(authenticated)void this.loadAi(false);
         return {calendar,dashboard,banners,myCourses,summary};
       });
     }
   }
-  willUnmount(){ clearInterval(this.timer); }
+  willUnmount(){ clearInterval(this.timer); this.gone=true; }
+  async loadAi(refresh){
+    this.setState({aiLoading:true,aiError:null});
+    try{const ai=await fetchAiAdvice(refresh);if(!this.gone)this.setState({ai,aiLoading:false});}
+    catch(e){if(!this.gone)this.setState({aiLoading:false,aiError:e instanceof Error?e.message:'추천을 불러오지 못했어요'});}
+  }
   renderVals() {
     if(this.state.apiLoading||this.state.apiError)return {apiLoading:this.state.apiLoading,apiError:this.state.apiError};
     const apiEnabled=liveApi&&!this.state.fallback;
@@ -133,6 +139,8 @@ export default class MainLogic extends ReadLogic {
         {label:'비교과',value:'200',total:'/ 800P',pct:'25%',color:'#B45309'}
       ]),
       live:apiEnabled&&!!getAuthToken(),
+      ai:this.state.ai||null,aiLoading:!!this.state.aiLoading,aiError:this.state.aiError||null,aiRefresh:()=>void this.loadAi(true),
+      aiKind:(k)=>({COURSE:'전공',GE:'교양',PROGRAM:'비교과',CERT:'자격증',CAREER:'진로'}[k]||'추천'),
       termLabel:liveTerm,
       liveCourses:(this.state.myCourses||[]).filter(c=>c.status==='IN_PROGRESS').map(c=>({name:c.name,kind:c.category||'과목',credit:c.credits,track:`${c.academicYear}-${c.semester}`,...kindColor(c.category)})),
       reqGroups:Object.entries((this.state.summary?.missingRequiredCourses||[]).reduce((m,c)=>{(m[c.track||'전공']??=[]).push(c.name);return m;},{})).map(([track,names],k)=>({track,count:names.length,color:k%2?'#6D3FC0':'#003C8F',items:names.map(name=>({name,bg:'#EEF1F5',fg:'#4B5563'}))})),

@@ -43,7 +43,7 @@ export default function ExplorePage() {
             <Fragment key={i_h}>
               <Go href={h.userId ? `/v2/home/senior?userId=${h.userId}` : "/v2/home/senior"} style={{ background: "#FFFFFF", border: "1px solid #E5E9F0", borderRadius: "18px", overflow: "hidden", display: "flex", flexDirection: "column" }}>
                 <div aria-hidden="true" style={{ position: "relative", width: "100%", height: "200px", overflow: "hidden", background: "#FAF7F4", borderBottom: "1px solid #E5E9F0" }}>
-                  {h.shot ? <img src={h.shot} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> :
+                  {h.shot ? <img src={h.shot} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", transform: "scale(1.35)", transformOrigin: "50% 45%" }} /> :
                   <div style={{ position: "absolute", left: "50%", top: "0", width: "760px", height: "420px", marginLeft: "-380px", transform: "scale(0.476)", transformOrigin: "50% 0" }}>
                     <svg width="760" height="420" viewBox="0 0 760 420" style={{ position: "absolute", left: "0", top: "0" }}>
                       <polygon points="0,0 380,0 380,170 0,276" fill={h.wallL} />
